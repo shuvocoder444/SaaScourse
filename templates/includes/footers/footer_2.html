@@ -95,8 +95,10 @@
 
     <!-- Bottom Copyright -->
     <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <div>
-        {% if current_tenant %}{{ current_tenant.branding.footer_copyright|default:"© 2026 CourseFlow LMS." }}{% else %}© 2026 CourseFlow LMS.{% endif %} All rights reserved.
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>{% if current_tenant %}{{ current_tenant.branding.footer_copyright|default:"© 2026 webkoders LMS." }}{% else %}© 2026 webkoders LMS.{% endif %} All rights reserved.</span>
+        <span>•</span>
+        <span>Developed by <a href="https://webkoders.com/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-bold hover:underline">Webkoders</a></span>
       </div>
       <div class="flex items-center gap-4 text-[11px] font-mono">
         <a href="#" class="hover:text-slate-400">Terms of Service</a>

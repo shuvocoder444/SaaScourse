@@ -1,0 +1,10 @@
+Line 145: <!-- 2. প্রশ্নব্যাংক -->
+Line 155: <span>প্রশ্নব্যাংক</span>
+Line 305: <span x-show="activeTab === 'question_bank'" x-cloak>প্রশ্নব্যাংক</span>
+Line 367: <!-- Card 1: প্রশ্নব্যাংক -->
+Line 401: প্রশ্নব্যাংক
+Line 789: <!-- TAB 2: প্রশ্নব্যাংক (QUESTION BANK) — SCREENSHOTS 1555 & 1581 -->
+Line 827: placeholder="প্রশ্নব্যাংক খুঁজুন..."
+Line 897: <span>প্রশ্নব্যাংক</span>
+Line 1027: <span x-text="qbBatchSelected ? qbBatchSelected.title : 'প্রশ্নব্যাংক'"></span>
+Line 1249: <span>প্রশ্নব্যাংক</span>

@@ -65,12 +65,12 @@
             {% if current_tenant %}
               {{ current_tenant.name|slice:":1"|upper }}
             {% else %}
-              🎓
+              <span class="font-black text-xl tracking-tighter text-amber-400">W</span>
             {% endif %}
           </div>
           <div>
             <span class="font-black text-xl tracking-tight text-slate-900 dark:text-white block group-hover:text-amber-500 dark:group-hover:text-amber-400 transition-colors">
-              {% if current_tenant %}{{ current_tenant.name }}{% else %}কোর্স একাডেমি{% endif %}
+              {% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders{% endif %}
             </span>
             <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">
               {% if current_tenant %}{{ current_tenant.branding.tagline|default:"স্বপ্ন হোক সফলতার সূচনা" }}{% else %}স্বপ্ন হোক সফলতার সূচনা{% endif %}

@@ -81,11 +81,11 @@ def manifest_json_view(request):
         if tenant_id:
             tenant = Tenant.objects.filter(id=tenant_id).first()
 
-    name = tenant.name if tenant else "CourseFlow Academy"
+    name = tenant.name if tenant else "webkoders Academy"
     short_name = (
         (tenant.name[:12] if len(tenant.name) > 12 else tenant.name)
         if tenant
-        else "CourseFlow"
+        else "webkoders"
     )
     branding = tenant.branding if tenant and tenant.branding else {}
     primary_color = branding.get("primary_color", "#16a34a")

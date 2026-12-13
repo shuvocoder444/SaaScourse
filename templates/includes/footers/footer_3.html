@@ -85,9 +85,11 @@
 
     <!-- 2. Bottom Copyright -->
     <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-      <div>
-        {% if current_tenant %}{{ current_tenant.branding.footer_copyright|default:"© 2026 সর্বস্বত্ব সংরক্ষিত।" }}{% else %}© 2026 সর্বস্বত্ব সংরক্ষিত।{% endif %} 
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>{% if current_tenant %}{{ current_tenant.branding.footer_copyright|default:"© 2026 সর্বস্বত্ব সংরক্ষিত।" }}{% else %}© 2026 সর্বস্বত্ব সংরক্ষিত।{% endif %}</span>
         <span class="text-white font-bold">{% if current_tenant %}{{ current_tenant.name }}{% endif %}</span>
+        <span class="text-slate-600">•</span>
+        <span>Developed by <a href="https://webkoders.com/" target="_blank" rel="noopener noreferrer" class="text-amber-400 font-bold hover:underline">Webkoders</a></span>
       </div>
       <div class="flex items-center gap-4 text-[11px] font-mono">
         <span>সরকারি অনুমোদিত শিক্ষা প্রতিষ্ঠান</span>

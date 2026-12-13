@@ -12,9 +12,9 @@
             <img src="{{ current_tenant.get_logo_url }}" alt="{{ current_tenant.name }}" class="h-10 max-w-[170px] object-contain bg-transparent">
           {% else %}
             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-primary to-emerald-400 flex items-center justify-center font-extrabold text-white text-lg shadow-md">
-              {% if current_tenant %}{{ current_tenant.name|slice:":1"|upper }}{% else %}⚡{% endif %}
+              {% if current_tenant %}{{ current_tenant.name|slice:":1"|upper }}{% else %}<span class="font-black text-xl">W</span>{% endif %}
             </div>  
-            <span class="text-xl font-bold text-white">{% if current_tenant %}{{ current_tenant.name }}{% else %}CourseFlow{% endif %}</span>
+            <span class="text-xl font-black text-white">{% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders{% endif %}</span>
           {% endif %}
         </div>
  
@@ -182,9 +182,11 @@
 
     <!-- 3. Bottom Copyright Bar -->
     <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-      <div>
-        {% if current_tenant %}{{ current_tenant.branding.footer_copyright|default:"© 2026 সর্বস্বত্ব সংরক্ষিত।" }}{% else %}© 2026 সর্বস্বত্ব সংরক্ষিত।{% endif %} 
-        <span class="text-slate-300 font-bold ml-1">{% if current_tenant %}{{ current_tenant.name }}{% else %}CourseFlow{% endif %}</span>
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>{% if current_tenant %}{{ current_tenant.branding.footer_copyright|default:"© 2026 সর্বস্বত্ব সংরক্ষিত।" }}{% else %}© 2026 সর্বস্বত্ব সংরক্ষিত।{% endif %}</span>
+        <span class="text-slate-300 font-bold">{% if current_tenant %}{{ current_tenant.name }}{% else %}CourseFlow{% endif %}</span>
+        <span class="text-slate-600 dark:text-slate-500">•</span>
+        <span class="text-slate-400">Developed by <a href="https://webkoders.com/" target="_blank" rel="noopener noreferrer" class="text-brand-primary font-bold hover:underline">Webkoders</a></span>
       </div>
       <div class="flex items-center gap-4 text-[11px] font-mono">
         <a href="#" class="hover:underline">প্রাইভেসি পলিসি</a>

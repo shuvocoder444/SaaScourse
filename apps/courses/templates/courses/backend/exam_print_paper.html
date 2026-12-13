@@ -151,7 +151,7 @@
           <div class="font-bold text-slate-900 text-xs sm:text-[13px] mb-1.5 flex items-start gap-1.5">
             <span class="font-black text-slate-950 font-mono">{% if item.q.is_english %}{{ forloop.counter }}.{% else %}{{ item.num_bn }}।{% endif %}</span>
             <div class="flex-1">
-              {{ item.q.question_text|linebreaksbr }}
+              {{ item.q.question_text|safe|linebreaksbr }}
             </div>
           </div>
 
@@ -166,29 +166,29 @@
           <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-slate-800 text-[11px] sm:text-xs pl-4">
             <div class="flex items-center gap-1.5 {% if show_answers and item.q.correct_option == 'A' %}font-bold text-emerald-700 bg-emerald-50 px-1 rounded{% endif %}">
               <span class="w-4 h-4 rounded-full border border-slate-400 flex items-center justify-center text-[9px] font-bold shrink-0 {% if show_answers and item.q.correct_option == 'A' %}bg-emerald-600 text-white border-emerald-600{% endif %}">{{ item.q.opt_a_label }}</span>
-              <span>{{ item.q.option_a }}</span>
+              <span>{{ item.q.option_a|safe }}</span>
             </div>
 
             <div class="flex items-center gap-1.5 {% if show_answers and item.q.correct_option == 'B' %}font-bold text-emerald-700 bg-emerald-50 px-1 rounded{% endif %}">
               <span class="w-4 h-4 rounded-full border border-slate-400 flex items-center justify-center text-[9px] font-bold shrink-0 {% if show_answers and item.q.correct_option == 'B' %}bg-emerald-600 text-white border-emerald-600{% endif %}">{{ item.q.opt_b_label }}</span>
-              <span>{{ item.q.option_b }}</span>
+              <span>{{ item.q.option_b|safe }}</span>
             </div>
 
             <div class="flex items-center gap-1.5 {% if show_answers and item.q.correct_option == 'C' %}font-bold text-emerald-700 bg-emerald-50 px-1 rounded{% endif %}">
               <span class="w-4 h-4 rounded-full border border-slate-400 flex items-center justify-center text-[9px] font-bold shrink-0 {% if show_answers and item.q.correct_option == 'C' %}bg-emerald-600 text-white border-emerald-600{% endif %}">{{ item.q.opt_c_label }}</span>
-              <span>{{ item.q.option_c }}</span>
+              <span>{{ item.q.option_c|safe }}</span>
             </div>
 
             <div class="flex items-center gap-1.5 {% if show_answers and item.q.correct_option == 'D' %}font-bold text-emerald-700 bg-emerald-50 px-1 rounded{% endif %}">
               <span class="w-4 h-4 rounded-full border border-slate-400 flex items-center justify-center text-[9px] font-bold shrink-0 {% if show_answers and item.q.correct_option == 'D' %}bg-emerald-600 text-white border-emerald-600{% endif %}">{{ item.q.opt_d_label }}</span>
-              <span>{{ item.q.option_d }}</span>
+              <span>{{ item.q.option_d|safe }}</span>
             </div>
           </div>
 
           <!-- Explanation (If show_answers is active) -->
           {% if show_answers and item.q.explanation %}
             <div class="mt-1.5 pl-4 text-[10px] text-slate-500 italic bg-slate-50 p-1.5 rounded border border-slate-200">
-              <span class="font-bold text-slate-700">ব্যাখ্যা:</span> {{ item.q.explanation }}
+              <span class="font-bold text-slate-700">ব্যাখ্যা:</span> {{ item.q.explanation|safe }}
             </div>
           {% endif %}
 

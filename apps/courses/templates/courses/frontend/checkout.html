@@ -1,27 +1,34 @@
 {% extends "base.html" %}
 
-{% block title %}কোর্স ভর্তি ও চেকআউট — {{ course.title }}{% endblock %}
+{% block title %}কোর্স ভর্তি ও চেকআউট — {{ course.title }} | {{ current_tenant.name|default:'বিদ্যাঙ্গন' }}{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 transition-colors" x-data="{ mode: '{% if prompt_login %}login{% else %}signup{% endif %}', paymentMethod: 'bKash Online', showPass: false, pass: '', confirmPass: '' }">
-  
+<div 
+  class="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 transition-colors" 
+  x-data="{ 
+    mode: '{% if prompt_login %}login{% else %}signup{% endif %}', 
+    showPass: false, 
+    pass: '', 
+    confirmPass: '' 
+  }"
+>
   <div class="max-w-5xl mx-auto space-y-8">
     
-    <!-- Top Breadcrumb & Title -->
+    <!-- Top Breadcrumb & Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
       <div>
         <div class="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
-          <a href="{% url 'courses:detail' course.slug %}" class="hover:text-brand-primary">← {{ course.title|truncatechars:30 }}</a>
+          <a href="{% url 'courses:detail' course.slug %}" class="hover:text-brand-primary">← {{ course.title|truncatechars:35 }}</a>
           <span>/</span>
-          <span>চেকআউট ও ভর্তি</span>
+          <span class="text-slate-900 dark:text-white font-bold">চেকআউট ও ভর্তি</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
           <span>🛒</span>
           <span>কোর্স ভর্তি ও রেজিস্ট্রেশন</span>
         </h1>
       </div>
 
-      <div class="flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full self-start">
+      <div class="flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-1.5 rounded-full self-start">
         <span>🔒</span>
         <span>SSL সিকিউর ও ইনস্ট্যান্ট অ্যাক্টিভেশন</span>
       </div>
@@ -43,7 +50,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       
       <!-- LEFT COLUMN: Course Summary & Pricing (5 cols) -->
-      <div class="lg:col-span-5 space-y-6">
+      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
         <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-7 shadow-sm space-y-5">
           
           <!-- Thumbnail / Preview -->
@@ -59,7 +66,7 @@
 
           <div>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-brand-primary/10 text-brand-primary border border-brand-primary/20">
-              {{ current_tenant.name }}
+              {{ current_tenant.name|default:'বিদ্যাঙ্গন একাডেমি' }}
             </span>
             <h2 class="text-xl font-extrabold text-slate-900 dark:text-white mt-2 leading-snug">
               {{ course.title }}
@@ -136,46 +143,49 @@
               <button 
                 type="button" 
                 @click="mode = 'signup'" 
-                class="flex-1 py-2 rounded-xl text-xs font-bold transition-all text-center"
+                class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5"
                 :class="mode === 'signup' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'"
               >
-                ✨ নতুন শিক্ষার্থী (Sign Up)
+                <span>✨</span>
+                <span>নতুন শিক্ষার্থী (Sign Up)</span>
               </button>
               <button 
                 type="button" 
                 @click="mode = 'login'" 
-                class="flex-1 py-2 rounded-xl text-xs font-bold transition-all text-center"
+                class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5"
                 :class="mode === 'login' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'"
               >
-                🔑 পূর্বে অ্যাকাউন্ট আছে? (Login)
+                <span>🔑</span>
+                <span>পূর্বে অ্যাকাউন্ট আছে? (Login)</span>
               </button>
             </div>
           {% endif %}
 
-          <form method="POST" class="space-y-6 text-xs">
+          <form method="POST" class="space-y-5 text-xs">
             {% csrf_token %}
             <input type="hidden" name="action" value="checkout">
             <input type="hidden" name="checkout_mode" :value="mode">
 
             {% if not user.is_authenticated %}
-              <!-- Guest Form Fields -->
               <div class="space-y-4">
                 
-                <!-- 1. Full Name (Only for Registration/Signup) -->
-                <div x-show="mode === 'signup'">
-                  <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">পূর্ণ নাম *</label>
+                <!-- 1. Full Name (Signup Only) -->
+                <div x-show="mode === 'signup'" x-cloak class="space-y-1">
+                  <label class="block font-bold text-slate-700 dark:text-slate-300">
+                    পূর্ণ নাম *
+                  </label>
                   <input 
                     type="text" 
                     name="full_name" 
                     placeholder="যেমন: সাকিব আল হাসান" 
-                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-brand-primary/20"
+                    class="block w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-brand-primary/20 focus:outline-none"
                     :required="mode === 'signup'"
                   >
                 </div>
 
-                <!-- 2. Identifier: Mobile Number / Email -->
-                <div>
-                  <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                <!-- 2. Mobile Number / Email Identifier -->
+                <div class="space-y-1">
+                  <label class="block font-bold text-slate-700 dark:text-slate-300">
                     <span x-text="mode === 'login' ? 'মোবাইল নম্বর অথবা ইমেইল *' : 'মোবাইল নাম্বার *'"></span>
                   </label>
                   <input 
@@ -187,23 +197,23 @@
                     value="{{ identifier|default:'' }}"
                     required 
                     :placeholder="mode === 'signup' ? '১১ ডিজিটের মোবাইল নম্বর (যেমন: 01712345678)' : 'মোবাইল নম্বর অথবা ইমেইল'" 
-                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-primary/20"
+                    class="block w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-primary/20 focus:outline-none"
                   >
-                  <p x-show="mode === 'signup'" class="text-[10px] text-slate-400 mt-1">
+                  <p x-show="mode === 'signup'" class="text-[10px] text-slate-400 mt-0.5">
                     শুধুমাত্র ১১ ডিজিটের মোবাইল নম্বর (কোনো অক্ষর বা টেক্সট গ্রহণযোগ্য নয়)
                   </p>
                 </div>
 
                 <!-- 3. Institution Name (Directly below Mobile Number) -->
                 <div x-show="mode === 'signup'" x-cloak class="space-y-1">
-                  <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label class="block font-bold text-slate-700 dark:text-slate-300">
                     প্রতিষ্ঠানের নাম
                   </label>
                   <input
                     name="institution_name"
                     type="text"
                     placeholder="যেমন: ঢাকা কলেজ / আদমজী ক্যান্টনমেন্ট কলেজ"
-                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-brand-primary/20"
+                    class="block w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-brand-primary/20 focus:outline-none"
                   >
                 </div>
 
@@ -241,13 +251,13 @@
 
                 <!-- 5. Gender Selection (Only for Signup) -->
                 <div x-show="mode === 'signup'" x-cloak class="space-y-1">
-                  <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label class="block font-bold text-slate-700 dark:text-slate-300">
                     লিঙ্গ সিলেক্ট করো *
                   </label>
                   <select
                     name="gender"
                     :required="mode === 'signup'"
-                    class="block w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-brand-primary/20 focus:outline-none"
+                    class="block w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-brand-primary/20 focus:outline-none"
                   >
                     <option value="">-- লিঙ্গ নির্বাচন করুন --</option>
                     <option value="ছাত্র">ছাত্র (Male)</option>
@@ -258,7 +268,7 @@
 
                 <!-- 6. Password Field with Show/Hide Toggle -->
                 <div class="space-y-1">
-                  <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label class="block font-bold text-slate-700 dark:text-slate-300">
                     <span x-text="mode === 'signup' ? 'পাসওয়ার্ড সেট করুন *' : 'অ্যাকাউন্ট পাসওয়ার্ড লিখুন *'"></span>
                   </label>
                   <div class="relative">
@@ -267,8 +277,8 @@
                       name="password" 
                       x-model="pass"
                       required 
-                      placeholder="কমপক্ষে ৪-৬ সংখ্যার পাসওয়ার্ড" 
-                      class="w-full px-4 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-primary/20"
+                      placeholder="••••••••••••" 
+                      class="block w-full px-4 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-primary/20 focus:outline-none"
                     >
                     <button 
                       type="button" 
@@ -282,7 +292,7 @@
 
                 <!-- 7. Confirm Password Field (Only for Signup) -->
                 <div x-show="mode === 'signup'" x-cloak class="space-y-1">
-                  <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label class="block font-bold text-slate-700 dark:text-slate-300">
                     কনফার্ম পাসওয়ার্ড *
                   </label>
                   <div class="relative">
@@ -291,8 +301,8 @@
                       name="confirm_password" 
                       x-model="confirmPass"
                       :required="mode === 'signup'" 
-                      placeholder="পাসওয়ার্ডটি আবার লিখুন" 
-                      class="w-full px-4 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-primary/20"
+                      placeholder="••••••••••••" 
+                      class="block w-full px-4 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-primary/20 focus:outline-none"
                     >
                   </div>
                   <p x-show="mode === 'signup' && confirmPass && pass !== confirmPass" class="text-[10px] text-rose-500 font-bold">
@@ -306,121 +316,7 @@
               </div>
             {% endif %}
 
-            {% if course.is_free %}৳0{% else %}৳{{ course.price }}{% endif %}</span>
-            </div>
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono">
-              <span>ভ্যাট ও অ্যাডমিশন চার্জ:</span>
-              <span class="text-emerald-600 font-bold">ফ্রি (৳0)</span>
-            </div>
-            <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between font-bold text-base text-slate-900 dark:text-white">
-              <span>মোট পরিশোধযোগ্য:</span>
-              <span class="text-2xl text-brand-primary">
-                {% if course.is_free %}ফ্রি (Free){% else %}৳{{ course.price }}{% endif %}
-              </span>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- RIGHT COLUMN: Registration / Login & Payment Form (7 cols) -->
-      <div class="lg:col-span-7">
-        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm space-y-6">
-          
-          {% if user.is_authenticated %}
-            <!-- Authenticated Student Banner -->
-            <div class="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60 flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-brand-primary text-white flex items-center justify-center font-bold shadow">
-                  {{ user.first_name|default:user.email|slice:":1"|upper }}
-                </div>
-                <div>
-                  <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">{{ user.get_full_name|default:user.email }}</h4>
-                  <span class="text-xs font-mono text-slate-500">{{ user.email }}</span>
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-600 font-bold">
-                ✓ লগইন করা আছেন
-              </span>
-            </div>
-          {% else %}
-            <!-- Guest Student: Mode Switch Tabs -->
-            <div class="flex rounded-2xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200 dark:border-slate-800">
-              <button 
-                type="button" 
-                @click="mode = 'signup'" 
-                class="flex-1 py-2 rounded-xl text-xs font-bold transition-all text-center"
-                :class="mode === 'signup' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'"
-              >
-                ✨ নতুন শিক্ষার্থী (Sign Up)
-              </button>
-              <button 
-                type="button" 
-                @click="mode = 'login'" 
-                class="flex-1 py-2 rounded-xl text-xs font-bold transition-all text-center"
-                :class="mode === 'login' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'"
-              >
-                🔑 পূর্বে অ্যাকাউন্ট আছে? (Login)
-              </button>
-            </div>
-          {% endif %}
-
-          <form method="POST" class="space-y-6 text-xs">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="checkout">
-            <input type="hidden" name="checkout_mode" :value="mode">
-
-            {% if not user.is_authenticated %}
-              <!-- Guest Form Fields -->
-              <div class="space-y-4">
-                
-                <!-- Sign Up Full Name -->
-                <div x-show="mode === 'signup'">
-                  <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">আপনার পূর্ণ নাম *</label>
-                  <input 
-                    type="text" 
-                    name="full_name" 
-                    placeholder="যেমন: সাকিব আল হাসান" 
-                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-brand-primary/20"
-                    :required="mode === 'signup'"
-                  >
-                </div>
-
-                <!-- Mobile / Email Identifier -->
-                <div>
-                  <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                    মোবাইল নম্বর অথবা ইমেইল অ্যাড্রেস *
-                  </label>
-                  <input 
-                    type="text" 
-                    name="identifier" 
-                    value="{{ identifier|default:'' }}"
-                    required 
-                    placeholder="যেমন: 01712345678 বা student@gmail.com" 
-                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-primary/20"
-                  >
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                    💡 এই নম্বরেই আপনার অ্যাকাউন্ট তৈরি হবে এবং পরবর্তীতে লগইন করতে পারবেন।
-                  </p>
-                </div>
-
-                <!-- Password -->
-                <div>
-                  <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                    <span x-text="mode === 'signup' ? 'পাসওয়ার্ড সেট করুন *' : 'অ্যাকাউন্ট পাসওয়ার্ড লিখুন *'"></span>
-                  </label>
-                  <input 
-                    type="password" 
-                    name="password" 
-                    required 
-                    placeholder="কমপক্ষে ৪-৬ সংখ্যার পাসওয়ার্ড" 
-                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-primary/20"
-                  >
-                </div>
-
-              </div>
-            {% endif %}
-
+            <!-- Payment / Free Course Details Section -->
             {% if course.is_free %}
               <!-- Free Course Notice -->
               <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5 text-center">
@@ -429,14 +325,14 @@
                   <span>১০০% সম্পূর্ণ ফ্রি কোর্স</span>
                 </div>
                 <p class="text-xs text-slate-600 dark:text-slate-400">
-                  এই কোর্সটির জন্য কোনো পেমেন্ট গেটওয়ে লাগবে না। নিচের বাটনে ক্লিক করলেই আপনার ভর্তি নিশ্চিত হবে এবং সমস্ত মডিউল আনলক হয়ে যাবে।
+                  এই কোর্সটির জন্য কোনো পেমেন্ট লাগবে না। নিচের বাটনে ক্লিক করলেই আপনার ভর্তি নিশ্চিত হবে এবং সমস্ত লেকচার আনলক হয়ে যাবে।
                 </p>
               </div>
             {% else %}
-              <!-- Step 2: Payment Method Selection -->
+              <!-- Payment Gateway Badges -->
               <div class="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
                 <label class="font-bold text-slate-900 dark:text-white block text-sm">
-                  💳 অনলাইন পেমেন্ট গেটওয়ে (MFS)
+                  💳 অনলাইন পেমেন্ট মাধ্যম (Webkoders MFS Gateway)
                 </label>
                 
                 <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-3">
@@ -449,18 +345,23 @@
                   <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                     নিচের বাটনে ক্লিক করলে আপনি সরাসরি সুরক্ষিত পেমেন্ট গেটওয়ে পেজে চলে যাবেন। সেখানে বিকাশ, নগদ বা রকেটের মাধ্যমে পেমেন্ট সম্পন্ন করলেই স্বয়ংক্রিয়ভাবে আপনার কোর্স সক্রিয় হয়ে যাবে।
                   </p>
+                  {% if current_tenant.branding.gateway_help_text %}
+                    <p class="text-[11px] font-bold text-brand-primary dark:text-emerald-400 pt-1 border-t border-slate-200 dark:border-slate-700">
+                      📞 {{ current_tenant.branding.gateway_help_text }}
+                    </p>
+                  {% endif %}
                 </div>
               </div>
             {% endif %}
 
             <!-- Submit Button -->
-            <div class="pt-4">
+            <div class="pt-3">
               <button 
                 type="submit" 
                 class="w-full py-4 px-6 rounded-2xl {% if course.is_free %}bg-gradient-to-r from-emerald-500 to-teal-500 shadow-emerald-500/25{% else %}bg-gradient-to-r from-brand-primary to-cyan-500 shadow-brand-primary/25{% endif %} text-white font-black text-sm shadow-xl hover:opacity-95 hover:shadow-2xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
               >
-                <span>🚀</span>
-                <span>{% if course.is_free %}সম্পূর্ণ ফ্রিতে পেমেন্ট সম্পন্ন করুন ও কোর্সে প্রবেশ করুন →{% else %}পেমেন্ট সম্পন্ন করুন ও কোর্সে প্রবেশ করুন →{% endif %}</span>
+                <span>{% if course.is_free %}🎁{% else %}🚀{% endif %}</span>
+                <span>{% if course.is_free %}সম্পূর্ণ ফ্রিতে ভর্তি সম্পন্ন করুন ও কোর্সে প্রবেশ করুন →{% else %}পেমেন্ট সম্পন্ন করুন ও কোর্সে প্রবেশ করুন →{% endif %}</span>
               </button>
               
               <p class="text-[11px] text-center text-slate-500 dark:text-slate-400 mt-3 flex items-center justify-center gap-1">
@@ -476,6 +377,5 @@
     </div>
 
   </div>
-
 </div>
 {% endblock %}

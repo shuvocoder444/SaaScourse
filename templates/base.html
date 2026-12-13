@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <!-- SEO Primary Meta Tags -->
-  <title>{% block title %}{% if current_tenant %}{{ current_tenant.meta_title }}{% else %}CourseFlow SaaS - শীর্ষস্থানীয় এডটেক একাডেমি{% endif %}{% endblock %}</title>
+  <title>{% block title %}{% if current_tenant %}{{ current_tenant.meta_title }}{% else %}webkoders SaaS - শীর্ষস্থানীয় এডটেক একাডেমি{% endif %}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{% if current_tenant %}{{ current_tenant.meta_description }}{% endif %}{% endblock %}">
   <meta name="keywords" content="{% block meta_keywords %}{% if current_tenant %}{{ current_tenant.meta_keywords }}{% endif %}{% endblock %}">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -14,7 +14,7 @@
  
   <!-- Open Graph / Facebook / WhatsApp Preview -->
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:site_name" content="{% if current_tenant %}{{ current_tenant.name }}{% else %}CourseFlow{% endif %}">
+  <meta property="og:site_name" content="{% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders{% endif %}">
   <meta property="og:title" content="{% block og_title %}{% if current_tenant %}{{ current_tenant.meta_title }}{% else %}অনলাইন এডুকেশন একাডেমি{% endif %}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{% if current_tenant %}{{ current_tenant.meta_description }}{% endif %}{% endblock %}">
   <meta property="og:url" content="{% block og_url %}{{ clean_canonical_url|default:request.build_absolute_uri }}{% endblock %}">
@@ -73,7 +73,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-touch-fullscreen" content="yes">
-  <meta name="apple-mobile-web-app-title" content="{% if current_tenant %}{{ current_tenant.name }}{% else %}CourseFlow{% endif %}">
+  <meta name="apple-mobile-web-app-title" content="{% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders{% endif %}">
   <link rel="apple-touch-icon" href="{% if current_tenant and current_tenant.get_logo_url %}{{ current_tenant.get_logo_url }}{% else %}/pwa-icon.svg{% endif %}">
   <meta name="theme-color" content="{% if current_tenant %}{{ current_tenant.branding.primary_color|default:'#16a34a' }}{% else %}#16a34a{% endif %}">
 
@@ -108,7 +108,8 @@
     }
   </script>
 
-  <!-- Alpine.js & HTMX CDN -->
+  <!-- Alpine.js Collapse Plugin & Core & HTMX CDN -->
+  <script defer src="https://unpkg.com/@alpinejs/collapse@3.13.5/dist/cdn.min.js"></script>
   <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
   <script src="https://unpkg.com/htmx.org@1.9.10"></script>
 
@@ -242,11 +243,11 @@
     >
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-brand-primary flex items-center justify-center font-bold text-white text-base shrink-0 shadow-md">
-          <span>{% if current_tenant %}{{ current_tenant.name|slice:":1"|upper }}{% else %}⚡{% endif %}</span>
+          <span>{% if current_tenant %}{{ current_tenant.name|slice:":1"|upper }}{% else %}W{% endif %}</span>
         </div>
         <div class="min-w-0">
           <div class="font-extrabold text-xs text-white truncate">
-            {% if current_tenant %}{{ current_tenant.name }}{% else %}একাডেমি অ্যাপ{% endif %}
+            {% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders অ্যাপ{% endif %}
           </div>
           <div class="text-[10px] text-emerald-400 font-semibold truncate">
             হোমস্ক্রিনে অ্যাপ ইনস্টল করুন

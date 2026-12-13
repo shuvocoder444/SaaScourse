@@ -227,10 +227,10 @@
                   {{ item.question.order }}
                 </span>
                 <div>
-                  <h3 class="font-bold text-sm text-slate-900 dark:text-white">{{ item.question.question_text }}</h3>
-                  {% if item.question.image_url %}
+                  <h3 class="font-bold text-sm text-slate-900 dark:text-white">{{ item.question.question_text|safe }}</h3>
+                  {% if item.question.get_image_url|default:item.question.image_url %}
                     <div class="mt-2">
-                      <img src="{{ item.question.image_url }}" alt="Question Figure" class="max-h-48 rounded-xl border border-slate-200 dark:border-slate-800">
+                      <img src="{{ item.question.get_image_url|default:item.question.image_url }}" alt="Question Figure" class="max-h-48 rounded-xl border border-slate-200 dark:border-slate-800">
                     </div>
                   {% endif %}
                 </div>
@@ -259,7 +259,7 @@
               <!-- Option A -->
               <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if item.question.correct_option == 'A' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'A' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
                 <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if item.question.correct_option == 'A' %}bg-emerald-500 text-white{% elif item.user_choice == 'A' and item.is_wrong %}bg-rose-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-500{% endif %}">A</span>
-                <span>{{ item.question.opt_a_label }}) {{ item.question.option_a }}</span>
+                <span>{{ item.question.opt_a_label }}) {{ item.question.option_a|safe }}</span>
                 {% if item.question.correct_option == 'A' %}<span class="ml-auto text-emerald-500 font-bold">✓ সঠিক উত্তর</span>{% endif %}
                 {% if item.user_choice == 'A' and item.is_wrong %}<span class="ml-auto text-rose-500 font-bold">আপনার উত্তর</span>{% endif %}
               </div>
@@ -267,7 +267,7 @@
               <!-- Option B -->
               <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if item.question.correct_option == 'B' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'B' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
                 <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if item.question.correct_option == 'B' %}bg-emerald-500 text-white{% elif item.user_choice == 'B' and item.is_wrong %}bg-rose-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-500{% endif %}">B</span>
-                <span>{{ item.question.opt_b_label }}) {{ item.question.option_b }}</span>
+                <span>{{ item.question.opt_b_label }}) {{ item.question.option_b|safe }}</span>
                 {% if item.question.correct_option == 'B' %}<span class="ml-auto text-emerald-500 font-bold">✓ সঠিক উত্তর</span>{% endif %}
                 {% if item.user_choice == 'B' and item.is_wrong %}<span class="ml-auto text-rose-500 font-bold">আপনার উত্তর</span>{% endif %}
               </div>
@@ -275,7 +275,7 @@
               <!-- Option C -->
               <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if item.question.correct_option == 'C' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'C' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
                 <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if item.question.correct_option == 'C' %}bg-emerald-500 text-white{% elif item.user_choice == 'C' and item.is_wrong %}bg-rose-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-500{% endif %}">C</span>
-                <span>{{ item.question.opt_c_label }}) {{ item.question.option_c }}</span>
+                <span>{{ item.question.opt_c_label }}) {{ item.question.option_c|safe }}</span>
                 {% if item.question.correct_option == 'C' %}<span class="ml-auto text-emerald-500 font-bold">✓ সঠিক উত্তর</span>{% endif %}
                 {% if item.user_choice == 'C' and item.is_wrong %}<span class="ml-auto text-rose-500 font-bold">আপনার উত্তর</span>{% endif %}
               </div>
@@ -283,7 +283,7 @@
               <!-- Option D -->
               <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if item.question.correct_option == 'D' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'D' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
                 <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if item.question.correct_option == 'D' %}bg-emerald-500 text-white{% elif item.user_choice == 'D' and item.is_wrong %}bg-rose-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-500{% endif %}">D</span>
-                <span>{{ item.question.opt_d_label }}) {{ item.question.option_d }}</span>
+                <span>{{ item.question.opt_d_label }}) {{ item.question.option_d|safe }}</span>
                 {% if item.question.correct_option == 'D' %}<span class="ml-auto text-emerald-500 font-bold">✓ সঠিক উত্তর</span>{% endif %}
                 {% if item.user_choice == 'D' and item.is_wrong %}<span class="ml-auto text-rose-500 font-bold">আপনার উত্তর</span>{% endif %}
               </div>
@@ -296,7 +296,7 @@
                 <span>💡</span>
                 <div>
                   <span class="font-bold">ব্যাখ্যা ও সমাধান:</span>
-                  <span>{{ item.question.explanation }}</span>
+                  <span>{{ item.question.explanation|safe }}</span>
                 </div>
               </div>
             {% endif %}

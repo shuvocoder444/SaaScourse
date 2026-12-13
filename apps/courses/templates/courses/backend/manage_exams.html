@@ -14,9 +14,12 @@
     createModalOpen: false, 
     editModalOpen: false,
     createGroupModalOpen: false,
+    createCategoryModalOpen: false,
     editGroupModalOpen: false,
-    activeExam: { id: null, title: '', slug: '', course_id: '', description: '', duration_minutes: 30, pass_mark: 40, negative_mark_per_question: 0.25, is_published: true, thumbnail_url: '', show_pass_mark: true, show_negative_mark: true },
-    activeGroup: { id: null, title: '', slug: '', description: '', is_free: true, price: 0, discount_price: null, thumbnail_url: '', exam_ids: [], is_published: true }
+    editCategory: { id: null, name: '', category_type: 'model_test', order: 1 },
+    isEditingCategory: false,
+    activeExam: { id: null, title: '', slug: '', course_id: '', description: '', duration_minutes: 30, pass_mark: 40, negative_mark_per_question: 0.25, is_published: true, thumbnail_url: '', show_pass_mark: true, show_negative_mark: true, start_time: '', end_time: '', max_attempts: 1 },
+    activeGroup: { id: null, parent_id: '', category_id: '', stream_target: 'versity', gradient_color: 'blue', institution_logo: '', title: '', slug: '', description: '', is_free: true, price: 0, discount_price: null, thumbnail_url: '', exam_ids: [], is_published: true }
   }" 
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
@@ -34,7 +37,7 @@
   {% include "includes/instructor_sidebar.html" %}
 
   <!-- Main Content -->
-  <main class="flex-1 p-6 sm:p-10 max-w-7xl overflow-y-auto space-y-6 pb-24 lg:pb-10">
+  <main class="flex-1 p-6 sm:p-10 w-full min-w-0 overflow-y-auto space-y-6 pb-24 lg:pb-10">
 
     <!-- Top Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
@@ -52,6 +55,14 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
+        <button 
+          type="button" 
+          @click="createCategoryModalOpen = true" 
+          class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-lg shadow-purple-600/20 transition-all flex items-center gap-1.5"
+        >
+          <span>🏷️ ➕ ক্যাটাগরি তৈরি (মডেল টেস্ট/বিষয়/প্রতিষ্ঠান)</span>
+        </button>
+
         <button 
           type="button" 
           @click="createGroupModalOpen = true" 
@@ -167,9 +178,27 @@
 
               <!-- Content Body -->
               <div class="p-5 space-y-3">
-                <h3 class="text-base font-black text-slate-900 dark:text-white line-clamp-2">
-                  {{ group.title }}
-                </h3>
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                    {% if group.category %}
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold {% if group.category.category_type == 'institutional' %}bg-blue-500/10 text-blue-600 border border-blue-500/20{% elif group.category.category_type == 'subject_wise' %}bg-amber-500/10 text-amber-600 border border-amber-500/20{% else %}bg-purple-500/10 text-purple-600 border border-purple-500/20{% endif %}">
+                        🏷️ {{ group.category.name }} ({{ group.category.get_category_type_display }})
+                      </span>
+                    {% endif %}
+                    {% if group.parent %}
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                        📂 সাব-গ্রুপ ➔ {{ group.parent.title|truncatechars:20 }}
+                      </span>
+                    {% elif group.subgroups.exists %}
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                        🗂️ মূল গ্রুপ ({{ group.subgroups.count }}টি সাব-গ্রুপ)
+                      </span>
+                    {% endif %}
+                  </div>
+                  <h3 class="text-base font-black text-slate-900 dark:text-white line-clamp-2">
+                    {{ group.title }}
+                  </h3>
+                </div>
 
                 {% if group.description %}
                   <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">{{ group.description }}</p>
@@ -240,7 +269,7 @@
 
                 <button 
                   type="button" 
-                  @click="activeGroup = { id: {{ group.id }}, title: '{{ group.title|escapejs }}', slug: '{{ group.slug|escapejs }}', description: '{{ group.description|escapejs }}', is_free: {{ group.is_free|yesno:'true,false' }}, price: {{ group.price }}, discount_price: {{ group.discount_price|default:'null' }}, thumbnail_url: '{{ group.thumbnail_url|escapejs }}', exam_ids: [{% for e in group.exams.all %}{{ e.id }}{% if not forloop.last %},{% endif %}{% endfor %}], is_published: {{ group.is_published|yesno:'true,false' }} }; editGroupModalOpen = true"
+                  @click="activeGroup = { id: {{ group.id }}, parent_id: '{{ group.parent_id|default:"" }}', category_id: '{{ group.category_id|default:"" }}', stream_target: '{{ group.stream_target|default:"versity" }}', gradient_color: '{{ group.gradient_color|default:"blue" }}', institution_logo: `{{ group.institution_logo|default:""|escapejs }}`, title: `{{ group.title|escapejs }}`, slug: `{{ group.slug|escapejs }}`, description: `{{ group.description|escapejs }}`, is_free: {{ group.is_free|yesno:"true,false" }}, price: {{ group.price }}, discount_price: {{ group.discount_price|default:"null" }}, thumbnail_url: `{{ group.thumbnail_url|escapejs }}`, exam_ids: [{% for e in group.exams.all %}{{ e.id }}{% if not forloop.last %},{% endif %}{% endfor %}], is_published: {{ group.is_published|yesno:"true,false" }} }; editGroupModalOpen = true"
                   class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs text-slate-700 dark:text-slate-200"
                   title="এডিট সেটিংস"
                 >
@@ -288,6 +317,15 @@
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold {% if exam.is_published %}bg-emerald-500/10 text-emerald-500 border border-emerald-500/20{% else %}bg-slate-100 dark:bg-slate-800 text-slate-500{% endif %}">
                     {{ exam.is_published|yesno:"লাইভ / সক্রিয়,ড্রাফট" }}
                   </span>
+                  {% if exam.start_time or exam.end_time %}
+                    {% if exam.schedule_status == 'upcoming' %}
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">🕒 শিডিউল আসন্ন</span>
+                    {% elif exam.schedule_status == 'running' %}
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">🔴 লাইভ চলছে</span>
+                    {% else %}
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 border border-rose-500/20">⌛ সমাপ্ত</span>
+                    {% endif %}
+                  {% endif %}
                   {% if exam.course %}
                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 truncate max-w-[150px]">
                       {{ exam.course.title }}
@@ -385,7 +423,7 @@
                 </a>
                 <button 
                   type="button" 
-                  @click="activeExam = { id: {{ exam.id }}, title: '{{ exam.title|escapejs }}', slug: '{{ exam.slug|escapejs }}', course_id: '{{ exam.course_id|default:'' }}', description: '{{ exam.description|escapejs }}', duration_minutes: {{ exam.duration_minutes }}, pass_mark: {{ exam.pass_mark }}, negative_mark_per_question: {{ exam.negative_mark_per_question }}, thumbnail_url: '{{ exam.thumbnail_url|escapejs }}', is_published: {{ exam.is_published|yesno:'true,false' }}, show_pass_mark: {{ exam.show_pass_mark|yesno:'true,false' }}, show_negative_mark: {{ exam.show_negative_mark|yesno:'true,false' }} }; editModalOpen = true"
+                  @click="activeExam = { id: {{ exam.id }}, title: '{{ exam.title|escapejs }}', slug: '{{ exam.slug|escapejs }}', course_id: '{{ exam.course_id|default:'' }}', description: '{{ exam.description|escapejs }}', duration_minutes: {{ exam.duration_minutes }}, pass_mark: {{ exam.pass_mark }}, negative_mark_per_question: {{ exam.negative_mark_per_question }}, thumbnail_url: '{{ exam.thumbnail_url|escapejs }}', is_published: {{ exam.is_published|yesno:'true,false' }}, show_pass_mark: {{ exam.show_pass_mark|yesno:'true,false' }}, show_negative_mark: {{ exam.show_negative_mark|yesno:'true,false' }}, start_time: '{{ exam.start_time|date:"Y-m-d\TH:i" }}', end_time: '{{ exam.end_time|date:"Y-m-d\TH:i" }}', max_attempts: {{ exam.max_attempts|default:1 }} }; editModalOpen = true"
                   class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs text-slate-700 dark:text-slate-200"
                   title="এডিট সেটিংস"
                 >
@@ -491,6 +529,29 @@
           </label>
         </div>
 
+        <!-- শিডিউল ও অংশগ্রহণের সংখ্যা (Schedule & Attempts) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <i class="fa-regular fa-clock text-emerald-600"></i>
+            <span>পরীক্ষার শিডিউল ও অংশগ্রহণ নিয়ন্ত্রণ (ঐচ্ছিক)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500">শুরুর সময় (Start Time)</label>
+              <input type="datetime-local" name="start_time" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500">শেষের সময় (End Time)</label>
+              <input type="datetime-local" name="end_time" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500">সর্বোচ্চ কতবার পরীক্ষা দেওয়া যাবে (Max Attempts)</label>
+            <input type="number" name="max_attempts" value="1" min="1" class="w-full sm:w-36 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200">
+            <span class="text-[10px] text-slate-400 block mt-0.5">১ দিলে শিক্ষার্থী একবারই পরীক্ষা দিতে পারবে (একক পরীক্ষা)।</span>
+          </div>
+        </div>
+
         <div>
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">সিলেবাস ও নির্দেশিকা</label>
           <textarea name="description" rows="3" placeholder="পরীক্ষার সিলেবাস, নিয়মাবলী ও ক্যালকুলেটর ব্যবহারের নিয়ম..." class="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"></textarea>
@@ -579,13 +640,36 @@
           </label>
         </div>
 
+        <!-- শিডিউল ও অংশগ্রহণের সংখ্যা (Schedule & Attempts) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <i class="fa-regular fa-clock text-emerald-600"></i>
+            <span>পরীক্ষার শিডিউল ও অংশগ্রহণ নিয়ন্ত্রণ (ঐচ্ছিক)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500">শুরুর সময় (Start Time)</label>
+              <input type="datetime-local" name="start_time" x-model="activeExam.start_time" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500">শেষের সময় (End Time)</label>
+              <input type="datetime-local" name="end_time" x-model="activeExam.end_time" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500">সর্বোচ্চ কতবার পরীক্ষা দেওয়া যাবে (Max Attempts)</label>
+            <input type="number" name="max_attempts" x-model="activeExam.max_attempts" min="1" class="w-full sm:w-36 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200">
+            <span class="text-[10px] text-slate-400 block mt-0.5">১ দিলে শিক্ষার্থী একবারই পরীক্ষা দিতে পারবে।</span>
+          </div>
+        </div>
+
         <div>
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">সিলেবাস ও নির্দেশিকা</label>
           <textarea name="description" rows="3" x-model="activeExam.description" class="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"></textarea>
         </div>
 
         <div class="flex items-center gap-2 pt-1">
-          <input type="checkbox" id="edit_is_published" name="is_published" x-model="activeExam.is_published" class="rounded text-brand-primary">
+          <input type="checkbox" id="edit_is_published" name="is_published" value="on" :checked="activeExam.is_published" @change="activeExam.is_published = $event.target.checked" class="rounded text-brand-primary">
           <label for="edit_is_published" class="font-semibold text-slate-700 dark:text-slate-300">সরাসরি লাইভ প্রকাশ করুন</label>
         </div>
 
@@ -613,8 +697,60 @@
         <input type="hidden" name="action" value="create_exam_group">
 
         <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">গ্রুপ / সিরিজের নাম *</label>
-          <input type="text" name="title" required placeholder="যেমন: এইচএসসি ২০২৬ কম্বাইন্ড মডেল টেস্ট" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-semibold">
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">মূল গ্রুপ নির্বাচন (গ্রুপের মধ্যে সাব-গ্রুপ/বিষয় করতে চাইলে)</label>
+          <select name="parent_id" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-semibold">
+            <option value="">-- এটি একটি মূল গ্রুপ (None / Root Group) --</option>
+            {% for g in exam_groups %}
+              {% if not g.parent %}
+                <option value="{{ g.id }}">📂 মূল গ্রুপ: {{ g.title }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+          <p class="text-[10px] text-slate-400 mt-1">উদাহরণ: মূল গ্রুপ যদি 'ভার্সিটি খ+ বিভাগ পরিবর্তন' হয়, তবে সাব-গ্রুপ হতে পারে 'বাংলা', 'ইংরেজি' বা 'সাধারণ জ্ঞান'।</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রশ্নব্যাংক ক্যাটাগরি *</label>
+            <select name="category_id" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
+              <option value="">-- ক্যাটাগরি নির্বাচন করুন --</option>
+              {% for c in categories %}
+                <option value="{{ c.id }}">{{ c.name }} ({{ c.get_category_type_display }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">টার্গেট স্ট্রিম *</label>
+            <select name="stream_target" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
+              <option value="engineering">ইঞ্জিনিয়ারিং (Engineering)</option>
+              <option value="varsity" selected>ভার্সিটি (Varsity)</option>
+              <option value="medical">মেডিকেল (Medical)</option>
+              <option value="unit_change">বিভাগ পরিবর্তন (Unit Change)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">কার্ড কালার থিম</label>
+            <select name="gradient_color" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
+              <option value="red">লাল (Red - মেডিকেল)</option>
+              <option value="teal" selected>টিল (Teal - ভার্সিটি)</option>
+              <option value="blue">নীল (Blue - ইঞ্জিনিয়ারিং)</option>
+              <option value="orange">কমলা (Orange - মানবিক)</option>
+              <option value="purple">বেগুনি (Purple)</option>
+              <option value="green">সবুজ (Green)</option>
+              <option value="sky">আকাশি (Sky)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রতিষ্ঠানের মনোগ্রাম / আইকন (প্রতিষ্ঠান ভিত্তিকের জন্য)</label>
+          <input type="text" name="institution_logo" placeholder="যেমন: 🏛️, 🎓, ⚙️, 📐 অথবা ইমেজ লিংক" class="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">গ্রুপ / বিষয়ের নাম *</label>
+          <input type="text" name="title" required placeholder="যেমন: বাংলা (বা এইচএসসি কম্বাইন্ড মডেল টেস্ট)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-semibold">
         </div>
 
         <div>
@@ -711,13 +847,64 @@
         <input type="hidden" name="group_id" :value="activeGroup.id">
 
         <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">গ্রুপ / সিরিজের নাম *</label>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">মূল গ্রুপ পরিবর্তন (সাব-গ্রুপ বা মূল গ্রুপ নির্ধারণ)</label>
+          <select name="parent_id" x-model="activeGroup.parent_id" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-semibold">
+            <option value="">-- এটি একটি মূল গ্রুপ (None / Root Group) --</option>
+            {% for g in exam_groups %}
+              <template x-if="activeGroup.id !== {{ g.id }}">
+                <option value="{{ g.id }}">📂 মূল গ্রুপ: {{ g.title }}</option>
+              </template>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">গ্রুপ / বিষয়ের নাম *</label>
           <input type="text" name="title" required x-model="activeGroup.title" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-semibold">
         </div>
 
         <div>
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">লিংক স্লাগ (URL Slug)</label>
           <input type="text" name="slug" x-model="activeGroup.slug" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রশ্নব্যাংক ক্যাটাগরি *</label>
+            <select name="category_id" x-model="activeGroup.category_id" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
+              <option value="">-- কোনো ক্যাটাগরি নয় --</option>
+              {% for c in categories %}
+                <option value="{{ c.id }}">{{ c.name }} ({{ c.get_category_type_display }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">টার্গেট স্ট্রিম *</label>
+            <select name="stream_target" x-model="activeGroup.stream_target" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
+              <option value="engineering">ইঞ্জিনিয়ারিং (Engineering)</option>
+              <option value="varsity">ভার্সিটি (Varsity)</option>
+              <option value="medical">মেডিকেল (Medical)</option>
+              <option value="unit_change">বিভাগ পরিবর্তন (Unit Change)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">কার্ড কালার থিম</label>
+            <select name="gradient_color" x-model="activeGroup.gradient_color" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
+              <option value="blue">নীল (Blue)</option>
+              <option value="teal">টিল / সি-গ্রিন (Teal)</option>
+              <option value="green">সবুজ (Green)</option>
+              <option value="red">লাল (Red)</option>
+              <option value="orange">কমলা (Orange)</option>
+              <option value="purple">বেগুনী (Purple)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রতিষ্ঠান লোগো / মোনোগ্রাম (ঐচ্ছিক)</label>
+          <input type="text" name="institution_logo" x-model="activeGroup.institution_logo" placeholder="যেমন: 🏛️ বা লোগো টেক্সট" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -781,7 +968,7 @@
         </div>
 
         <div class="flex items-center gap-2 pt-1">
-          <input type="checkbox" id="edit_group_is_published" name="is_published" x-model="activeGroup.is_published" class="rounded text-emerald-600">
+          <input type="checkbox" id="edit_group_is_published" name="is_published" value="on" :checked="activeGroup.is_published" @change="activeGroup.is_published = $event.target.checked" class="rounded text-emerald-600">
           <label for="edit_group_is_published" class="font-semibold text-slate-700 dark:text-slate-300">সরাসরি লাইভ প্রকাশ করুন</label>
         </div>
 
@@ -790,6 +977,117 @@
           <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:opacity-90">আপডেট করুন</button>
         </div>
       </form>
+    </div>
+  </div>
+
+
+  <!-- CATEGORY MANAGEMENT MODAL (CREATE, EDIT, DELETE) -->
+  <div 
+    x-show="createCategoryModalOpen" 
+    x-cloak 
+    class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+  >
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4" @click.away="createCategoryModalOpen = false; isEditingCategory = false;">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h3 class="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
+          <span>🏷️</span>
+          <span x-text="isEditingCategory ? 'ক্যাটাগরি সম্পাদনা (Edit Category)' : 'প্রশ্নব্যাংক ক্যাটাগরি তৈরি করুন'"></span>
+        </h3>
+        <button type="button" @click="createCategoryModalOpen = false; isEditingCategory = false;" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <!-- Form for Create / Update -->
+      <form method="POST" class="space-y-4 text-xs">
+        {% csrf_token %}
+        <input type="hidden" name="action" :value="isEditingCategory ? 'update_exam_category' : 'create_exam_category'">
+        <input type="hidden" name="category_id" :value="editCategory.id">
+
+        <div>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">ক্যাটাগরির নাম *</label>
+          <input 
+            type="text" 
+            name="name" 
+            required 
+            x-model="editCategory.name"
+            placeholder="যেমন: মডেল টেস্ট, বুয়েট (প্রতিষ্ঠান), পদার্থবিজ্ঞান (বিষয়)" 
+            class="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold"
+          >
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">ক্যাটাগরি টাইপ *</label>
+            <select name="category_type" x-model="editCategory.category_type" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
+              <option value="model_test">মডেল টেস্ট (Model Test)</option>
+              <option value="institutional">প্রতিষ্ঠান ভিত্তিক (Institutional - BUET, DU, etc.)</option>
+              <option value="subject_wise">বিষয় ভিত্তিক (Subject Wise)</option>
+              <option value="custom">কাস্টম ক্যাটাগরি (Custom)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রদর্শন ক্রম (Order)</label>
+            <input type="number" name="order" x-model="editCategory.order" min="1" class="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div>
+            <button 
+              type="button" 
+              x-show="isEditingCategory" 
+              @click="isEditingCategory = false; editCategory = { id: null, name: '', category_type: 'model_test', order: 1 };" 
+              class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-bold"
+            >
+              ➕ নতুন তৈরি মোড
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" @click="createCategoryModalOpen = false; isEditingCategory = false;" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-bold">বাতিল</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-purple-600 text-white font-bold hover:bg-purple-700" x-text="isEditingCategory ? 'আপডেট করুন' : 'সংরক্ষণ করুন'"></button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Existing Categories List with Edit & Delete actions -->
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <span class="font-extrabold text-[11px] text-slate-500 block">বর্তমান সক্রিয় ক্যাটাগরিসমূহ (এডিট ও ডিলিট করুন):</span>
+        <div class="max-h-48 overflow-y-auto space-y-1.5 pr-1">
+          {% for cat in categories %}
+            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-purple-100 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 font-mono text-[10px] flex items-center justify-center font-bold">
+                  {{ cat.order }}
+                </span>
+                <span class="font-bold text-slate-900 dark:text-white">{{ cat.name }}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {% if cat.category_type == 'institutional' %}bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300{% elif cat.category_type == 'subject_wise' %}bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300{% else %}bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300{% endif %}">
+                  {{ cat.get_category_type_display }}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button 
+                  type="button" 
+                  @click="editCategory = { id: '{{ cat.id }}', name: `{{ cat.name|escapejs }}`, category_type: '{{ cat.category_type }}', order: {{ cat.order }} }; isEditingCategory = true;"
+                  class="p-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold"
+                  title="এডিট ক্যাটাগরি"
+                >
+                  ✏️
+                </button>
+                <form method="POST" class="inline" onsubmit="return confirm('আপনি কি নিশ্চিত এই ক্যাটাগরিটি মুছে ফেলতে চান?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete_exam_category">
+                  <input type="hidden" name="category_id" value="{{ cat.id }}">
+                  <button type="submit" class="p-1.5 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 hover:bg-rose-200 dark:hover:bg-rose-900/60 text-xs font-semibold" title="ডিলিট ক্যাটাগরি">
+                    🗑️
+                  </button>
+                </form>
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-slate-400 italic text-[11px]">এখনো কোনো ক্যাটাগরি তৈরি করা হয়নি।</p>
+          {% endfor %}
+        </div>
+      </div>
     </div>
   </div>
 

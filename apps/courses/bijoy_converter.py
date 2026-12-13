@@ -131,9 +131,29 @@ def is_bijoy_text(text: str) -> bool:
 def convert_bijoy_to_unicode(text: str) -> str:
     """
     Converts Bijoy (SutonnyMJ / ANSI) encoded Bengali text to standard Unicode (Avro).
+    Critically protects HTML tags (<u>, </u>, <sup>, <sub>, <b>, <i>),
+    blank-fill underscores (_____), and math symbols so they are NEVER mangled.
     """
     if not text:
         return ""
+
+    # Protect HTML tags (e.g. <u>, </u>, <sup>, <sub>, <b>, <i>, <br>, etc.)
+    # and fill-in-the-blank underscores (e.g. ______) using Unicode Private Use Area characters (U+E000+)
+    # so they are NEVER matched or mangled by Bijoy/SutonnyMJ ASCII character mappings!
+    placeholders = {}
+    def repl_html(match):
+        token = chr(0xE000 + len(placeholders))
+        placeholders[token] = match.group(0)
+        return token
+    
+    text = re.sub(r'<[^>]+>', repl_html, text)
+
+    def repl_under(match):
+        token = chr(0xE000 + len(placeholders))
+        placeholders[token] = match.group(0)
+        return token
+
+    text = re.sub(r'_{2,}', repl_under, text)
 
     lines = text.splitlines(keepends=True)
     out_lines = []
@@ -153,6 +173,11 @@ def convert_bijoy_to_unicode(text: str) -> str:
     converted = converted.replace("ু্য", "্যু").replace("ূ্য", "্যূ")
     # 2. Standardize Bengali Y/Ya: য় -> য়
     converted = converted.replace("য়", "য়")
+
+    # 3. Restore protected HTML tags and fill-in-the-blank underscores
+    for token, val in placeholders.items():
+        converted = converted.replace(token, val)
+
     return converted
 
 

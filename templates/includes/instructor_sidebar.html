@@ -40,7 +40,7 @@
         const path = window.location.pathname;
         const tab = new URLSearchParams(window.location.search).get('tab') || '';
         
-        if (path.includes('/exams/') || path.includes('/curriculum/') || path.includes('/courses/manage/courses/') || tab === 'courses' || tab === 'live') {
+        if (path.includes('/exams/') || path.includes('/written-exams/') || path.includes('/curriculum/') || path.includes('/courses/manage/courses/') || tab === 'courses' || tab === 'live') {
           this.openGroups.courses = true;
         } else if (path.includes('/books/') || path.includes('/resources/') || path.includes('/blog/')) {
           this.openGroups.content = true;
@@ -159,10 +159,20 @@
           <!-- 2.3 MCQ & Online Exams -->
           <a 
             href="{% url 'courses:manage_exams' %}" 
-            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if '/courses/manage/exams/' in request.path or '/courses/manage/exam/' in request.path or '/exams/' in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if '/courses/manage/exams/' in request.path or '/courses/manage/exam/' in request.path and '/written-exams/' not in request.path or '/exams/' in request.path and '/written-exams/' not in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-file-pen w-4 text-center"></i>
             <span>MCQ ও অনলাইন পরীক্ষা</span>
+          </a>
+
+          <!-- 2.4 Writing Exam / লিখিত পরীক্ষা -->
+          <a 
+            href="{% url 'courses:manage_written_exams' %}" 
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if '/courses/manage/written-exams/' in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
+          >
+            <i class="fa-solid fa-pen-nib w-4 text-center"></i>
+            <span>Writing exam</span>
+            <span class="ml-auto px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold text-[9px]">Written</span>
           </a>
         </div>
       </div>

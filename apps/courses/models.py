@@ -930,6 +930,12 @@ class Exam(TenantAwareModel):
     )
     slug = models.SlugField(max_length=255)
     description = models.TextField(blank=True, help_text="পরীক্ষার সিলেবাস ও নির্দেশিকা")
+    exam_type = models.CharField(
+        max_length=20,
+        choices=[("mcq", "MCQ"), ("written", "Written (লিখিত)"), ("both", "Combined (MCQ + Written)")],
+        default="mcq",
+        help_text="পরীক্ষার ধরন: MCQ নাকি Written",
+    )
     duration_minutes = models.PositiveIntegerField(
         default=30, help_text="পরীক্ষার সময়কাল (মিনিটে)"
     )
@@ -954,6 +960,15 @@ class Exam(TenantAwareModel):
         default=True, help_text="MCQ পরীক্ষায় নেগেটিভ মার্কিং প্রদর্শন করবেন কিনা"
     )
     is_published = models.BooleanField(default=True)
+    start_time = models.DateTimeField(
+        null=True, blank=True, help_text="পরীক্ষা শুরুর তারিখ ও সময় (শিডিউল অনুযায়ী প্রকাশ)"
+    )
+    end_time = models.DateTimeField(
+        null=True, blank=True, help_text="পরীক্ষা সমাপ্তির তারিখ ও সময়"
+    )
+    max_attempts = models.PositiveIntegerField(
+        default=1, help_text="সর্বোচ্চ কতবার পরীক্ষা দেওয়া যাবে (ডিফল্ট: ১)"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1001,13 +1016,62 @@ class Exam(TenantAwareModel):
         except (ValueError, TypeError):
             return False
 
+    @property
+    def schedule_status(self):
+        from django.utils import timezone
+        now = timezone.now()
+        if self.start_time and now < self.start_time:
+            return "upcoming"
+        if self.end_time and now > self.end_time:
+            return "ended"
+        return "running"
+
+    @property
+    def is_schedule_active(self):
+        return self.schedule_status == "running"
+
 
 class ExamGroup(TenantAwareModel):
     """
     MCQ Exam Group / Model Test Series Bundle:
     Bundles multiple subject exams (e.g. বাংলা, ইংরেজি, আইসিটি) together
     with its own pricing (Free/Paid), thumbnail, and syllabus.
+    Supports nested hierarchy (parent group -> sub-groups/subjects -> exams).
     """
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="subgroups",
+        help_text="মূল এক্সাম গ্রুপ (সাব-গ্রুপ বা বিষয়ের ক্ষেত্রে মূল গ্রুপের অধীনে থাকবে)",
+    )
+    category = models.ForeignKey(
+        "ExamCategory",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="groups",
+        help_text="প্রশ্নব্যাংক ক্যাটাগরি (মডেল টেস্ট, প্রতিষ্ঠান ভিত্তিক, বিষয় ভিত্তিক)",
+    )
+    stream_target = models.CharField(
+        max_length=50,
+        blank=True,
+        default="varsity",
+        help_text="টার্গেট ফিল্ড: engineering, varsity, medical, unit_change",
+    )
+    gradient_color = models.CharField(
+        max_length=50,
+        blank=True,
+        default="red",
+        help_text="কার্ডের রঙ: red, teal, blue, orange, purple, green, sky, etc.",
+    )
+    institution_logo = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="ঐচ্ছিক প্রতিষ্ঠানের লোগো বা মনোগ্রাম টেক্সট/URL",
+    )
     title = models.CharField(
         max_length=255, help_text="এক্সাম গ্রুপের শিরোনাম (যেমন: এইচএসসি ২০২৬ কম্বাইন্ড মডেল টেস্ট)"
     )
@@ -1055,13 +1119,30 @@ class ExamGroup(TenantAwareModel):
             return self.discount_price
         return self.price
 
+    def get_all_exams(self):
+        """Returns QuerySet or list of all exams belonging to this group and its subgroups."""
+        direct_exams = list(self.exams.all())
+        sub_exams = []
+        for sg in self.subgroups.filter(is_published=True).prefetch_related("exams"):
+            sub_exams.extend(list(sg.exams.all()))
+        # Unique exams while preserving order
+        seen = set()
+        all_e = []
+        for e in direct_exams + sub_exams:
+            if e.id not in seen:
+                seen.add(e.id)
+                all_e.append(e)
+        return all_e
+
     @property
     def total_questions_count(self):
-        return sum(e.questions.count() for e in self.exams.all())
+        all_exams = self.get_all_exams()
+        return sum(e.questions.count() for e in all_exams)
 
     @property
     def total_duration_minutes(self):
-        return sum(e.duration_minutes for e in self.exams.all())
+        all_exams = self.get_all_exams()
+        return sum(e.duration_minutes for e in all_exams)
 
     def get_absolute_url(self):
         return f"/exams/groups/{self.slug}/"
@@ -1108,7 +1189,19 @@ class ExamQuestion(TenantAwareModel):
         D = "D", "অপশন ঘ (D)"
 
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="questions")
+    question_type = models.CharField(
+        max_length=20,
+        choices=[("mcq", "MCQ"), ("written", "Written (লিখিত)")],
+        default="mcq",
+        help_text="প্রশ্নের ধরন",
+    )
     question_text = models.TextField(help_text="প্রশ্নটি লিখুন (ম্যাথ ফর্মুলা বা টেক্সট)")
+    image = models.ImageField(
+        upload_to="exams/questions/",
+        null=True,
+        blank=True,
+        help_text="প্রশ্নের চিত্র বা ডায়াগ্রাম ফাইল",
+    )
     image_url = models.URLField(
         blank=True, default="", help_text="ঐচ্ছিক: কোনো চিত্র বা ডায়াগ্রামের লিংক"
     )
@@ -1126,6 +1219,15 @@ class ExamQuestion(TenantAwareModel):
 
     class Meta:
         ordering = ["order", "id"]
+
+    @property
+    def get_image_url(self):
+        if self.image:
+            try:
+                return self.image.url
+            except Exception:
+                pass
+        return self.image_url or ""
 
     def __str__(self):
         return f"{self.exam.title} - Q{self.order}: {self.question_text[:30]}"
@@ -1174,6 +1276,26 @@ class ExamAttempt(TenantAwareModel):
     is_passed = models.BooleanField(default=False)
     answers_json = models.JSONField(
         default=dict, help_text="Keyed by question_id: selected_option"
+    )
+    written_answers = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="লিখিত উত্তরের বিবরণ {'q_id': 'text / file_url'}",
+    )
+    written_file = models.FileField(
+        upload_to="exams/written_submissions/",
+        null=True,
+        blank=True,
+        help_text="খাতার ছবি বা পিডিএফ ফাইল",
+    )
+    is_evaluated = models.BooleanField(
+        default=True,
+        help_text="লিখিত পরীক্ষার খাতা মূল্যায়ন হয়েছে কিনা",
+    )
+    instructor_feedback = models.TextField(
+        blank=True,
+        default="",
+        help_text="শিক্ষকের মন্তব্য ও ফিডব্যাক",
     )
     institution_name = models.CharField(
         max_length=255,
@@ -1307,3 +1429,113 @@ class LiveClassSession(TenantAwareModel):
 
     def __str__(self):
         return f"[{self.tenant.slug}] Live: {self.title} ({self.scheduled_at})"
+
+
+# ==============================================================================
+# QUESTION BANK & TOPIC-BASED MOCK EXAM SYSTEM
+# ==============================================================================
+
+class ExamCategory(TenantAwareModel):
+    """
+    Categories for Question Bank & Model Tests:
+    e.g., 'মডেল টেস্ট', 'প্রতিষ্ঠান ভিত্তিক', 'বিষয় ভিত্তিক'
+    Created and managed by Tenant in Tenant Dashboard.
+    """
+    class CategoryType(models.TextChoices):
+        MODEL_TEST = "model_test", "মডেল টেস্ট"
+        INSTITUTIONAL = "institutional", "প্রতিষ্ঠান ভিত্তিক"
+        SUBJECT_WISE = "subject_wise", "বিষয় ভিত্তিক"
+        CUSTOM = "custom", "কাস্টম ক্যাটাগরি"
+
+    name = models.CharField(max_length=150, help_text="ক্যাটাগরির নাম (যেমন: মডেল টেস্ট)")
+    slug = models.SlugField(max_length=150)
+    category_type = models.CharField(
+        max_length=30, choices=CategoryType.choices, default=CategoryType.MODEL_TEST
+    )
+    description = models.TextField(blank=True, default="")
+    order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "Exam Category"
+        verbose_name_plural = "Exam Categories"
+
+    def __str__(self):
+        return f"[{self.tenant.slug}] Category: {self.name}"
+
+
+class QuestionSubject(TenantAwareModel):
+    """
+    Academic / Admission Subject:
+    e.g. পদার্থবিজ্ঞান, রসায়ন, গণিত, জীববিজ্ঞান, বাংলা, English, সাধারণ জ্ঞান, etc.
+    """
+    name = models.CharField(max_length=100, help_text="বিষয়ের নাম (যেমন: পদার্থবিজ্ঞান)")
+    slug = models.SlugField(max_length=100)
+    icon_class = models.CharField(max_length=50, default="fa-solid fa-atom", help_text="FontAwesome icon class")
+    color_code = models.CharField(max_length=30, default="emerald", help_text="Color identifier (emerald, rose, sky, amber, etc.)")
+    order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.name
+
+
+class QuestionPaper(TenantAwareModel):
+    """
+    Paper of a subject:
+    e.g., ১ম পত্র, ২য় পত্র
+    """
+    subject = models.ForeignKey(QuestionSubject, on_delete=models.CASCADE, related_name="papers")
+    paper_number = models.PositiveIntegerField(default=1, help_text="1 for ১ম পত্র, 2 for ২য় পত্র")
+    name = models.CharField(max_length=100, default="১ম পত্র", help_text="পত্রের নাম (যেমন: ১ম পত্র)")
+
+    class Meta:
+        ordering = ["paper_number", "id"]
+
+    def __str__(self):
+        return f"{self.subject.name} - {self.name}"
+
+
+class QuestionChapter(TenantAwareModel):
+    """
+    Chapter belonging to a paper:
+    e.g., ভৌতজগৎ ও পরিমাপ, ভেক্টর, গতিবিদ্যা, কাজ ক্ষমতা ও শক্তি, ইত্যাদি
+    """
+    paper = models.ForeignKey(QuestionPaper, on_delete=models.CASCADE, related_name="chapters")
+    name = models.CharField(max_length=200, help_text="অধ্যায়ের নাম (যেমন: ভেক্টর)")
+    order = models.PositiveIntegerField(default=1)
+    total_questions_count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.paper.subject.name} {self.paper.name} - {self.name}"
+
+
+class PresetExam(TenantAwareModel):
+    """
+    Preset University / Board format mock test:
+    e.g. SUST A, BUET, DU A, DU B, RU A, etc.
+    """
+    name = models.CharField(max_length=150, help_text="প্রিসেট পরীক্ষার নাম (যেমন: SUST A)")
+    slug = models.SlugField(max_length=150)
+    distribution_details = models.TextField(
+        default="পদার্থবিজ্ঞান - ২০\nরসায়ন - ২০\nউচ্চতর গণিত - ২০\nঐচ্ছিক (যেকোন ১টি): জীববিজ্ঞান বা English",
+        help_text="প্রশ্ন বণ্টনের বিবরণ"
+    )
+    duration_minutes = models.PositiveIntegerField(default=90, help_text="মোট সময় মিনিট")
+    total_questions = models.PositiveIntegerField(default=80)
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"[{self.tenant.slug}] Preset: {self.name}"

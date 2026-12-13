@@ -24,6 +24,24 @@ urlpatterns = [
     path("pwa-icon.svg", pwa_icon_svg_view, name="pwa_icon_svg"),
     path("app/", download_academy_app, name="app_shortcut"),
     path("dashboard/", universal_dashboard_view, name="dashboard"),
+    # Dedicated Student Dashboard Section Routes
+    path("dashboard/varsity-kha/", universal_dashboard_view, {"tab": "question_bank"}, name="dashboard_varsity_kha"),
+    path("dashboard/question-bank/", universal_dashboard_view, {"tab": "question_bank"}, name="dashboard_question_bank"),
+    path("dashboard/exams/", universal_dashboard_view, {"tab": "exams"}, name="dashboard_exams"),
+    path("dashboard/admission/", universal_dashboard_view, {"tab": "admission"}, name="dashboard_admission"),
+    path("dashboard/history/", universal_dashboard_view, {"tab": "history"}, name="dashboard_history"),
+    path("dashboard/leaderboard/", universal_dashboard_view, {"tab": "leaderboard"}, name="dashboard_leaderboard"),
+    path("dashboard/progress/", universal_dashboard_view, {"tab": "progress"}, name="dashboard_progress"),
+    path("dashboard/premium/", universal_dashboard_view, {"tab": "premium"}, name="dashboard_premium"),
+    path("dashboard/ai/", universal_dashboard_view, {"tab": "ai_tutor"}, name="dashboard_ai"),
+    path("dashboard/profile/", universal_dashboard_view, {"tab": "profile"}, name="dashboard_profile"),
+    path("dashboard/<str:tab_slug>/", universal_dashboard_view, name="dashboard_tab"),
+
+    # Direct short URLs (aliases right after domain)
+    path("varsity-kha/", universal_dashboard_view, {"tab": "question_bank"}, name="public_varsity_kha"),
+    path("question-bank/", universal_dashboard_view, {"tab": "question_bank"}, name="public_question_bank"),
+    path("admission/", universal_dashboard_view, {"tab": "admission"}, name="public_admission"),
+    path("exams/", universal_dashboard_view, {"tab": "exams"}, name="dashboard_exams_root"),
     path("signup/", tenant_registration_view, name="signup"),
     # Direct Public Routes for Custom Navbar
     path("courses/", courses_views.course_list, name="courses"),

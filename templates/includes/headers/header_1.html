@@ -54,12 +54,12 @@
               {% if current_tenant %}
                 {{ current_tenant.name|slice:":1"|upper }}
               {% else %}
-                ⚡
+                <span class="font-black text-xl tracking-tighter">W</span>
               {% endif %}
             </div>
             <div>
-              <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white block group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
-                {% if current_tenant %}{{ current_tenant.name }}{% else %}CourseFlow{% endif %}
+              <span class="font-black text-xl tracking-tight text-slate-900 dark:text-white block group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
+                {% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders{% endif %}
               </span>
               <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 -mt-1 block">
                 {% if current_tenant %}{{ current_tenant.slug }}.platform{% else %}Multi-Tenant Cloud{% endif %}

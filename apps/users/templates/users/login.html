@@ -10,21 +10,17 @@
     x-data="{ mode: '{{ initial_mode|default:'login' }}', showPass: false, pass: '', confirmPass: '' }"
   >
     
-    <!-- Top Branding & Icon -->
-    <div class="text-center">
-      <div class="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-primary to-cyan-400 items-center justify-center text-white text-2xl font-black shadow-xl shadow-brand-primary/20 mb-3">
-        {% if current_tenant %}
-          {{ current_tenant.name|slice:":1"|upper }}
+    <!-- Top Branding: Tenant Logo Only -->
+    <div class="text-center pt-2 pb-1">
+      <a href="/" class="inline-flex items-center justify-center group focus:outline-none">
+        {% if current_tenant and current_tenant.get_logo_url %}
+          <img src="{{ current_tenant.get_logo_url }}" alt="{{ current_tenant.name }}" class="h-12 sm:h-14 w-auto max-w-[200px] object-contain mx-auto transition-transform group-hover:scale-105">
+        {% elif current_tenant and current_tenant.logo %}
+          <img src="{{ current_tenant.logo.url }}" alt="{{ current_tenant.name }}" class="h-12 sm:h-14 w-auto max-w-[200px] object-contain mx-auto transition-transform group-hover:scale-105">
         {% else %}
-          ⚡
+          <span class="text-2xl font-black tracking-tight text-slate-900 dark:text-white">{{ current_tenant.name|default:"অনলাইন একাডেমি" }}</span>
         {% endif %}
-      </div>
-      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        {{ current_tenant.name|default:"অনলাইন একাডেমি" }}
-      </h2>
-      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        আপনার শিক্ষার্থী বা শিক্ষক অ্যাকাউন্টে প্রবেশ করুন
-      </p>
+      </a>
     </div>
 
     <!-- Alert / Messages -->

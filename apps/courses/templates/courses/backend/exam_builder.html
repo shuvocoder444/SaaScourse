@@ -20,6 +20,7 @@
     importMode: 'append', 
     encodingMode: 'auto', 
     isParsing: false,
+    questionType: '{% if exam.exam_type == 'written' %}written{% else %}mcq{% endif %}',
     parsedQuestions: [],
     parseMsg: '',
     parseError: '',
@@ -111,7 +112,7 @@
   {% include "includes/instructor_sidebar.html" %}
 
   <!-- Main Content Area -->
-  <main class="flex-1 p-6 sm:p-10 max-w-7xl overflow-y-auto space-y-6 pb-24 lg:pb-10">
+  <main class="flex-1 p-6 sm:p-10 w-full min-w-0 overflow-y-auto space-y-6 pb-24 lg:pb-10">
 
     <!-- Top Breadcrumb & Header -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
@@ -284,10 +285,14 @@
                 {{ q.order }}
               </span>
               <div>
-                <h3 class="font-bold text-sm text-slate-900 dark:text-white leading-relaxed">{{ q.question_text }}</h3>
-                {% if q.image_url %}
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white leading-relaxed">{{ q.question_text|safe }}</h3>
+                {% if q.get_image_url %}
                   <div class="mt-2">
-                    <img src="{{ q.image_url }}" alt="Question Image" class="max-h-48 rounded-xl border border-slate-200 dark:border-slate-750">
+                    <img src="{{ q.get_image_url }}" alt="Question Image" class="max-h-56 rounded-xl border border-slate-200 dark:border-slate-750 object-contain shadow-xs">
+                  </div>
+                {% elif q.image_url %}
+                  <div class="mt-2">
+                    <img src="{{ q.image_url }}" alt="Question Image" class="max-h-56 rounded-xl border border-slate-200 dark:border-slate-750 object-contain shadow-xs">
                   </div>
                 {% endif %}
               </div>
@@ -332,33 +337,40 @@
             </div>
           </div>
 
-          <!-- Options Grid -->
+          <!-- Options Grid (Only for MCQ) -->
+          {% if q.question_type == 'written' %}
+            <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-400 flex items-center gap-2 font-bold">
+              <span>✍️</span>
+              <span>লিখিত বর্ণনামূলক প্রশ্ন — শিক্ষার্থীরা সরাসরি উত্তর লিখবে বা খাতার ছবি তুলে জমা দেবে (পূর্ণমান: {{ q.marks }} নম্বর)</span>
+            </div>
+          {% else %}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if q.correct_option == 'A' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 font-bold{% else %}bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300{% endif %}">
               <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if q.correct_option == 'A' %}bg-emerald-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">{{ q.opt_a_label }}</span>
-              <span>{{ q.option_a }}</span>
+              <span>{{ q.option_a|safe }}</span>
             </div>
 
             <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if q.correct_option == 'B' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 font-bold{% else %}bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300{% endif %}">
               <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if q.correct_option == 'B' %}bg-emerald-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">{{ q.opt_b_label }}</span>
-              <span>{{ q.option_b }}</span>
+              <span>{{ q.option_b|safe }}</span>
             </div>
 
             <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if q.correct_option == 'C' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 font-bold{% else %}bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300{% endif %}">
               <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if q.correct_option == 'C' %}bg-emerald-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">{{ q.opt_c_label }}</span>
-              <span>{{ q.option_c }}</span>
+              <span>{{ q.option_c|safe }}</span>
             </div>
 
             <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if q.correct_option == 'D' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 font-bold{% else %}bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300{% endif %}">
               <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if q.correct_option == 'D' %}bg-emerald-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">{{ q.opt_d_label }}</span>
-              <span>{{ q.option_d }}</span>
+              <span>{{ q.option_d|safe }}</span>
             </div>
           </div>
+          {% endif %}
 
           {% if q.explanation %}
             <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
               <span class="font-bold text-slate-900 dark:text-white">ব্যাখ্যা:</span>
-              <span>{{ q.explanation }}</span>
+              <span>{{ q.explanation|safe }}</span>
             </div>
           {% endif %}
 
@@ -628,15 +640,15 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="font-bold text-slate-900 dark:text-white">
                   <span class="text-slate-400 font-mono" x-text="(!/[\u0980-\u09FF]/.test(q.question_text) && /[a-zA-Z]/.test(q.question_text)) ? (idx + 1) + '. ' : (idx + 1) + '। '"></span>
-                  <span x-text="q.question_text"></span>
+                  <span x-html="q.question_text"></span>
                 </div>
                 <span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 font-mono font-bold text-[10px] shrink-0" x-text="'উত্তর: ' + q.correct_option"></span>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-600 dark:text-slate-400 pl-4">
-                <div><span class="font-bold text-slate-500" x-text="/[\u0980-\u09FF]/.test(q.question_text) ? 'ক. ' : 'A. '"></span><span x-text="q.option_a"></span></div>
-                <div><span class="font-bold text-slate-500" x-text="/[\u0980-\u09FF]/.test(q.question_text) ? 'খ. ' : 'B. '"></span><span x-text="q.option_b"></span></div>
-                <div><span class="font-bold text-slate-500" x-text="/[\u0980-\u09FF]/.test(q.question_text) ? 'গ. ' : 'C. '"></span><span x-text="q.option_c"></span></div>
-                <div><span class="font-bold text-slate-500" x-text="/[\u0980-\u09FF]/.test(q.question_text) ? 'ঘ. ' : 'D. '"></span><span x-text="q.option_d"></span></div>
+                <div><span class="font-bold text-slate-500" x-text="/[\u0980-\u09FF]/.test(q.question_text) ? 'ক. ' : 'A. '"></span><span x-html="q.option_a"></span></div>
+                <div><span class="font-bold text-slate-500" x-text="/[\u0980-\u09FF]/.test(q.question_text) ? 'খ. ' : 'B. '"></span><span x-html="q.option_b"></span></div>
+                <div><span class="font-bold text-slate-500" x-text="/[\u0980-\u09FF]/.test(q.question_text) ? 'গ. ' : 'C. '"></span><span x-html="q.option_c"></span></div>
+                <div><span class="font-bold text-slate-500" x-text="/[\u0980-\u09FF]/.test(q.question_text) ? 'ঘ. ' : 'D. '"></span><span x-html="q.option_d"></span></div>
               </div>
             </div>
           </template>
@@ -684,42 +696,81 @@
         <h3 class="text-base font-black text-slate-900 dark:text-white">➕ নতুন MCQ প্রশ্ন যোগ করুন</h3>
         <button @click="questionModalOpen = false" class="text-slate-400 hover:text-slate-900 dark:hover:text-white">✕</button>
       </div>
-      <form method="POST" class="space-y-4 text-xs">
+      <form method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
         {% csrf_token %}
         <input type="hidden" name="action" value="create_question">
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রশ্নের ধরন (Question Type)</label>
+            <select name="question_type" x-model="questionType" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold text-slate-900 dark:text-white">
+              <option value="mcq">MCQ (৪ অপশন বিশিষ্ট)</option>
+              <option value="written">Written (লিখিত / বর্ণনামূলক প্রশ্ন)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">নম্বর (Marks) *</label>
+            <input type="number" step="0.25" name="marks" :value="questionType === 'written' ? '5.0' : '1.0'" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold font-mono">
+          </div>
+        </div>
+
         <div>
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রশ্নটি লিখুন *</label>
-          <textarea name="question_text" required rows="3" placeholder="যেমন: দুটি ভেক্টরের স্কেলার গুণন শূন্য হলে মধ্যবর্তী কোণ কত ডিগ্রি হবে?" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"></textarea>
+                    <!-- Symbol & Underline Quick Insert Toolbar -->
+          <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs">
+            <span class="text-[10px] font-bold text-slate-500 px-1">টুলবার:</span>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); const s = el.selectionStart; const e = el.selectionEnd; const t = el.value; el.value = t.slice(0,s) + '<u>' + (t.slice(s,e) || 'আন্ডারলাইন') + '</u>' + t.slice(e); el.dispatchEvent(new Event('input'));" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100 underline" title="আন্ডারলাইন যোগ করুন"><u>U</u></button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '²'; el.dispatchEvent(new Event('input'));" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100" title="বর্গ (x²)">x²</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '₂'; el.dispatchEvent(new Event('input'));" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100" title="সাবস্ক্রিপ্ট (x₂)">x₂</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += ' _____ '; el.dispatchEvent(new Event('input'));" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100" title="শূন্যস্থান (Blank)">_____</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '±'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">±</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '×'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">×</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '÷'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">÷</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '√'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">√</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '°'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">°</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += 'π'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">π</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += 'θ'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">θ</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '→'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">→</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '≤'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">≤</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '≥'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">≥</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '≠'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">≠</button>
+          </div>
+          <textarea name="question_text" required rows="3" placeholder="যেমন: পানির ত্রৈধ বিন্দুর তাপমাত্রা কত? অথবা সমাকলনের মান নির্ণয় কর..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"></textarea>
         </div>
 
-        <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">চিত্র / ডায়াগ্রামের লিংক (ঐচ্ছিক)</label>
-          <input type="text" name="image_url" placeholder="https://... চিত্র বা ডায়াগ্রাম URL" class="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
-        </div>
-
-        <!-- 4 Options Inputs -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রশ্নের ছবি আপলোড (ডিভাইস থেকে)</label>
+            <input type="file" name="image" accept="image/*" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-primary file:text-white">
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">চিত্রের লিংক (URL - ঐচ্ছিক)</label>
+            <input type="text" name="image_url" placeholder="https://... চিত্র URL" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+          </div>
+        </div>
+
+        <!-- 4 Options Inputs (Only visible for MCQ) -->
+        <div x-show="questionType !== 'written'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
             <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">অপশন ক (Option A) *</label>
-            <input type="text" name="option_a" required placeholder="যেমন: ০ ডিগ্রি" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+            <input type="text" name="option_a" :required="questionType !== 'written'" placeholder="যেমন: ০ ডিগ্রি" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
           </div>
           <div>
             <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">অপশন খ (Option B) *</label>
-            <input type="text" name="option_b" required placeholder="যেমন: ৪৫ ডিগ্রি" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+            <input type="text" name="option_b" :required="questionType !== 'written'" placeholder="যেমন: ৪৫ ডিগ্রি" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
           </div>
           <div>
-            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">অপশন গ (Option C) *</label>
-            <input type="text" name="option_c" required placeholder="যেমন: ৯০ ডিগ্রি" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">অপশন গ (Option C)</label>
+            <input type="text" name="option_c" placeholder="যেমন: ৯০ ডিগ্রি" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
           </div>
           <div>
-            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">অপশন ঘ (Option D) *</label>
-            <input type="text" name="option_d" required placeholder="যেমন: ১৮০ ডিগ্রি" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">অপশন ঘ (Option D)</label>
+            <input type="text" name="option_d" placeholder="যেমন: ১৮০ ডিগ্রি" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
-          <div>
+        <div class="grid grid-cols-2 gap-3">
+          <div x-show="questionType !== 'written'">
             <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">সঠিক উত্তর *</label>
             <select name="correct_option" class="w-full px-3 py-2 rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
               <option value="A">অপশন ক (A)</option>
@@ -728,11 +779,7 @@
               <option value="D">অপশন ঘ (D)</option>
             </select>
           </div>
-          <div>
-            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">নম্বর</label>
-            <input type="number" step="0.25" name="marks" value="1.0" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
-          </div>
-          <div>
+          <div :class="questionType === 'written' ? 'col-span-2' : ''">
             <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">ক্রম নম্বর</label>
             <input type="number" name="order" value="{{ questions.count|add:1 }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
           </div>
@@ -765,6 +812,25 @@
 
         <div>
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রশ্নটি লিখুন *</label>
+                    <!-- Symbol & Underline Quick Insert Toolbar -->
+          <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs">
+            <span class="text-[10px] font-bold text-slate-500 px-1">টুলবার:</span>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); const s = el.selectionStart; const e = el.selectionEnd; const t = el.value; el.value = t.slice(0,s) + '<u>' + (t.slice(s,e) || 'আন্ডারলাইন') + '</u>' + t.slice(e); el.dispatchEvent(new Event('input'));" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100 underline" title="আন্ডারলাইন যোগ করুন"><u>U</u></button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '²'; el.dispatchEvent(new Event('input'));" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100" title="বর্গ (x²)">x²</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '₂'; el.dispatchEvent(new Event('input'));" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100" title="সাবস্ক্রিপ্ট (x₂)">x₂</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += ' _____ '; el.dispatchEvent(new Event('input'));" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100" title="শূন্যস্থান (Blank)">_____</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '±'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">±</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '×'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">×</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '÷'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">÷</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '√'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">√</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '°'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">°</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += 'π'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">π</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += 'θ'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">θ</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '→'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">→</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '≤'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">≤</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '≥'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">≥</button>
+            <button type="button" @click="const el = $el.closest('form').querySelector('textarea[name=question_text]'); el.value += '≠'; el.dispatchEvent(new Event('input'));" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold hover:bg-emerald-50 text-slate-800 dark:text-slate-100">≠</button>
+          </div>
           <textarea name="question_text" required rows="3" x-model="activeQuestion.question_text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"></textarea>
         </div>
 

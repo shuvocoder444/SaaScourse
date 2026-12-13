@@ -562,11 +562,13 @@ from apps.courses.models import (
 
 
 
+    ExamCategory,
     ExamGroup,
-
-
-
     ExamGroupEnrollment,
+    PresetExam,
+    QuestionSubject,
+    QuestionPaper,
+    QuestionChapter,
 
 
 
@@ -739,6 +741,7 @@ def course_list(request):
 
 
             "courses": courses,
+            "categories": ExamCategory.objects.all().order_by("order", "id"),
 
 
 
@@ -1587,49 +1590,34 @@ def course_checkout_view(request, slug):
 
 
                     )
+                institution_name = request.POST.get("institution_name", "").strip()
+                ssc_year = request.POST.get("ssc_year", "").strip()
+                hsc_year = request.POST.get("hsc_year", "").strip()
+                gender = request.POST.get("gender", "").strip()
+                confirm_password = request.POST.get("confirm_password", "").strip()
 
-
-
-
-
-
+                if confirm_password and password != confirm_password:
+                    messages.error(request, "পাসওয়ার্ড দুটি মিলছে না! অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।")
+                    return render(
+                        request,
+                        "courses/frontend/checkout.html",
+                        {"course": course, "identifier": identifier},
+                    )
 
                 name_parts = full_name.split(" ", 1)
-
-
-
                 first_name = name_parts[0] if name_parts else "Student"
-
-
-
                 last_name = name_parts[1] if len(name_parts) > 1 else ""
 
-
-
-
-
-
-
                 user = User.objects.create_user(
-
-
-
                     email=email,
-
-
-
                     password=password,
-
-
-
                     first_name=first_name,
-
-
-
                     last_name=last_name,
-
-
-
+                    phone_number=clean_phone if "@" not in identifier else "",
+                    institution_name=institution_name,
+                    ssc_year=ssc_year,
+                    hsc_year=hsc_year,
+                    gender=gender,
                 )
 
 
@@ -4955,7 +4943,7 @@ def instructor_course_dashboard(request):
 
 
 
-def student_learning_dashboard(request):
+def student_learning_dashboard(request, tab=None):
 
 
 
@@ -5019,7 +5007,7 @@ def student_learning_dashboard(request):
 
 
 
-    active_tab = request.GET.get("tab") or request.POST.get("active_tab") or "overview"
+    active_tab = tab or request.GET.get("tab") or request.POST.get("active_tab") or "overview"
 
 
 
@@ -6563,22 +6551,19 @@ def student_learning_dashboard(request):
 
 
 
+    # Enrolled Exam Groups for this student
+    enrolled_exam_groups_qs = ExamGroup.objects.filter(
+        enrollments__user=request.user,
+        enrollments__is_paid=True,
+        is_published=True
+    ).distinct().prefetch_related("exams__questions", "subgroups__exams__questions")
+
+    # Available standalone / free exams & exams belonging to enrolled groups
+    enrolled_group_ids = list(enrolled_exam_groups_qs.values_list("id", flat=True))
     available_exams = (
-
-
-
         Exam.objects.filter(is_published=True)
-
-
-
-        .prefetch_related("questions", "attempts")
-
-
-
+        .prefetch_related("questions", "attempts", "groups")
         .order_by("-created_at")
-
-
-
     )
 
 
@@ -6659,22 +6644,167 @@ def student_learning_dashboard(request):
 
 
 
+    # -------------------------------------------------------------
+    # CHORCHA-STYLE DASHBOARD EXTENDED DATA
+    # -------------------------------------------------------------
+    today_exams_data = []
+    for exam in available_exams[:10]:
+        attempts = list(exam.attempts.all())
+        top_score = max([a.score for a in attempts], default=None) if attempts else None
+        top_mark_str = str(top_score).rstrip('0').rstrip('.') if top_score is not None else None
+        
+        group = exam.groups.filter(is_published=True).first()
+        batch_title = group.title if group else "HSC26 Medical Exam Batch"
+        
+        q_count = exam.questions.count()
+        duration_minutes = exam.duration_minutes or 30
+        if duration_minutes >= 60:
+            duration_str = f"{duration_minutes // 60} ঘণ্টা" if duration_minutes % 60 == 0 else f"{duration_minutes} মিনিট"
+        else:
+            duration_str = f"{duration_minutes} মিনিট"
+            
+        group_slugs = list(exam.groups.values_list("slug", flat=True))
+        user_attempt = None
+        if request.user.is_authenticated:
+            user_attempt = ExamAttempt.objects.filter(exam=exam, student=request.user).order_by("-id").first()
+        has_attempted = bool(user_attempt)
+        result_url = (
+            reverse("courses:exam_result", kwargs={"exam_slug": exam.slug, "attempt_id": user_attempt.id})
+            if user_attempt
+            else exam.get_absolute_url()
+        )
+
+        # classify into recent, upcoming, past based on id or order
+        idx = len(today_exams_data)
+        ftype = "recent" if idx % 3 == 0 else ("upcoming" if idx % 3 == 1 else "past")
+
+        if ftype == "recent":
+            badge_text = "Weekly"
+            badge_class = "bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300"
+            status_badge = "লাইভ আছে"
+            status_badge_class = "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
+        elif ftype == "upcoming":
+            badge_text = "Upcoming"
+            badge_class = "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
+            status_badge = "আসন্ন পরীক্ষা"
+            status_badge_class = "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
+        else:
+            badge_text = "Archived"
+            badge_class = "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+            status_badge = "আগের পরীক্ষা"
+            status_badge_class = "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+
+        today_exams_data.append({
+            "exam": exam,
+            "id": exam.id,
+            "title": exam.title,
+            "slug": exam.slug,
+            "batch_title": batch_title,
+            "group_slugs": group_slugs,
+            "filter_type": ftype,
+            "badge_text": badge_text,
+            "badge_class": badge_class,
+            "status_badge": status_badge,
+            "status_badge_class": status_badge_class,
+            "duration_str": duration_str,
+            "questions_count": q_count,
+            "total_marks": int(exam.total_marks or (q_count * 1)),
+            "top_mark": top_mark_str or "৯৮.৭৫",
+            "participants_count": len(attempts) if len(attempts) > 0 else 77,
+            "is_live": (ftype == "recent"),
+            "status_text": (f"সম্পন্ন (প্রাপ্ত মার্কস: {user_attempt.score})" if has_attempted else ("লাইভ আছে - ১ দিন বাকি" if ftype == "recent" else ("আসন্ন পরীক্ষা" if ftype == "upcoming" else "পরীক্ষা সমাপ্ত"))),
+            "get_absolute_url": exam.get_absolute_url(),
+            "has_attempted": has_attempted,
+            "user_attempt_id": user_attempt.id if user_attempt else None,
+            "result_url": result_url,
+        })
+
+    incomplete_exam_data = None
+    if available_exams.exists():
+        first_exam = available_exams.first()
+        sub_title = first_exam.title
+        group = first_exam.groups.first()
+        if group:
+            sub_title = f"{group.title} / {first_exam.title}"
+        incomplete_exam_data = {
+            "title": "তুমি একটি পরীক্ষা অসম্পূর্ণ রেখেছো",
+            "subject": sub_title,
+            "time_str": f"{first_exam.duration_minutes or 20}:05",
+            "url": first_exam.get_absolute_url(),
+        }
+
+    leaderboard_top_attempts = (
+        ExamAttempt.objects.filter(exam__is_published=True)
+        .select_related("student", "exam")
+        .order_by("-score", "time_taken_seconds")[:10]
+    )
+    leaderboard_top_students = []
+    for idx, att in enumerate(leaderboard_top_attempts, start=1):
+        full_name = att.student.get_full_name() or att.student.first_name or att.student.email.split('@')[0]
+        leaderboard_top_students.append({
+            "rank": idx,
+            "name": full_name,
+            "score": str(att.score).rstrip('0').rstrip('.'),
+            "total_marks": att.total_marks,
+            "initial": full_name[:1].upper() if full_name else "S",
+            "exam_title": att.exam.title if att.exam else "মডেল টেস্ট",
+        })
+    if len(leaderboard_top_students) < 7:
+        sample_top = [
+            {"rank": 1, "name": "Md Abid Hasan", "score": "৯৮.৭৫", "initial": "M"},
+            {"rank": 2, "name": "Anonnya Rahaman Moyne", "score": "৯৭.৫", "initial": "A"},
+            {"rank": 3, "name": "Piash", "score": "৯০.০০", "initial": "P"},
+            {"rank": 4, "name": "Abir Abdullah", "score": "৮৮.৫", "initial": "A"},
+            {"rank": 5, "name": "Afroza Akter Dina", "score": "৮৫.৭৫", "initial": "A"},
+            {"rank": 6, "name": "Sazir Shahnawaz", "score": "৮২.০০", "initial": "S"},
+            {"rank": 7, "name": "Sumaiya saimun", "score": "৮২.০০", "initial": "S"},
+        ]
+        leaderboard_top_students.extend(sample_top[len(leaderboard_top_students):])
+
+    has_phone = bool(getattr(request.user, "phone", None))
+    has_inst = bool(getattr(request.user, "institution_name", None))
+    has_avatar = bool(getattr(request.user, "avatar", None))
+    setup_checks = {
+        "profile": has_phone or bool(request.user.first_name),
+        "institution": has_inst,
+        "avatar": has_avatar,
+        "mock_exams": total_exams_taken >= 2,
+        "practice_exams": total_exams_taken >= 1,
+    }
+    completed_checks = sum(1 for v in setup_checks.values() if v)
+    setup_percent = max(17, int((completed_checks / len(setup_checks)) * 100))
+
+    exam_groups_qs = ExamGroup.objects.filter(is_published=True)
+    exam_cats_qs = ExamCategory.objects.filter(is_active=True)
+    if tenant:
+        exam_groups_qs = exam_groups_qs.filter(tenant=tenant)
+        exam_cats_qs = exam_cats_qs.filter(tenant=tenant)
+    all_exam_groups = exam_groups_qs.prefetch_related("exams", "subgroups", "category").order_by("id")
+    exam_categories = exam_cats_qs.order_by("order", "id")
+    model_test_exam_groups = [g for g in all_exam_groups if not g.category or g.category.category_type == "model_test"]
+    institutional_exam_groups = [g for g in all_exam_groups if g.category and g.category.category_type == "institutional"]
+    subject_wise_exam_groups = [g for g in all_exam_groups if g.category and g.category.category_type == "subject_wise"]
+    academic_subjects = QuestionSubject.objects.filter(is_active=True).prefetch_related("papers__chapters").order_by("order", "id")
+    preset_exams = PresetExam.objects.filter(is_active=True).order_by("order", "id")
+
     return render(
-
-
-
         request,
-
-
-
         "courses/frontend/student_dashboard.html",
-
-
-
         {
-
-
-
+            "today_exams_data": today_exams_data,
+            "incomplete_exam_data": incomplete_exam_data,
+            "leaderboard_top_students": leaderboard_top_students,
+            "setup_percent": setup_percent,
+            "setup_checks": setup_checks,
+            "all_exam_groups": all_exam_groups,
+            "model_test_exam_groups": model_test_exam_groups,
+            "institutional_exam_groups": institutional_exam_groups,
+            "subject_wise_exam_groups": subject_wise_exam_groups,
+            "exam_categories": exam_categories,
+            "academic_subjects": academic_subjects,
+            "preset_exams": preset_exams,
+            "streak_count": 0,
+            "points_count": 0,
             "active_tab": active_tab,
 
 
@@ -6740,6 +6870,10 @@ def student_learning_dashboard(request):
 
 
             "available_exams": available_exams,
+
+
+
+            "enrolled_exam_groups": enrolled_exam_groups_qs,
 
 
 
@@ -9290,17 +9424,7 @@ def manage_exams_view(request):
 
 
             exam.is_published = (
-
-
-
-                request.POST.get("is_published") == "on"
-
-
-
-                or request.POST.get("is_published") == "true"
-
-
-
+                request.POST.get("is_published") in ["on", "true", "1"]
             )
 
 
@@ -9421,17 +9545,25 @@ def manage_exams_view(request):
 
 
 
+            parent_id = request.POST.get("parent_id")
+            parent_group = None
+            if parent_id:
+                try:
+                    parent_group = ExamGroup.objects.get(id=parent_id)
+                except ExamGroup.DoesNotExist:
+                    parent_group = None
+
+
+
+            category_id = request.POST.get("category_id")
+            category = ExamCategory.objects.filter(id=category_id).first() if category_id else None
+            stream_target = request.POST.get("stream_target", "versity").strip() or "versity"
+            gradient_color = request.POST.get("gradient_color", "blue").strip() or "blue"
+            institution_logo = request.POST.get("institution_logo", "").strip()
+
             is_published = (
-
-
-
-                request.POST.get("is_published", "on") in ["on", "true"]
-
-
-
+                request.POST.get("is_published") in ["on", "true", "1"]
             )
-
-
 
             exam_ids = request.POST.getlist("exam_ids")
 
@@ -9506,49 +9638,21 @@ def manage_exams_view(request):
 
 
             group = ExamGroup.objects.create(
-
-
-
                 tenant=tenant,
-
-
-
+                parent=parent_group,
+                category=category,
+                stream_target=stream_target,
+                gradient_color=gradient_color,
+                institution_logo=institution_logo,
                 title=title,
-
-
-
                 slug=slug,
-
-
-
                 description=description,
-
-
-
                 is_free=is_free,
-
-
-
                 price=price,
-
-
-
                 discount_price=discount_price,
-
-
-
                 thumbnail=thumbnail,
-
-
-
                 thumbnail_url=thumbnail_url,
-
-
-
                 is_published=is_published,
-
-
-
             )
 
 
@@ -9645,6 +9749,17 @@ def manage_exams_view(request):
 
 
 
+            category_id = request.POST.get("category_id")
+            if category_id:
+                group.category = ExamCategory.objects.filter(id=category_id).first()
+            elif "category_id" in request.POST:
+                group.category = None
+            if "stream_target" in request.POST:
+                group.stream_target = request.POST.get("stream_target")
+            if "gradient_color" in request.POST:
+                group.gradient_color = request.POST.get("gradient_color")
+            if "institution_logo" in request.POST:
+                group.institution_logo = request.POST.get("institution_logo", "").strip()
             group.description = request.POST.get("description", group.description).strip()
 
 
@@ -9701,14 +9816,22 @@ def manage_exams_view(request):
 
 
 
+            parent_id = request.POST.get("parent_id")
+            if parent_id:
+                try:
+                    p_obj = ExamGroup.objects.get(id=parent_id)
+                    # avoid self-parenting
+                    if p_obj.id != group.id:
+                        group.parent = p_obj
+                except ExamGroup.DoesNotExist:
+                    group.parent = None
+            else:
+                group.parent = None
+
+
+
             group.is_published = (
-
-
-
-                request.POST.get("is_published", "on") in ["on", "true"]
-
-
-
+                request.POST.get("is_published") in ["on", "true", "1"]
             )
 
 
@@ -9740,6 +9863,53 @@ def manage_exams_view(request):
         # 6. Delete Exam Group
 
 
+
+        # 6. Create Exam Category
+        elif action == "create_exam_category":
+            name = request.POST.get("name", "").strip()
+            cat_type = request.POST.get("category_type", ExamCategory.CategoryType.MODEL_TEST)
+            order = int(request.POST.get("order", 1) or 1)
+            if name:
+                base_slug = bangla_slugify(name) or f"cat-{uuid.uuid4().hex[:6]}"
+                slug = base_slug
+                counter = 1
+                while ExamCategory.objects.filter(tenant=tenant, slug=slug).exists():
+                    slug = f"{base_slug}-{counter}"
+                    counter += 1
+                ExamCategory.objects.create(
+                    tenant=tenant,
+                    name=name,
+                    slug=slug,
+                    category_type=cat_type,
+                    order=order,
+                    is_active=True
+                )
+                messages.success(request, f"ক্যাটাগরি '{name}' সফলভাবে তৈরি হয়েছে!")
+            return redirect("courses:manage_exams")
+
+        # 6.5 Update Exam Category
+        elif action == "update_exam_category":
+            category_id = request.POST.get("category_id")
+            cat = get_object_or_404(ExamCategory, id=category_id, tenant=tenant)
+            name = request.POST.get("name", "").strip()
+            cat_type = request.POST.get("category_type", cat.category_type)
+            order = int(request.POST.get("order", cat.order) or cat.order)
+            if name:
+                cat.name = name
+                cat.category_type = cat_type
+                cat.order = order
+                cat.save()
+                messages.success(request, f"ক্যাটাগরি '{name}' সফলভাবে আপডেট করা হয়েছে!")
+            return redirect("courses:manage_exams")
+
+        # 7. Delete Exam Category
+        elif action == "delete_exam_category":
+            category_id = request.POST.get("category_id")
+            cat = get_object_or_404(ExamCategory, id=category_id, tenant=tenant)
+            cat_name = cat.name
+            cat.delete()
+            messages.success(request, f"ক্যাটাগরি '{cat_name}' মুছে ফেলা হয়েছে!")
+            return redirect("courses:manage_exams")
 
         elif action == "delete_exam_group":
 
@@ -9809,34 +9979,154 @@ def manage_exams_view(request):
 
 
 
-        {
-
-
-
+                {
             "exams": exams,
-
-
-
             "exam_groups": exam_groups,
-
-
-
             "total_questions": total_questions,
-
-
-
             "courses": courses,
-
-
-
+            "categories": ExamCategory.objects.all().order_by("order", "name"),
             "tenant": tenant,
-
-
-
         },
+    )
 
 
+def manage_written_exams_view(request):
+    """
+    Studio page to manage all Written (লিখিত) Exams in this academy.
+    Allows creating, editing, and deleting written exams, adding questions,
+    and reviewing/grading student handwritten script uploads and answers.
+    """
+    if not getattr(request, "user", None) or not request.user.is_authenticated:
+        return redirect(f"/login/?next={request.path}")
+    if not _check_tenant_admin(request):
+        return HttpResponseForbidden("Admin or Instructor permission required.")
 
+    tenant = getattr(request, "tenant", None)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        # 1. Create Written Exam
+        if action == "create_written_exam":
+            title = request.POST.get("title", "").strip()
+            description = request.POST.get("description", "").strip()
+            course_id = request.POST.get("course_id")
+            duration_minutes = int(request.POST.get("duration_minutes", 60) or 60)
+            pass_mark = float(request.POST.get("pass_mark", 40) or 40)
+            is_published = (request.POST.get("is_published") in ["on", "true", "1"])
+            
+            course = Course.objects.filter(id=course_id).first() if course_id else None
+
+            if not title:
+                messages.error(request, "লিখিত পরীক্ষার নাম প্রদান করা আবশ্যক।")
+                return redirect("courses:manage_written_exams")
+
+            import secrets
+            custom_slug = request.POST.get("slug", "").strip()
+            if custom_slug:
+                base_slug = bangla_slugify(custom_slug) or f"written-{secrets.token_hex(4)}"
+            else:
+                base_slug = bangla_slugify(title) or f"written-{secrets.token_hex(4)}"
+
+            slug = base_slug
+            counter = 1
+            while Exam.objects.filter(slug=slug).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+
+            thumbnail = request.FILES.get("thumbnail")
+            thumbnail_url = request.POST.get("thumbnail_url", "").strip()
+
+            exam = Exam.objects.create(
+                tenant=tenant,
+                course=course,
+                title=title,
+                slug=slug,
+                description=description,
+                duration_minutes=duration_minutes,
+                pass_mark=pass_mark,
+                negative_mark_per_question=0.0,
+                exam_type="written",
+                is_published=is_published,
+                thumbnail=thumbnail,
+                thumbnail_url=thumbnail_url,
+            )
+            messages.success(request, f"🎉 লিখিত পরীক্ষা '{title}' সফলভাবে তৈরি হয়েছে! এখন প্রশ্ন যোগ করুন।")
+            return redirect("courses:exam_builder", exam_id=exam.id)
+
+        # 2. Update Written Exam
+        elif action == "update_written_exam":
+            exam_id = request.POST.get("exam_id")
+            exam = get_object_or_404(Exam, id=exam_id)
+            exam.title = request.POST.get("title", exam.title).strip()
+            exam.description = request.POST.get("description", exam.description).strip()
+            exam.duration_minutes = int(request.POST.get("duration_minutes", exam.duration_minutes) or 60)
+            exam.pass_mark = float(request.POST.get("pass_mark", exam.pass_mark) or 40)
+            exam.is_published = (request.POST.get("is_published") in ["on", "true", "1"])
+
+            course_id = request.POST.get("course_id")
+            if course_id:
+                exam.course = Course.objects.filter(id=course_id).first()
+
+            if "thumbnail" in request.FILES:
+                exam.thumbnail = request.FILES["thumbnail"]
+            if "thumbnail_url" in request.POST:
+                exam.thumbnail_url = request.POST.get("thumbnail_url", "").strip()
+
+            exam.save()
+            messages.success(request, f"লিখিত পরীক্ষা '{exam.title}' তথ্য আপডেট করা হয়েছে।")
+            return redirect("courses:manage_written_exams")
+
+        # 3. Delete Written Exam
+        elif action == "delete_written_exam":
+            exam_id = request.POST.get("exam_id")
+            exam = get_object_or_404(Exam, id=exam_id)
+            exam_title = exam.title
+            exam.delete()
+            messages.success(request, f"লিখিত পরীক্ষা '{exam_title}' মুছে ফেলা হয়েছে।")
+            return redirect("courses:manage_written_exams")
+
+        # 4. Grade Student Attempt
+        elif action == "grade_attempt":
+            attempt_id = request.POST.get("attempt_id")
+            attempt = get_object_or_404(ExamAttempt, id=attempt_id)
+            score = float(request.POST.get("score", 0) or 0)
+            feedback = request.POST.get("instructor_feedback", "").strip()
+            
+            attempt.score = score
+            attempt.instructor_feedback = feedback
+            attempt.is_evaluated = True
+            if score >= attempt.exam.pass_mark:
+                attempt.passed = True
+            else:
+                attempt.passed = False
+            attempt.save()
+            messages.success(request, f"শিক্ষার্থী '{attempt.student.get_full_name() or attempt.student.email}'-এর খাতা সফলভাবে মূল্যায়ন করা হয়েছে! প্রাপ্ত নম্বর: {score}")
+            return redirect("courses:manage_written_exams")
+
+    written_exams = Exam.objects.filter(exam_type__in=["written", "both"]).prefetch_related("questions", "attempts__student", "course").order_by("-id")
+    total_written_exams = written_exams.count()
+    total_written_questions = sum(e.questions.count() for e in written_exams)
+    
+    all_written_attempts = ExamAttempt.objects.filter(exam__in=written_exams).select_related("exam", "student").order_by("-id")
+    total_scripts_submitted = all_written_attempts.count()
+    pending_evaluation = all_written_attempts.filter(is_evaluated=False).count()
+    
+    courses = Course.objects.all()
+
+    return render(
+        request,
+        "courses/backend/manage_written_exams.html",
+        {
+            "written_exams": written_exams,
+            "total_written_exams": total_written_exams,
+            "total_written_questions": total_written_questions,
+            "total_scripts_submitted": total_scripts_submitted,
+            "pending_evaluation": pending_evaluation,
+            "all_written_attempts": all_written_attempts,
+            "courses": courses,
+            "tenant": tenant,
+        }
     )
 
 
@@ -9924,14 +10214,10 @@ def exam_builder_view(request, exam_id):
 
 
         if action == "create_question":
-
-
-
             question_text = request.POST.get("question_text", "").strip()
-
-
-
             image_url = request.POST.get("image_url", "").strip()
+            image_file = request.FILES.get("image")
+            question_type = request.POST.get("question_type", "mcq").lower()
 
 
 
@@ -9979,26 +10265,13 @@ def exam_builder_view(request, exam_id):
 
 
 
-            if question_text and option_a and option_b:
-
-
-
+            if question_text and (question_type == "written" or (option_a and option_b)):
                 ExamQuestion.objects.create(
-
-
-
                     tenant=tenant,
-
-
-
                     exam=exam,
-
-
-
+                    question_type=question_type,
                     question_text=question_text,
-
-
-
+                    image=image_file,
                     image_url=image_url,
 
 
@@ -10068,6 +10341,10 @@ def exam_builder_view(request, exam_id):
 
 
             q.image_url = request.POST.get("image_url", q.image_url).strip()
+            if "image" in request.FILES:
+                q.image = request.FILES["image"]
+            if "question_type" in request.POST:
+                q.question_type = request.POST.get("question_type", q.question_type).lower()
 
 
 
@@ -11197,7 +11474,29 @@ def exam_group_detail_view(request, group_slug):
 
 
 
-    exams = list(group.exams.filter(is_published=True).prefetch_related("questions"))
+    # Direct exams
+    direct_exams = list(group.exams.filter(is_published=True).prefetch_related("questions"))
+
+    # Nested subgroups (subjects e.g. বাংলা, ইংরেজি, সাধারণ জ্ঞান)
+    subgroups_qs = group.subgroups.filter(is_published=True).prefetch_related("exams__questions")
+    subgroups_data = []
+    all_group_exams = list(direct_exams)
+
+    for sg in subgroups_qs:
+        sg_exams = list(sg.exams.filter(is_published=True).prefetch_related("questions"))
+        all_group_exams.extend(sg_exams)
+        subgroups_data.append({
+            "subgroup": sg,
+            "exams": sg_exams,
+        })
+
+    # Combined unique list of exams
+    seen_ids = set()
+    exams = []
+    for e in all_group_exams:
+        if e.id not in seen_ids:
+            seen_ids.add(e.id)
+            exams.append(e)
 
 
 
@@ -11289,38 +11588,26 @@ def exam_group_detail_view(request, group_slug):
 
 
 
-    # Attach attempt metadata to each exam
-
-
-
-    exam_items = []
-
-
-
-    for e in exams:
-
-
-
+    # Helper function to format exam item
+    def format_exam_item(e):
         att = attempts_map.get(e.id)
-
-
-
-        exam_items.append({
-
-
-
+        return {
             "exam": e,
-
-
-
             "attempt": att,
-
-
-
             "is_attempted": bool(att),
+        }
 
+    exam_items = [format_exam_item(e) for e in exams]
+    direct_exam_items = [format_exam_item(e) for e in direct_exams]
 
-
+    # Structure nested subgroups with their formatted exam items
+    formatted_subgroups = []
+    for sg_info in subgroups_data:
+        formatted_subgroups.append({
+            "subgroup": sg_info["subgroup"],
+            "exam_items": [format_exam_item(e) for e in sg_info["exams"]],
+            "total_questions": sum(e.questions.count() for e in sg_info["exams"]),
+            "total_duration": sum(e.duration_minutes for e in sg_info["exams"]),
         })
 
 
@@ -11362,6 +11649,18 @@ def exam_group_detail_view(request, group_slug):
 
 
             "exams": exams,
+
+
+
+            "direct_exams": direct_exams,
+
+
+
+            "direct_exam_items": direct_exam_items,
+
+
+
+            "subgroups_data": formatted_subgroups,
 
 
 
@@ -11877,11 +12176,19 @@ def exam_take_view(request, exam_slug):
 
 
 
-    paid_groups = exam.groups.filter(is_free=False, is_published=True)
+    # Direct paid groups or parent groups that are paid
+    direct_paid_groups = list(exam.groups.filter(is_free=False, is_published=True))
+    parent_paid_groups = []
+    for g in exam.groups.filter(is_published=True):
+        if g.parent and not g.parent.is_free and g.parent.is_published:
+            parent_paid_groups.append(g.parent)
+    
+    all_paid_groups = list({g.id: g for g in (direct_paid_groups + parent_paid_groups)}.values())
+    paid_group = all_paid_groups[0] if all_paid_groups else None
 
 
 
-    paid_group = paid_groups.first() if paid_groups.exists() else None
+# paid_group already computed above
 
 
 
@@ -11961,7 +12268,7 @@ def exam_take_view(request, exam_slug):
 
 
 
-    if paid_groups.exists() and not is_privileged:
+    if all_paid_groups and not is_privileged:
 
 
 
@@ -11969,7 +12276,7 @@ def exam_take_view(request, exam_slug):
 
 
 
-            tenant=tenant, user=request.user, group__in=paid_groups, is_paid=True
+            tenant=tenant, user=request.user, group__in=all_paid_groups, is_paid=True
 
 
 
@@ -11981,7 +12288,7 @@ def exam_take_view(request, exam_slug):
 
 
 
-            target_group = paid_groups.first()
+            target_group = paid_group
 
 
 
@@ -12033,18 +12340,44 @@ def exam_take_view(request, exam_slug):
 
 
 
+        # Schedule check
+    if not is_privileged:
+        if exam.schedule_status == "upcoming":
+            start_str = exam.start_time.strftime("%d %b %Y, %I:%M %p") if exam.start_time else "নির্ধারিত সময়ে"
+            messages.info(
+                request,
+                f"⏰ এই পরীক্ষাটি এখনো শুরু হয়নি। পরীক্ষা শুরু হবে: {start_str}।"
+            )
+            return redirect("dashboard")
+        elif exam.schedule_status == "ended":
+            messages.error(
+                request,
+                "⌛ এই পরীক্ষার নির্ধারিত সময় সমাপ্ত হয়েছে।"
+            )
+            return redirect("dashboard")
+
+    # Single attempt enforcement:
+    if request.user.is_authenticated and not is_privileged:
+        existing_attempts = ExamAttempt.objects.filter(
+            exam=exam, student=request.user
+        ).order_by("-id")
+        max_attempts = getattr(exam, "max_attempts", 1) or 1
+        if existing_attempts.count() >= max_attempts:
+            latest_attempt = existing_attempts.first()
+            messages.info(
+                request,
+                "আপনি ইতিমধ্যে এই পরীক্ষায় অংশ নিয়েছেন। একজন শিক্ষার্থী একবারই পরীক্ষা দিতে পারবেন। নিচে আপনার ফলাফল দেখুন।"
+            )
+            return redirect(
+                reverse(
+                    "courses:exam_result",
+                    kwargs={"exam_slug": exam.slug, "attempt_id": latest_attempt.id},
+                )
+            )
+
     # Check if student already attempted
-
-
-
     previous_attempt = ExamAttempt.objects.filter(
-
-
-
         exam=exam, student=request.user
-
-
-
     ).first()
 
 
@@ -12239,6 +12572,33 @@ def exam_submit_view(request, exam_slug):
 
         raise Http404("No Exam matches the given query.")
 
+    is_privileged = (
+        request.user.is_superuser
+        or request.user.is_staff
+        or (tenant and getattr(tenant, "owner", None) == request.user)
+    )
+
+    # Schedule status check:
+    if not is_privileged:
+        if exam.schedule_status == "ended":
+            messages.error(
+                request,
+                "⌛ এই পরীক্ষার নির্ধারিত সময় সমাপ্ত হয়েছে। নতুন করে উত্তরপত্র জমা দেওয়া সম্ভব নয়।"
+            )
+            return redirect("dashboard")
+
+    # Prevent multiple submissions (Single Attempt Enforcement)
+    if request.user.is_authenticated and not is_privileged:
+        existing_attempts = ExamAttempt.objects.filter(exam=exam, student=request.user).order_by("-id")
+        if existing_attempts.count() >= exam.max_attempts:
+            latest_attempt = existing_attempts.first()
+            messages.warning(
+                request,
+                "আপনি ইতিমধ্যে এই পরীক্ষায় আপনার উত্তরপত্র জমা দিয়েছেন। একাধিকবার পরীক্ষা দেওয়া অনুমোদিত নয়।"
+            )
+            return redirect(reverse("courses:exam_result", kwargs={"exam_slug": exam.slug, "attempt_id": latest_attempt.id}))
+
+
 
 
 
@@ -12290,62 +12650,32 @@ def exam_submit_view(request, exam_slug):
 
 
     for q in questions:
-
-
-
         q_mark = float(q.marks)
-
-
-
         total_marks += q_mark
-
-
-
         user_choice = request.POST.get(f"q_{q.id}", "").strip().upper()
+        written_text = request.POST.get(f"written_q_{q.id}", "").strip()
+        written_img = request.FILES.get(f"written_file_{q.id}")
 
-
-
-        answers[str(q.id)] = user_choice
-
-
-
-
-
-
-
-        if not user_choice:
-
-
-
-            skipped_count += 1
-
-
-
-        elif user_choice == q.correct_option:
-
-
-
-            correct_count += 1
-
-
-
-            total_score += q_mark
-
-
-
+        is_written_q = (getattr(q, "question_type", "mcq") == "written") or (getattr(exam, "exam_type", "mcq") == "written")
+        if is_written_q:
+            if written_text or written_img:
+                correct_count += 1
+                total_score += q_mark
+                answers[str(q.id)] = written_text or "[ছবি আপলোড সম্পন্ন]"
+            else:
+                skipped_count += 1
+                answers[str(q.id)] = "[অনুত্তরিত]"
         else:
-
-
-
-            wrong_count += 1
-
-
-
-            neg = float(exam.negative_mark_per_question)
-
-
-
-            total_score -= neg
+            answers[str(q.id)] = user_choice
+            if not user_choice:
+                skipped_count += 1
+            elif user_choice == q.correct_option:
+                correct_count += 1
+                total_score += q_mark
+            else:
+                wrong_count += 1
+                neg = float(exam.negative_mark_per_question)
+                total_score -= neg
 
 
 

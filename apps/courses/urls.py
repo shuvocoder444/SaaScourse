@@ -9,6 +9,7 @@ urlpatterns = [
     path("manage/dashboard/", views.instructor_course_dashboard, name="manage_dashboard"),
     path("manage/courses/<int:course_id>/curriculum/", views.course_curriculum_builder, name="course_curriculum"),
     path("manage/exams/", views.manage_exams_view, name="manage_exams"),
+    path("manage/written-exams/", views.manage_written_exams_view, name="manage_written_exams"),
     path("manage/exams/<int:exam_id>/builder/", views.exam_builder_view, name="exam_builder"),
     path("manage/exams/<int:exam_id>/import/", views.exam_import_questions_view, name="exam_import_questions"),
     path("manage/exams/<int:exam_id>/export/txt/", views.exam_export_txt_view, name="exam_export_txt"),

@@ -52,53 +52,209 @@ def extract_text_from_docx(file_bytes: bytes) -> str:
     """
     Extracts text paragraphs and table contents from a .docx file.
     Critically preserves tabs (<w:tab/>), line breaks (<w:br/>, <w:cr/>),
-    and table cell boundaries so option splits are never lost.
+    Word auto-numbering (<w:numPr>), text boxes (<w:txbxContent>),
+    content controls (<w:sdt>), and table cell boundaries.
     """
     try:
         with zipfile.ZipFile(io.BytesIO(file_bytes)) as zf:
             xml_content = zf.read("word/document.xml")
             tree = ET.fromstring(xml_content)
-            namespaces = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
-            
-            def extract_node_text(node):
+            w_ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            namespaces = {"w": w_ns}
+
+            # Parse word/numbering.xml if present to resolve <w:numPr> auto-numbering
+            num_map = {}  # numId -> {ilvl: (numFmt, lvlText, start)}
+            if "word/numbering.xml" in zf.namelist():
+                try:
+                    num_tree = ET.fromstring(zf.read("word/numbering.xml"))
+                    abstract_map = {}  # abstractNumId -> {ilvl: (numFmt, lvlText, start)}
+                    for abs_el in num_tree.findall(f".//{{{w_ns}}}abstractNum"):
+                        abs_id = abs_el.attrib.get(f"{{{w_ns}}}abstractNumId", "")
+                        lvls = {}
+                        for lvl_el in abs_el.findall(f"{{{w_ns}}}lvl"):
+                            ilvl = lvl_el.attrib.get(f"{{{w_ns}}}ilvl", "0")
+                            fmt_el = lvl_el.find(f"{{{w_ns}}}numFmt")
+                            txt_el = lvl_el.find(f"{{{w_ns}}}lvlText")
+                            start_el = lvl_el.find(f"{{{w_ns}}}start")
+                            num_fmt = fmt_el.attrib.get(f"{{{w_ns}}}val", "decimal") if fmt_el is not None else "decimal"
+                            lvl_text = txt_el.attrib.get(f"{{{w_ns}}}val", f"%{int(ilvl)+1}.") if txt_el is not None else f"%{int(ilvl)+1}."
+                            try:
+                                start_val = int(start_el.attrib.get(f"{{{w_ns}}}val", "1")) if start_el is not None else 1
+                            except ValueError:
+                                start_val = 1
+                            lvls[ilvl] = (num_fmt, lvl_text, start_val)
+                        abstract_map[abs_id] = lvls
+                    for num_el in num_tree.findall(f".//{{{w_ns}}}num"):
+                        nid = num_el.attrib.get(f"{{{w_ns}}}numId", "")
+                        abs_ref = num_el.find(f"{{{w_ns}}}abstractNumId")
+                        if abs_ref is not None:
+                            abs_id = abs_ref.attrib.get(f"{{{w_ns}}}val", "")
+                            if abs_id in abstract_map:
+                                num_map[nid] = abstract_map[abs_id]
+                except Exception:
+                    pass
+
+            num_counters = {}  # (numId, ilvl) -> int
+
+            def format_num_prefix(num_id: str, ilvl: str) -> str:
+                if not num_id or num_id == "0":
+                    return ""
+                lvls = num_map.get(num_id, {})
+                num_fmt, lvl_text, start_val = lvls.get(ilvl, ("decimal", f"%{int(ilvl)+1}.", 1))
+                if num_fmt in ("bullet", "none"):
+                    return ""
+                key = (num_id, ilvl)
+                val = num_counters.get(key, start_val - 1) + 1
+                num_counters[key] = val
+                # Reset deeper levels for the same numId
+                for k in list(num_counters.keys()):
+                    if k[0] == num_id and int(k[1]) > int(ilvl):
+                        del num_counters[k]
+
+                if num_fmt == "lowerLetter":
+                    val_str = chr(ord("a") + (val - 1) % 26)
+                elif num_fmt == "upperLetter":
+                    val_str = chr(ord("A") + (val - 1) % 26)
+                elif num_fmt == "bengali":
+                    val_str = str(val).translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))
+                else:
+                    val_str = str(val)
+
+                placeholder = f"%{int(ilvl) + 1}"
+                if placeholder in lvl_text:
+                    return lvl_text.replace(placeholder, val_str)
+                return f"{val_str}."
+
+            def parse_docx_container(container):
                 chunks = []
-                for elem in node.iter():
-                    tag = elem.tag.split("}")[-1]
-                    if tag == "t" and elem.text:
-                        chunks.append(elem.text)
+                for child in container:
+                    tag = child.tag.split("}")[-1]
+                    if tag == "r":
+                        rPr = child.find(f"{{{w_ns}}}rPr")
+                        is_u = False
+                        is_sup = False
+                        is_sub = False
+                        if rPr is not None:
+                            for p_child in rPr:
+                                ptag = p_child.tag.split("}")[-1]
+                                if ptag == "u":
+                                    u_val = p_child.attrib.get(f"{{{w_ns}}}val", "single")
+                                    if u_val != "none":
+                                        is_u = True
+                                elif ptag == "vertAlign":
+                                    val = p_child.attrib.get(f"{{{w_ns}}}val", "")
+                                    if val == "superscript":
+                                        is_sup = True
+                                    elif val == "subscript":
+                                        is_sub = True
+
+                        r_text = []
+                        for r_elem in child:
+                            rtag = r_elem.tag.split("}")[-1]
+                            if rtag == "t" and r_elem.text:
+                                r_text.append(r_elem.text)
+                            elif rtag == "tab":
+                                r_text.append("    ")
+                            elif rtag in ("br", "cr"):
+                                r_text.append("\n")
+                            elif rtag == "sym":
+                                char_hex = r_elem.attrib.get(f"{{{w_ns}}}char", "")
+                                font_name = r_elem.attrib.get(f"{{{w_ns}}}font", "")
+                                if char_hex:
+                                    try:
+                                        code = int(char_hex, 16)
+                                        if font_name and font_name.lower().startswith("wingding"):
+                                            wingdings_map = {0xF0FC: "✓", 0xF0FB: "✗", 0xF0E0: "✉", 0xF0A7: "■", 0xF0D8: "➢", 0xF071: "➔", 0xF070: "➔"}
+                                            r_text.append(wingdings_map.get(code, chr(code & 0xFF)))
+                                        else:
+                                            r_text.append(chr(code))
+                                    except Exception:
+                                        pass
+                        txt = "".join(r_text)
+                        if txt:
+                            if is_u:
+                                txt = f"<u>{txt}</u>"
+                            if is_sup:
+                                txt = f"<sup>{txt}</sup>"
+                            if is_sub:
+                                txt = f"<sub>{txt}</sub>"
+                            chunks.append(txt)
+                    elif tag == "hyperlink":
+                        chunks.append(parse_docx_container(child))
+                    elif tag in ("oMath", "oMathPara"):
+                        math_text = []
+                        for melem in child.iter():
+                            mtag = melem.tag.split("}")[-1]
+                            if mtag == "t" and melem.text:
+                                math_text.append(melem.text)
+                        if math_text:
+                            chunks.append("".join(math_text))
+                    elif tag == "t" and child.text:
+                        chunks.append(child.text)
                     elif tag == "tab":
                         chunks.append("    ")
                     elif tag in ("br", "cr"):
                         chunks.append("\n")
-                return "".join(chunks)
 
-            output_lines = []
-            
-            # Find document body
+                result = "".join(chunks)
+                # Merge adjacent formatting tags across split runs
+                result = result.replace("</u><u>", "").replace("</sup><sup>", "").replace("</sub><sub>", "")
+                return result
+
+            def extract_paragraph(p_elem) -> list[str]:
+                lines_out = []
+                p_text = parse_docx_container(p_elem).strip()
+                if p_text:
+                    # Check for Word auto-numbering (<w:pPr><w:numPr>)
+                    pPr = p_elem.find(f"{{{w_ns}}}pPr")
+                    if pPr is not None:
+                        numPr = pPr.find(f"{{{w_ns}}}numPr")
+                        if numPr is not None:
+                            nid_el = numPr.find(f"{{{w_ns}}}numId")
+                            ilvl_el = numPr.find(f"{{{w_ns}}}ilvl")
+                            num_id = nid_el.attrib.get(f"{{{w_ns}}}val", "") if nid_el is not None else ""
+                            ilvl = ilvl_el.attrib.get(f"{{{w_ns}}}val", "0") if ilvl_el is not None else "0"
+                            prefix = format_num_prefix(num_id, ilvl)
+                            if prefix:
+                                plain_start = re.sub(r"<[^>]+>", "", p_text).lstrip()
+                                if not re.match(r"^(?:[০-৯0-9]{1,4}|[কখগঘa-dA-D])[.):।\-\/]", plain_start):
+                                    p_text = f"{prefix} {p_text}"
+                    lines_out.append(p_text)
+
+                # Also extract any embedded textboxes (<w:txbxContent>) inside this paragraph
+                for txbx in p_elem.findall(f".//{{{w_ns}}}txbxContent"):
+                    lines_out.extend(extract_block_container(txbx))
+                return lines_out
+
+            def extract_block_container(container) -> list[str]:
+                lines_out = []
+                for child in container:
+                    tag = child.tag.split("}")[-1]
+                    if tag == "p":
+                        lines_out.extend(extract_paragraph(child))
+                    elif tag == "tbl":
+                        for row in child.findall(f"./{{{w_ns}}}tr"):
+                            cell_texts = []
+                            for cell in row.findall(f"./{{{w_ns}}}tc"):
+                                cell_lines = extract_block_container(cell)
+                                c_text = "\n".join(cell_lines).strip()
+                                if c_text:
+                                    cell_texts.append(c_text)
+                            if cell_texts:
+                                lines_out.append("    ".join(cell_texts))
+                    elif tag == "sdt":
+                        sdt_content = child.find(f"{{{w_ns}}}sdtContent")
+                        if sdt_content is not None:
+                            lines_out.extend(extract_block_container(sdt_content))
+                return lines_out
+
             body = tree.find(".//w:body", namespaces)
             if body is None:
                 body = tree
 
-            for child in body:
-                tag = child.tag.split("}")[-1]
-                if tag == "p":
-                    p_text = extract_node_text(child).strip()
-                    if p_text:
-                        output_lines.append(p_text)
-                elif tag == "tbl":
-                    # Extract table rows
-                    for row in child.findall(".//w:tr", namespaces):
-                        cell_texts = []
-                        for cell in row.findall(".//w:tc", namespaces):
-                            c_text = extract_node_text(cell).strip()
-                            if c_text:
-                                cell_texts.append(c_text)
-                        if cell_texts:
-                            # Join cells with 4 spaces to mimic tabs
-                            output_lines.append("    ".join(cell_texts))
-                            
+            output_lines = extract_block_container(body)
             return "\n".join(output_lines)
-    except Exception as e:
+    except Exception:
         # Fallback to plain decoding
         return file_bytes.decode("utf-8", errors="ignore")
 
@@ -119,6 +275,9 @@ def parse_mcq_text(raw_text: str, encoding_mode: str = "auto") -> list[dict]:
         if encoding_mode == "bijoy" or (encoding_mode == "auto" and is_bijoy_text(raw_text)):
             raw_text = convert_bijoy_to_unicode(raw_text)
 
+    # Convert markdown underline __text__ to <u>text</u> (ignoring 3+ underscores like ____ which are fill-in blanks)
+    raw_text = re.sub(r'(?<!_)__([^_\n\t]+(?: [^_\n\t]+)*)__(?!_)', r'<u>\1</u>', raw_text)
+
     # Normalize circled option letters & numbers (e.g. Ⓐ, Ⓑ, Ⓒ, Ⓓ or ①, ②, ③, ④) into standard spaced markers
     for src, tgt in [
         ("Ⓐ", " (A) "), ("Ⓑ", " (B) "), ("Ⓒ", " (C) "), ("Ⓓ", " (D) "),
@@ -129,13 +288,17 @@ def parse_mcq_text(raw_text: str, encoding_mode: str = "auto") -> list[dict]:
     ]:
         raw_text = raw_text.replace(src, tgt)
 
+    # Clean invisible Unicode noise (BOM, zero-width space, directional marks, non-breaking spaces)
+    raw_text = raw_text.replace("\xa0", " ").replace("\u200b", "").replace("\ufeff", "").replace("\u200e", "").replace("\u200f", "")
+
     lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
     if not lines:
         return []
 
     # Regex patterns for Question start: e.g. "১।", "1.", "1|", "1)", "(1)", "[1]", "(১)", "প্রশ্ন ১:", "Q1.", "Q1:"
+    # Allows optional leading HTML formatting tags like <u>12.</u> or <u>12. Text</u>, and optional space before punctuation like "২ ."
     q_start_regex = re.compile(
-        r"^(?:(?:প্রশ্ন|Q(?:uestion)?)\s*[-:]?\s*)?(?:\(|\[)?([০-৯0-9]{1,4})(?:\)|\]|[।|.:\-\/])\s*(.*)",
+        r"^((?:\s*<(?:u|b|i|sup|sub)>\s*)*)(?:(?:প্রশ্ন|Q(?:uestion)?)\s*[-:]?\s*)?(?:\(|\[)?([০-৯0-9]{1,4})\s*(?:\)|\]|[।|.:\-\/])\s*(?:</(?:u|b|i|sup|sub)>\s*)*(.*)",
         re.IGNORECASE | re.UNICODE
     )
 
@@ -157,11 +320,29 @@ def parse_mcq_text(raw_text: str, encoding_mode: str = "auto") -> list[dict]:
         re.IGNORECASE
     )
 
+    # Standalone single-letter answer on its own line (e.g. "b", "B", "a)", "ক")
+    standalone_ans_regex = re.compile(
+        r"^(?:<(?:u|b|i|sup|sub)>\s*)*(?:\(|\[)?([কখগঘKLMNabcdABCD১-৪1-4])(?:\)|\]|[.:।\-\/])?(?:\s*</(?:u|b|i|sup|sub)>)*\s*$",
+        re.UNICODE
+    )
+
     # Regex for Explanation lines
     exp_line_regex = re.compile(
         r"^(?:ব্যাখ্যা|সমাধান|Explanation|Solution|Notes?)\s*[:।\-]?\s*(.*)",
         re.IGNORECASE
     )
+
+    def new_question_dict(q_lines=None):
+        return {
+            "question_lines": list(q_lines) if q_lines else [],
+            "options": {},
+            "correct_option": "A",
+            "explanation": "",
+            "trailing_lines": [],
+            "marks": 1.0,
+            "order": len(parsed_questions) + 1,
+            "has_explicit_ans": False,
+        }
 
     parsed_questions = []
     current_q = None
@@ -173,6 +354,11 @@ def parse_mcq_text(raw_text: str, encoding_mode: str = "auto") -> list[dict]:
         q_text = " ".join(q_data.get("question_lines", [])).strip()
         options = q_data.get("options", {})
         correct_opt = q_data.get("correct_option", "A")
+        explanation = q_data.get("explanation", "").strip()
+        trailing = q_data.get("trailing_lines", [])
+        if trailing:
+            trailing_str = " ".join(trailing).strip()
+            explanation = f"{explanation} {trailing_str}".strip() if explanation else trailing_str
         
         # If options weren't parsed as multi-line, check for inline options in question text
         if len(options) < 2 and q_text:
@@ -221,7 +407,7 @@ def parse_mcq_text(raw_text: str, encoding_mode: str = "auto") -> list[dict]:
                 "option_c": opt_c,
                 "option_d": opt_d,
                 "correct_option": correct_opt,
-                "explanation": q_data.get("explanation", "").strip(),
+                "explanation": explanation,
                 "marks": q_data.get("marks", 1.0),
                 "order": len(parsed_questions) + 1,
             }
@@ -231,38 +417,25 @@ def parse_mcq_text(raw_text: str, encoding_mode: str = "auto") -> list[dict]:
     while i < len(lines):
         line = lines[i]
 
-        # 1. Check if line starts a new question
+        # 1. Check if line starts a new numbered question
         q_match = q_start_regex.match(line)
         if q_match:
-            # Finalize previous question
             finalized = finalize_question(current_q)
             if finalized:
                 parsed_questions.append(finalized)
 
-            q_first_line = q_match.group(2).strip()
-            current_q = {
-                "question_lines": [q_first_line] if q_first_line else [],
-                "options": {},
-                "correct_option": "A",
-                "explanation": "",
-                "marks": 1.0,
-                "order": len(parsed_questions) + 1,
-                "has_explicit_ans": False,
-            }
+            lead_tags = q_match.group(1) or ""
+            q_rest = q_match.group(3).strip()
+            if lead_tags and "</u>" in q_rest and "<u>" not in q_rest:
+                q_first_line = f"{lead_tags}{q_rest}"
+            else:
+                q_first_line = q_rest
+            current_q = new_question_dict([q_first_line] if q_first_line else [])
             i += 1
             continue
 
         if current_q is None:
-            # Initial text before numbered question start
-            current_q = {
-                "question_lines": [line],
-                "options": {},
-                "correct_option": "A",
-                "explanation": "",
-                "marks": 1.0,
-                "order": len(parsed_questions) + 1,
-                "has_explicit_ans": False,
-            }
+            current_q = new_question_dict([line])
             i += 1
             continue
 
@@ -273,6 +446,15 @@ def parse_mcq_text(raw_text: str, encoding_mode: str = "auto") -> list[dict]:
             current_q["has_explicit_ans"] = True
             i += 1
             continue
+
+        # 2b. Check for standalone single-letter answer on its own line (e.g. "b", "B", "a)", "ক")
+        if len(current_q["options"]) >= 2 and not current_q["has_explicit_ans"] and not current_q["trailing_lines"]:
+            st_ans_match = standalone_ans_regex.match(line)
+            if st_ans_match:
+                current_q["correct_option"] = map_option_to_letter(st_ans_match.group(1))
+                current_q["has_explicit_ans"] = True
+                i += 1
+                continue
 
         # 3. Check for Explanation line
         exp_match = exp_line_regex.match(line)
@@ -291,50 +473,85 @@ def parse_mcq_text(raw_text: str, encoding_mode: str = "auto") -> list[dict]:
                 labels_and_vals.append((lbl, val))
 
             if len(labels_and_vals) >= 2:
+                # If last item has empty value (e.g. "c) A heavy rain   d) A blue sky   a)"), it's the trailing answer, not an option!
+                trailing_empty_ans = None
+                if len(labels_and_vals) >= 3 and labels_and_vals[-1][1] == "":
+                    trailing_empty_ans = map_option_to_letter(labels_and_vals.pop()[0])
+
+                # If current_q already has A & B options AND trailing_lines (unnumbered next question), split here!
+                incoming_letters = {map_option_to_letter(lbl) for lbl, _ in labels_and_vals}
+                if (
+                    "A" in current_q["options"]
+                    and "B" in current_q["options"]
+                    and ("A" in incoming_letters or len(current_q["options"]) >= 4)
+                    and current_q["trailing_lines"]
+                ):
+                    new_q_lines = current_q["trailing_lines"]
+                    current_q["trailing_lines"] = []
+                    finalized = finalize_question(current_q)
+                    if finalized:
+                        parsed_questions.append(finalized)
+                    current_q = new_question_dict(new_q_lines)
+
                 for lbl, val in labels_and_vals:
                     letter = map_option_to_letter(lbl)
                     current_q["options"][letter] = val
-                
-                # Check trailing answer at the end of the line
-                last_val = labels_and_vals[-1][1]
-                trailing_ans_match = re.search(r"[\s\t]+(?:Ans(?:wer)?[:।\-]?\s*)?([কখগঘKLMNabcdABCD১-৪1-4A-Da-dⒶⒷⒸⒹⓐⓑⓒⓓ①-④❶-❹])\s*$", last_val, re.IGNORECASE)
-                if trailing_ans_match:
-                    last_letter = map_option_to_letter(labels_and_vals[-1][0])
-                    current_q["correct_option"] = map_option_to_letter(trailing_ans_match.group(1))
-                    current_q["options"][last_letter] = last_val[:trailing_ans_match.start()].strip()
+
+                if trailing_empty_ans:
+                    current_q["correct_option"] = trailing_empty_ans
                     current_q["has_explicit_ans"] = True
+                else:
+                    # Check trailing answer at the end of the line (requires 2+ spaces/tab or explicit Ans: prefix so "অপশন ৪" isn't stripped)
+                    last_val = labels_and_vals[-1][1]
+                    trailing_ans_match = re.search(r"(?:[\t]| {2,}|[\s]+Ans(?:wer)?[:।\-]?\s*)(?:Ans(?:wer)?[:।\-]?\s*)?([কখগঘKLMNabcdABCD১-৪1-4A-Da-dⒶⒷⒸⒹⓐⓑⓒⓓ①-④❶-❹])\s*$", last_val, re.IGNORECASE)
+                    if trailing_ans_match:
+                        last_letter = map_option_to_letter(labels_and_vals[-1][0])
+                        current_q["correct_option"] = map_option_to_letter(trailing_ans_match.group(1))
+                        current_q["options"][last_letter] = last_val[:trailing_ans_match.start()].strip()
+                        current_q["has_explicit_ans"] = True
                 
                 i += 1
                 continue
 
         # 5. Check for single option on a line (e.g. "ক. অপশন ক" or "(A) Option A")
         single_opt_match = single_opt_regex.match(line)
-        if single_opt_match and (len(current_q["options"]) < 4):
+        if single_opt_match:
             opt_letter = map_option_to_letter(single_opt_match.group(1))
             opt_val = single_opt_match.group(2).strip()
 
-            trailing_ans_match = re.search(r"[\s\t]+(?:Ans(?:wer)?[:।\-]?\s*)?([কখগঘKLMNabcdABCD১-৪1-4A-Da-dⒶⒷⒸⒹⓐⓑⓒⓓ①-④❶-❹])\s*$", opt_val, re.IGNORECASE)
-            if trailing_ans_match and (opt_letter == "D" or len(current_q["options"]) == 3):
-                current_q["correct_option"] = map_option_to_letter(trailing_ans_match.group(1))
-                opt_val = opt_val[:trailing_ans_match.start()].strip()
-                current_q["has_explicit_ans"] = True
+            # If current_q already has A & B options and trailing_lines (unnumbered next question) and this is option A, split!
+            if (
+                opt_letter == "A"
+                and "A" in current_q["options"]
+                and "B" in current_q["options"]
+                and current_q["trailing_lines"]
+            ):
+                new_q_lines = current_q["trailing_lines"]
+                current_q["trailing_lines"] = []
+                finalized = finalize_question(current_q)
+                if finalized:
+                    parsed_questions.append(finalized)
+                current_q = new_question_dict(new_q_lines)
 
-            current_q["options"][opt_letter] = opt_val
-            i += 1
-            continue
+            if len(current_q["options"]) < 4 or opt_letter not in current_q["options"]:
+                trailing_ans_match = re.search(r"[\s\t]+(?:Ans(?:wer)?[:।\-]?\s*)?([কখগঘKLMNabcdABCD১-৪1-4A-Da-dⒶⒷⒸⒹⓐⓑⓒⓓ①-④❶-❹])\s*$", opt_val, re.IGNORECASE)
+                if trailing_ans_match and (opt_letter == "D" or len(current_q["options"]) == 3):
+                    current_q["correct_option"] = map_option_to_letter(trailing_ans_match.group(1))
+                    opt_val = opt_val[:trailing_ans_match.start()].strip()
+                    current_q["has_explicit_ans"] = True
 
-        # 6. Otherwise, if we haven't started collecting options yet, append to question lines
+                current_q["options"][opt_letter] = opt_val
+                i += 1
+                continue
+
+        # 6. Otherwise, append to question_lines or trailing_lines / option continuation
         if len(current_q["options"]) == 0:
             current_q["question_lines"].append(line)
+        elif "D" in current_q["options"] or ("A" in current_q["options"] and "B" in current_q["options"] and len(current_q["options"]) >= 2 and line.endswith(("?", "।", "---", ":-", "-"))):
+            current_q["trailing_lines"].append(line)
         else:
-            if "D" in current_q["options"]:
-                if not current_q["explanation"]:
-                    current_q["explanation"] = line
-                else:
-                    current_q["explanation"] += " " + line
-            else:
-                last_key = list(current_q["options"].keys())[-1]
-                current_q["options"][last_key] += " " + line
+            last_key = list(current_q["options"].keys())[-1]
+            current_q["options"][last_key] += " " + line
 
         i += 1
 
