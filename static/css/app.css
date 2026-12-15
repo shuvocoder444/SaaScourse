@@ -57,6 +57,172 @@ h1, h2, h3, h4, [data-heading] { font-family: "AdorshoLipi", "Kalpurush", "Inter
 td, th, input[type="number"], .tabular-nums, .font-mono { font-variant-numeric: tabular-nums; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
+/* The public marketing page uses a dark palette by default; keep it readable in light mode. */
+html:not(.dark):not([data-theme="dark"]) .platform-marketing {
+  background-color: var(--bg-page) !important;
+  color: var(--text-primary) !important;
+}
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="bg-slate-950"],
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="bg-slate-900"] {
+  background-color: var(--bg-surface) !important;
+}
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="border-slate-800"] {
+  border-color: var(--border-color) !important;
+}
+html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(h1, h2, h3, h4, p, span, li, div):not(a):not(button)[class*="text-white"],
+html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(h1, h2, h3, h4, p, span, li, div):not(a):not(button)[class*="text-slate-100"],
+html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(h1, h2, h3, h4, p, span, li, div):not(a):not(button)[class*="text-slate-200"] {
+  color: var(--text-primary) !important;
+}
+html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(p, span, li, div):not(a):not(button)[class*="text-slate-300"],
+html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(p, span, li, div):not(a):not(button)[class*="text-slate-400"] {
+  color: var(--text-secondary) !important;
+}
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="bg-slate-800"] {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+}
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="bg-slate-800"]:is(a, button) {
+  color: var(--text-primary) !important;
+}
+
+/* Older dashboard and auth layouts still mark dark surfaces with slate-900/950 utilities. */
+html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="bg-slate-950"]) {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+}
+html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="bg-slate-950"]):not(:has(.bg-brand-primary, [class*="bg-emerald-600"])) {
+  color: var(--text-primary) !important;
+}
+html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="bg-slate-950"]):not(:has(.bg-brand-primary, [class*="bg-emerald-600"])) :is([class*="text-white"], [class*="text-slate-100"], [class*="text-slate-200"]) {
+  color: var(--text-primary) !important;
+}
+html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="bg-slate-950"]):not(:has(.bg-brand-primary, [class*="bg-emerald-600"])) :is([class*="text-slate-300"], [class*="text-slate-400"]) {
+  color: var(--text-secondary) !important;
+}
+
+/* Give the public landing page a restrained color system with distinct light and dark surfaces. */
+.platform-marketing {
+  background-color: #f8fafc;
+}
+.platform-marketing > section:first-of-type {
+  background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 76%);
+}
+.platform-marketing #features,
+.platform-marketing > section:nth-of-type(4) {
+  background-color: #f1f5f9;
+}
+.platform-marketing #pricing {
+  background-color: #ffffff;
+}
+.platform-marketing > section:first-of-type > .absolute:first-child {
+  opacity: 0.12;
+}
+.platform-marketing .marketing-cta {
+  background-color: #0f172a;
+  color: #ffffff !important;
+}
+.platform-marketing .marketing-cta h3 { color: #ffffff !important; }
+.platform-marketing .marketing-cta p { color: #cbd5e1 !important; }
+html:not(.dark):not([data-theme="dark"]) .platform-marketing h1 span { color: #047857 !important; }
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="text-emerald-400"],
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="text-emerald-300"] { color: #047857 !important; }
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="text-cyan-400"] { color: #0369a1 !important; }
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="text-amber-400"] { color: #b45309 !important; }
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="text-rose-400"],
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="text-rose-500"] { color: #be123c !important; }
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="text-blue-500"] { color: #1d4ed8 !important; }
+.platform-marketing [class*="rounded-lg"][class*="border"] {
+  border-color: #dbe4ee !important;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+html:is(.dark, [data-theme="dark"]) .platform-marketing {
+  background-color: #0b1220;
+}
+html:is(.dark, [data-theme="dark"]) .platform-marketing > section:first-of-type {
+  background: linear-gradient(180deg, #102a2b 0%, #0b1220 76%);
+}
+html:is(.dark, [data-theme="dark"]) .platform-marketing #features,
+html:is(.dark, [data-theme="dark"]) .platform-marketing > section:nth-of-type(4) {
+  background-color: #111c2e;
+}
+html:is(.dark, [data-theme="dark"]) .platform-marketing #pricing {
+  background-color: #0f172a;
+}
+html:is(.dark, [data-theme="dark"]) .platform-marketing [class*="bg-slate-950"] {
+  background-color: #111c2e !important;
+}
+html:is(.dark, [data-theme="dark"]) .platform-marketing [class*="bg-slate-900"] {
+  background-color: #162337 !important;
+}
+html:is(.dark, [data-theme="dark"]) .platform-marketing .marketing-cta {
+  background-color: #123a3a;
+}
+
+/* Footer surfaces, links, and controls keep their contrast in both themes. */
+.site-footer {
+  background: #f8fafc;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+.site-footer h4 {
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+  padding-bottom: 0.65rem;
+}
+.site-footer .text-white { color: #0f172a !important; }
+.site-footer a { color: inherit; }
+.site-footer a:hover { color: #047857; }
+.site-footer .footer-brand-mark {
+  background: #0f172a;
+  color: #ffffff;
+}
+.site-footer .footer-social-link {
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+.site-footer .footer-social-link:hover {
+  color: #047857;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+.site-footer .footer-contact-icon { color: #047857 !important; }
+.site-footer .footer-app-link {
+  background: #0f172a !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
+  min-height: 3.5rem;
+}
+.site-footer .footer-app-link:hover { background: #1e293b !important; }
+.site-footer .footer-app-link > div,
+.site-footer .footer-app-link > div > div:last-child { color: #ffffff !important; }
+.site-footer .footer-app-link > div > div:first-child { color: #6ee7b7 !important; }
+.site-footer .footer-app-link svg { color: #cbd5e1; }
+.site-footer .text-brand-primary { color: #047857 !important; }
+.site-footer .border-b { border-color: #e2e8f0 !important; }
+html:is(.dark, [data-theme="dark"]) .site-footer {
+  background: #0f172a;
+  color: #cbd5e1;
+  border-color: #263449;
+}
+html:is(.dark, [data-theme="dark"]) .site-footer h4 {
+  color: #f8fafc !important;
+  border-color: #263449 !important;
+}
+html:is(.dark, [data-theme="dark"]) .site-footer .footer-social-link {
+  color: #cbd5e1;
+  background: #162337;
+  border-color: #334155;
+}
+html:is(.dark, [data-theme="dark"]) .site-footer .footer-social-link:hover {
+  color: #6ee7b7;
+  background: #123a3a;
+  border-color: #1f6b5b;
+}
+html:is(.dark, [data-theme="dark"]) .site-footer .footer-contact-icon { color: #6ee7b7 !important; }
+html:is(.dark, [data-theme="dark"]) .site-footer .border-b { border-color: #263449 !important; }
+
 /* Neutralize decorative utility classes left in older page templates. */
 [class~="rounded-3xl"], [class~="rounded-2xl"] { border-radius: 8px !important; }
 [class~="shadow-xl"], [class~="shadow-2xl"] { box-shadow: 0 1px 2px rgb(15 23 42 / 0.06) !important; }

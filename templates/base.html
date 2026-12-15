@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -144,13 +144,12 @@
 
   <!-- Theme Initialization: Default is Light / White unless user selected dark -->
   <script>
-    if (localStorage.theme === 'dark') {
-      document.documentElement.classList.add('dark');
-      document.documentElement.dataset.theme = 'dark';
-    } else {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.dataset.theme = 'light';
-    }
+    (function () {
+      let theme = 'light';
+      try { theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (error) {}
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      document.documentElement.dataset.theme = theme;
+    })();
   </script>
 
   {% block extra_head %}{% endblock %}

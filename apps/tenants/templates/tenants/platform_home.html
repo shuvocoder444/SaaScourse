@@ -5,13 +5,13 @@
 {% block meta_description %}webkoders SaaS দিয়ে যেকোনো শিক্ষক, কোচিং বা প্রতিষ্ঠান মাত্র ২ মিনিটে নিজস্ব ব্র্যান্ডেড একাডেমি ওয়েবসাইট, লাইভ ক্লাস ও অনলাইন এক্সাম প্ল্যাটফর্ম চালু করতে পারেন।{% endblock %}
 
 {% block content %}
-<div class="relative overflow-hidden font-sans bg-slate-950 text-slate-100">
+<div class="platform-marketing relative overflow-hidden font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
 
   <!-- Background Glow & Grid -->
   <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none"></div>
 
   <!-- Hero Section -->
-  <section class="relative pt-24 pb-28 lg:pt-36 lg:pb-40">
+  <section class="relative pt-16 pb-16 lg:pt-24 lg:pb-20">
     <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[1000px] h-[600px]     blur-[130px] rounded-full opacity-70 pointer-events-none"></div>
 
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-8">
@@ -36,7 +36,7 @@
       <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
         <a
           href="{% url 'signup' %}?plan=pro"
-          class="w-full sm:w-auto px-8 py-4 rounded-lg text-sm sm:text-base font-extrabold       text-slate-950 shadow-sm shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5"
+          class="w-full sm:w-auto px-8 py-4 rounded-lg text-sm sm:text-base font-extrabold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-sm transition-all transform hover:-translate-y-0.5"
         >
            ১৪ দিনের ফ্রি ট্রায়াল শুরু করুন
         </a>
@@ -103,17 +103,17 @@
   </section>
 
   <!-- Platform Features Grid -->
-  <section id="features" class="py-24 border-t border-slate-800 bg-slate-900/40">
+  <section id="features" class="py-16 sm:py-20 border-t border-slate-800 bg-slate-900/40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+      <div class="text-center max-w-3xl mx-auto mb-12 space-y-3">
         <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-bold">শক্তিশালী প্ল্যাটফর্ম ফিচারসমূহ</span>
         <h3 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">এডটেক একাডেমি পরিচালনার সবকিছু এক জায়গায়</h3>
       </div>
 
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
 
         <div class="p-8 rounded-lg border border-slate-800 bg-slate-900/80 hover:border-emerald-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-2xl"></div>
+          <div class="w-11 h-11 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
           <h4 class="text-xl font-bold text-white">কাস্টম সাবডোমেইন ও ডোমেইন</h4>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             আপনার পছন্দের নামে চালু করুন সাবডোমেইন অথবা যুক্ত করুন আপনার নিজস্ব কাস্টম CNAME ডোমেইন ফ্রি SSL সার্টিফিকেটসহ।
@@ -121,7 +121,7 @@
         </div>
 
         <div class="p-8 rounded-lg border border-slate-800 bg-slate-900/80 hover:border-emerald-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-2xl"></div>
+          <div class="w-11 h-11 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></div>
           <h4 class="text-xl font-bold text-white">ইউটিউব ব্র্যান্ডিং-মুক্ত সুরক্ষিত প্লেয়ার</h4>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             ভিডিও লিকেজ বন্ধে শিল্ড মাস্ক ও কাস্টম ফুলস্ক্রিন কনটেইনার। ভিডিওতে থাকবে শিক্ষার্থীর নাম ও ইমেইলযুক্ত লাইভ ওয়াটারমার্ক।
@@ -129,7 +129,7 @@
         </div>
 
         <div class="p-8 rounded-lg border border-slate-800 bg-slate-900/80 hover:border-emerald-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-2xl"></div>
+          <div class="w-11 h-11 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3"/></svg></div>
           <h4 class="text-xl font-bold text-white">এডভান্সড এক্সাম ও মডেল টেস্ট</h4>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             টাইমার, নেগেটিভ মার্কিং, অটো র্যাঙ্কিং, লিডারবোর্ড এবং সরাসরি প্রশ্ন পেপার প্রিন্ট করার প্রফেশনাল সুবিধা।
@@ -137,7 +137,7 @@
         </div>
 
         <div class="p-8 rounded-lg border border-slate-800 bg-slate-900/80 hover:border-emerald-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center text-2xl"></div>
+          <div class="w-11 h-11 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg></div>
           <h4 class="text-xl font-bold text-white">৩টি ভিন্ন ল্যান্ডিং ও হেডার ডিজাইন</h4>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             এডমিশন এডটেক, মডার্ন টেক ও ক্লাসিক কোচিং—যেকোনো মুহূর্তে এক ক্লিকে বদলান আপনার ওয়েবসাইটের লুক ও কালার স্কিম।
@@ -145,7 +145,7 @@
         </div>
 
         <div class="p-8 rounded-lg border border-slate-800 bg-slate-900/80 hover:border-emerald-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center text-2xl"></div>
+          <div class="w-11 h-11 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg></div>
           <h4 class="text-xl font-bold text-white">অ্যান্ড্রয়েড অ্যাপ (.APK) ইন্টিগ্রেশন</h4>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             একাডেমির নিজস্ব মোবাইল অ্যাপ আপলোড করুন। শিক্ষার্থীরা ওয়েবসাইট থেকেই এক ক্লিকে সরাসরি APK ফাইল ডাউনলোড করতে পারবে।
@@ -153,7 +153,7 @@
         </div>
 
         <div class="p-8 rounded-lg border border-slate-800 bg-slate-900/80 hover:border-emerald-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-2xl"></div>
+          <div class="w-11 h-11 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></div>
           <h4 class="text-xl font-bold text-white">হোয়াটসঅ্যাপ লাইভ সাপোর্ট উইজেট</h4>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             প্রতিটি একাডেমির জন্য ডেডিকেটেড হোয়াটসঅ্যাপ কানেকশন এবং ভাসমান সাপোর্ট উইজেট যাতে শিক্ষার্থীরা সরাসরি যোগাযোগ করতে পারে।
@@ -165,9 +165,9 @@
   </section>
 
   <!-- Pricing Subscription Section -->
-  <section id="pricing" class="py-24 border-t border-slate-800">
+  <section id="pricing" class="py-16 sm:py-20 border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+      <div class="text-center max-w-3xl mx-auto mb-12 space-y-3">
         <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-bold">স্বচ্ছ ও সাশ্রয়ী প্যাকেজ</span>
         <h3 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">আপনার একাডেমির জন্য সেরা প্ল্যান বেছে নিন</h3>
         <p class="text-slate-400 text-sm">প্রতিটি প্ল্যানে রয়েছে ১৪ দিনের ফ্রি ট্রায়াল সুবিধা। যেকোনো সময় আপগ্রেড করতে পারবেন।</p>
@@ -297,9 +297,9 @@
   {% endif %}
 
   <!-- Bottom Final CTA Banner -->
-  <section class="py-20 border-t border-slate-800">
+  <section class="py-16 border-t border-slate-800">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="rounded-lg     p-8 sm:p-12 text-center text-slate-950 space-y-6 shadow-sm">
+      <div class="marketing-cta rounded-lg p-8 sm:p-12 text-center text-white space-y-6">
         <h3 class="text-2xl sm:text-4xl font-black text-white">আজই শুরু করুন আপনার অনলাইন একাডেমি যাত্রা</h3>
         <p class="text-sm sm:text-base text-emerald-100 max-w-xl mx-auto">
           কোর্স বিক্রয়, লাইভ ক্লাস, মডেল টেস্ট ও স্টুডেন্ট ম্যানেজমেন্টের পূর্ণাঙ্গ ক্ষমতা এখন আপনার হাতে।
@@ -307,7 +307,7 @@
         <div>
           <a
             href="{% url 'signup' %}?plan=pro"
-            class="inline-block px-8 py-4 rounded-lg bg-white text-slate-950 hover:bg-slate-100 font-black text-sm shadow-sm transition-all transform hover:scale-105"
+            class="inline-block px-8 py-4 rounded-lg bg-emerald-400 text-slate-950 hover:bg-emerald-300 font-bold text-sm transition-colors"
           >
              বিনামূল্যে ১৪ দিনের ট্রায়াল শুরু করুন
           </a>
