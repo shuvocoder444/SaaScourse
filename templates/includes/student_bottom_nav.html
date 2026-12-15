@@ -1,18 +1,18 @@
 <!-- Native Student Dashboard Bottom Navigation Dock (Visible on Mobile/Tablet) -->
-<nav 
+<nav
   x-data="{
     activeTab: new URLSearchParams(window.location.search).get('tab') || '{{ active_tab|default:'overview' }}'
   }"
   @switch-tab.window="activeTab = $event.detail"
-  class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/98 backdrop-blur-2xl border-t border-slate-200/90 dark:border-slate-800 shadow-[0_-4px_25px_rgba(0,0,0,0.08)] lg:hidden select-none transition-all duration-200"
+  class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/98  border-t border-slate-200/90 dark:border-slate-800 shadow-[0_-4px_25px_rgba(0,0,0,0.08)] lg:hidden select-none transition-all duration-200"
   style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px);"
   aria-label="Student Dashboard Mobile Dock"
 >
   <div class="grid grid-cols-5 items-center h-15 px-2 max-w-md mx-auto">
-    
+
     <!-- 1. Overview Tab -->
-    <a 
-      href="?tab=overview" 
+    <a
+      href="?tab=overview"
       @click.prevent="
         activeTab = 'overview';
         $dispatch('switch-tab', 'overview');
@@ -24,8 +24,8 @@
     >
       <div class="relative">
         <i class="fa-solid fa-chart-pie text-base leading-none"></i>
-        <span 
-          x-show="activeTab === 'overview'" 
+        <span
+          x-show="activeTab === 'overview'"
           class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-brand-primary dark:bg-emerald-400"
         ></span>
       </div>
@@ -33,8 +33,8 @@
     </a>
 
     <!-- 2. My Courses Tab -->
-    <a 
-      href="?tab=my_courses" 
+    <a
+      href="?tab=my_courses"
       @click.prevent="
         activeTab = 'my_courses';
         $dispatch('switch-tab', 'my_courses');
@@ -46,8 +46,8 @@
     >
       <div class="relative">
         <i class="fa-solid fa-graduation-cap text-base leading-none"></i>
-        <span 
-          x-show="activeTab === 'my_courses'" 
+        <span
+          x-show="activeTab === 'my_courses'"
           class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-brand-primary dark:bg-emerald-400"
         ></span>
       </div>
@@ -55,8 +55,8 @@
     </a>
 
     <!-- 3. Class Routine Tab -->
-    <a 
-      href="?tab=routine" 
+    <a
+      href="?tab=routine"
       @click.prevent="
         activeTab = 'routine';
         $dispatch('switch-tab', 'routine');
@@ -68,8 +68,8 @@
     >
       <div class="relative">
         <i class="fa-solid fa-calendar-days text-base leading-none"></i>
-        <span 
-          x-show="activeTab === 'routine'" 
+        <span
+          x-show="activeTab === 'routine'"
           class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-brand-primary dark:bg-emerald-400"
         ></span>
       </div>
@@ -77,8 +77,8 @@
     </a>
 
     <!-- 4. Results & Exams Tab -->
-    <a 
-      href="?tab=results" 
+    <a
+      href="?tab=results"
       @click.prevent="
         activeTab = 'results';
         $dispatch('switch-tab', 'results');
@@ -90,8 +90,8 @@
     >
       <div class="relative">
         <i class="fa-solid fa-square-poll-vertical text-base leading-none"></i>
-        <span 
-          x-show="activeTab === 'results'" 
+        <span
+          x-show="activeTab === 'results'"
           class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-brand-primary dark:bg-emerald-400"
         ></span>
       </div>
@@ -99,8 +99,8 @@
     </a>
 
     <!-- 5. All Menus / Sidebar Trigger -->
-    <button 
-      type="button" 
+    <button
+      type="button"
       @click="$dispatch('toggle-sidebar')"
       class="flex flex-col items-center justify-center py-1 transition-transform active:scale-95 group text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 cursor-pointer"
     >

@@ -17,14 +17,14 @@
         {{ current_tenant.branding.tagline|default:"Explore our curated courses designed for practical mastery." }}
       </p>
     </div>
-    
+
     {% if user.is_authenticated and current_tenant.owner == user or user.is_authenticated and user.is_superuser %}
       <div>
-        <a 
+        <a
           href="/dashboard/"
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-brand-primary text-white hover:opacity-90 transition-all shadow-md shadow-brand-primary/20"
         >
-          <span>🛠️ স্টুডিও ড্যাশবোর্ড →</span>
+          <span> স্টুডিও ড্যাশবোর্ড →</span>
         </a>
       </div>
     {% endif %}
@@ -33,14 +33,14 @@
   <!-- Course Grid -->
   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
     {% for course in courses %}
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col group shadow-sm hover:shadow-md">
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col group shadow-sm hover:shadow-md">
         <!-- Thumbnail / Banner -->
-        <div class="h-48 bg-gradient-to-tr from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 relative overflow-hidden flex items-center justify-center">
+        <div class="h-48    dark: dark: relative overflow-hidden flex items-center justify-center">
           {% if course.thumbnail %}
             <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
           {% else %}
-            <div class="w-16 h-16 rounded-2xl bg-brand-primary/20 flex items-center justify-center text-brand-primary text-2xl font-bold">
-              📚
+            <div class="w-16 h-16 rounded-lg bg-brand-primary/20 flex items-center justify-center text-brand-primary text-2xl font-bold">
+
             </div>
           {% endif %}
           <div class="absolute top-3 right-3">
@@ -77,15 +77,15 @@
               {{ course.modules.count }} Modules
             </span>
             {% if course.id in enrolled_course_ids %}
-              <a 
-                href="{% if course.first_lesson %}{% url 'courses:player' course.slug course.first_lesson.slug %}{% else %}{% url 'courses:detail' course.slug %}{% endif %}" 
+              <a
+                href="{% if course.first_lesson %}{% url 'courses:player' course.slug course.first_lesson.slug %}{% else %}{% url 'courses:detail' course.slug %}{% endif %}"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-md hover:opacity-90 transition-all"
               >
                 <span>▶ ক্লাসে যান</span>
               </a>
             {% else %}
-              <a 
-                href="{% url 'courses:detail' course.slug %}" 
+              <a
+                href="{% url 'courses:detail' course.slug %}"
                 class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:opacity-80 transition-colors"
               >
                 Explore Course →
@@ -95,7 +95,7 @@
         </div>
       </div>
     {% empty %}
-      <div class="sm:col-span-3 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-12 text-center text-slate-500 shadow-sm">
+      <div class="sm:col-span-3 rounded-lg border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-12 text-center text-slate-500 shadow-sm">
         <p class="text-sm font-bold text-slate-700 dark:text-slate-300">এখনো কোনো কোর্স যুক্ত করা হয়নি।</p>
         <p class="text-xs mt-1 text-slate-500">নতুন কোর্স ও আপডেটের জন্য অনুগ্রহ করে অপেক্ষা করুন।</p>
       </div>

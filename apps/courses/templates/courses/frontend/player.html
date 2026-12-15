@@ -7,8 +7,8 @@
 
   <!-- Mobile Top Bar with Sidebar Toggle -->
   <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-16 z-30 transition-colors">
-    <button 
-      @click="sidebarOpen = !sidebarOpen" 
+    <button
+      @click="sidebarOpen = !sidebarOpen"
       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-semibold shadow-sm"
     >
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -25,35 +25,33 @@
   <div class="flex-1 flex overflow-hidden relative">
 
     <!-- Mobile Backdrop Overlay -->
-    <div 
-      x-show="sidebarOpen" 
+    <div
+      x-show="sidebarOpen"
       x-transition:enter="transition-opacity ease-linear duration-200"
       x-transition:enter-start="opacity-0"
       x-transition:enter-end="opacity-100"
       x-transition:leave="transition-opacity ease-linear duration-200"
       x-transition:leave-start="opacity-100"
       x-transition:leave-end="opacity-0"
-      @click="sidebarOpen = false" 
-      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
+      @click="sidebarOpen = false"
+      class="fixed inset-0 bg-black/60  z-40 lg:hidden"
     ></div>
 
     <!-- Left Collapsible Sidebar -->
-    <aside 
-      class="fixed inset-y-0 left-0 z-50 w-80 sm:w-96 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 overflow-y-auto shadow-2xl lg:shadow-none"
+    <aside
+      class="fixed inset-y-0 left-0 z-50 w-80 sm:w-96 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 overflow-y-auto shadow-sm lg:shadow-none"
       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
     >
       <!-- Sidebar Header -->
       <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col gap-3">
         <div class="flex items-center justify-between">
-          <a 
-            href="{% url 'courses:detail' course.slug %}" 
+          <a
+            href="{% url 'courses:detail' course.slug %}"
             class="text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors flex items-center gap-1.5"
           >
             ← Course Overview
           </a>
-          <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-slate-900 dark:hover:text-white p-1">
-            ✕
-          </button>
+          <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-slate-900 dark:hover:text-white p-1" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
 
         <div>
@@ -69,8 +67,8 @@
             <span class="text-emerald-600 dark:text-emerald-400 font-bold">{{ progress_data.percent }}%</span>
           </div>
           <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-            <div 
-              class="bg-gradient-to-r from-brand-primary to-emerald-400 h-2 rounded-full transition-all duration-500" 
+            <div
+              class="   h-2 rounded-full transition-all duration-500"
               style="width: {{ progress_data.percent }}%"
             ></div>
           </div>
@@ -80,11 +78,11 @@
       <!-- Curriculum Modules List -->
       <div class="p-3 space-y-4 flex-1">
         {% for module in course.modules.all %}
-          <div class="rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 overflow-hidden shadow-sm" x-data="{ open: true }">
-            
+          <div class="rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 overflow-hidden shadow-sm" x-data="{ open: true }">
+
             <!-- Module Title Toggle -->
-            <button 
-              @click="open = !open" 
+            <button
+              @click="open = !open"
               class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-100 dark:hover:bg-slate-800/30 transition-colors"
             >
               <div>
@@ -112,11 +110,11 @@
                 >
                   <div class="flex items-center gap-3 overflow-hidden">
                     <!-- Lesson Checkmark / Order Indicator (Out-of-Band Updatable) -->
-                    <span 
-                      id="lesson-check-{{ l.id }}" 
+                    <span
+                      id="lesson-check-{{ l.id }}"
                       class="w-5 h-5 flex items-center justify-center rounded-full text-xs flex-shrink-0 {% if l.id in progress_data.completed_ids %}bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30{% else %}bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700{% endif %}"
                     >
-                      {% if l.id in progress_data.completed_ids %}✓{% else %}{{ l.order }}{% endif %}
+                      {% if l.id in progress_data.completed_ids %}{% else %}{{ l.order }}{% endif %}
                     </span>
                     <span class="text-xs truncate">
                       {{ l.title }}

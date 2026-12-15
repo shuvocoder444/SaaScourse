@@ -3,6 +3,10 @@ python3 manage.py makemigrations
 python3 manage.py migrate
 python manage.py createsuperuser
 
+- Email: shuvo@example.com
+- Password: shuvo123
+
+
 # Multi-Tenant Course/LMS SaaS Platform
 
 Built with **Django**, **HTMX**, **Tailwind CSS**, and **Alpine.js**.

@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50/50 dark:bg-slate-950/50">
-  <div 
-    class="w-full p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-6 transition-all duration-200" 
-    :class="mode === 'register' ? 'max-w-lg' : 'max-w-md'" 
+  <div
+    class="w-full p-6 sm:p-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 transition-all duration-200"
+    :class="mode === 'register' ? 'max-w-lg' : 'max-w-md'"
     x-data="{ mode: '{{ initial_mode|default:'login' }}', showPass: false, pass: '', confirmPass: '' }"
   >
-    
+
     <!-- Top Branding: Tenant Logo Only -->
     <div class="text-center pt-2 pb-1">
       <a href="/" class="inline-flex items-center justify-center group focus:outline-none">
@@ -27,8 +27,8 @@
     {% if messages %}
       <div class="space-y-2">
         {% for message in messages %}
-          <div class="p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2 border {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
-            <span>{% if message.tags == 'error' %}⚠️{% else %}✓{% endif %}</span>
+          <div class="p-3.5 rounded-lg text-xs font-semibold flex items-center gap-2 border {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
+            <span>{% if message.tags == 'error' %}{% else %}{% endif %}</span>
             <span>{{ message }}</span>
           </div>
         {% endfor %}
@@ -36,31 +36,31 @@
     {% endif %}
 
     <!-- Mode Switcher Tabs (Login vs Register) -->
-    <div class="flex rounded-2xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200 dark:border-slate-800">
-      <button 
-        type="button" 
-        @click="mode = 'login'" 
+    <div class="flex rounded-lg bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200 dark:border-slate-800">
+      <button
+        type="button"
+        @click="mode = 'login'"
         class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-center"
         :class="mode === 'login' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'"
       >
-        🔑 লগইন (Sign In)
+         লগইন (Sign In)
       </button>
-      <button 
-        type="button" 
-        @click="mode = 'register'" 
+      <button
+        type="button"
+        @click="mode = 'register'"
         class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-center"
         :class="mode === 'register' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'"
       >
-        ✨ নতুন রেজিস্ট্রেশন (Sign Up)
+         নতুন রেজিস্ট্রেশন (Sign Up)
       </button>
     </div>
 
     <!-- Auth Form -->
-    <form 
-      class="space-y-4 text-xs" 
-      method="POST" 
+    <form
+      class="space-y-4 text-xs"
+      method="POST"
       action="{% url 'users:login' %}"
-      @submit="if (mode === 'register' && pass !== confirmPass) { alert('⚠️ পাসওয়ার্ড এবং কনফার্ম পাসওয়ার্ড মেলেনি! অনুগ্রহ করে যাচাই করুন।'); $event.preventDefault(); }"
+      @submit="if (mode === 'register' && pass !== confirmPass) { alert(' পাসওয়ার্ড এবং কনফার্ম পাসওয়ার্ড মেলেনি! অনুগ্রহ করে যাচাই করুন।'); $event.preventDefault(); }"
     >
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ next }}">
@@ -118,7 +118,7 @@
       </div>
 
       <!-- Academic Info Box (SSC BATCH & HSC BATCH) -->
-      <div x-show="mode === 'register'" x-cloak class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
+      <div x-show="mode === 'register'" x-cloak class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
         <span class="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">
           একাডেমিক ব্যাচ তথ্য
         </span>
@@ -184,12 +184,13 @@
             placeholder="••••••••••••"
             class="block w-full px-4 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-primary/20 focus:outline-none"
           >
-          <button 
-            type="button" 
-            @click="showPass = !showPass" 
+          <button
+            type="button"
+            @click="showPass = !showPass"
             class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs"
           >
-            <span x-text="showPass ? '🙈' : '👁️'"></span>
+            <svg x-show="!showPass" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg x-show="showPass" x-cloak aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3 3.8M6.2 6.2C3.4 8.1 2 12 2 12s3.5 7 10 7a10.8 10.8 0 0 0 4.1-.8"/></svg>
           </button>
         </div>
       </div>
@@ -211,10 +212,10 @@
           >
         </div>
         <p x-show="mode === 'register' && confirmPass && pass !== confirmPass" class="text-[10px] text-rose-500 font-bold">
-          ⚠️ পাসওয়ার্ড দুটি মিলছে না!
+           পাসওয়ার্ড দুটি মিলছে না!
         </p>
         <p x-show="mode === 'register' && confirmPass && pass === confirmPass" class="text-[10px] text-emerald-500 font-bold">
-          ✓ পাসওয়ার্ড মিলেছে
+           পাসওয়ার্ড মিলেছে
         </p>
       </div>
 
@@ -222,9 +223,9 @@
       <div class="pt-3">
         <button
           type="submit"
-          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-primary to-cyan-500 text-white font-black text-xs shadow-lg shadow-brand-primary/25 hover:opacity-95 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+          class="w-full py-3 px-4 rounded-xl    text-white font-black text-xs shadow-lg shadow-brand-primary/25 hover:opacity-95 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
         >
-          <span x-text="mode === 'login' ? '🔑 লগইন করুন' : '✨ রেজিস্ট্রেশন সম্পন্ন করুন'"></span>
+          <span x-text="mode === 'login' ? ' লগইন করুন' : ' রেজিস্ট্রেশন সম্পন্ন করুন'"></span>
           <span>→</span>
         </button>
       </div>

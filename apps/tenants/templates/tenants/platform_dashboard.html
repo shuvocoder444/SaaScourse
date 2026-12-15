@@ -7,9 +7,9 @@
 {% endblock header %}
 
 {% block content %}
-<div 
-  x-data="{ 
-    sidebarOpen: false, 
+<div
+  x-data="{
+    sidebarOpen: false,
     activeTab: new URLSearchParams(window.location.search).get('tab') || 'overview',
     planModalOpen: false,
     planModalTitle: 'নতুন সাবস্ক্রিপশন প্ল্যান তৈরি করুন',
@@ -62,7 +62,7 @@
       this.selectedTenantForSub = { id: tId, name: tName, plan_id: pId, status: status || 'ACTIVE' };
       this.tenantSubModalOpen = true;
     }
-  }" 
+  }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
   @switch-tab.window="activeTab = $event.detail; sidebarOpen = false; window.scrollTo({top: 0, behavior: 'smooth'});"
@@ -70,32 +70,32 @@
 >
 
   <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div 
-    x-show="sidebarOpen" 
-    x-cloak 
-    @click="sidebarOpen = false" 
-    class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
+  <div
+    x-show="sidebarOpen"
+    x-cloak
+    @click="sidebarOpen = false"
+    class="fixed inset-0 z-40 bg-black/70  lg:hidden transition-opacity"
   ></div>
 
   <!-- Left Sidebar (Slide Bar Menu - Always present) -->
-  <aside 
+  <aside
     :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-    class="fixed lg:sticky lg:top-14 sm:lg:top-16 inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-300 ease-in-out h-screen lg:h-[calc(100vh-3.5rem)] sm:lg:h-[calc(100vh-4rem)] max-h-screen overflow-hidden shadow-2xl lg:shadow-none shrink-0"
+    class="fixed lg:sticky lg:top-14 sm:lg:top-16 inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-300 ease-in-out h-screen lg:h-[calc(100vh-3.5rem)] sm:lg:h-[calc(100vh-4rem)] max-h-screen overflow-hidden shadow-sm lg:shadow-none shrink-0"
   >
     <div class="p-6 space-y-6 overflow-y-auto flex-1">
-      
+
       <!-- Platform Header Card -->
       <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800/80">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center font-extrabold text-white text-base shadow-lg shadow-amber-500/20 shrink-0">
+          <div class="w-10 h-10 rounded-xl    flex items-center justify-center font-extrabold text-white text-base shadow-lg shadow-amber-500/20 shrink-0">
             {{ user.first_name|default:user.email|slice:":1"|upper }}
           </div>
           <div class="truncate max-w-[145px]">
             <span class="font-extrabold text-sm text-slate-900 dark:text-white block truncate">{{ user.get_full_name|default:user.email }}</span>
-            <span class="text-[10px] font-mono uppercase text-amber-600 dark:text-amber-400 font-bold tracking-wider block truncate">👑 সুপার অ্যাডমিন</span>
+            <span class="text-[10px] font-mono uppercase text-amber-600 dark:text-amber-400 font-bold tracking-wider block truncate"> সুপার অ্যাডমিন</span>
           </div>
         </div>
-        <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+        <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-slate-600 dark:hover:text-white" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
 
       <!-- Navigation Menu Items -->
@@ -105,58 +105,58 @@
         </span>
 
         <!-- Menu 1: Executive Overview -->
-        <button 
+        <button
           type="button"
-          @click="activeTab = 'overview'; sidebarOpen = false" 
+          @click="activeTab = 'overview'; sidebarOpen = false"
           :class="activeTab === 'overview' ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/20' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900'"
           class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left"
         >
-          <span class="text-sm">📊</span>
+          <span class="text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
           <span>Executive Overview</span>
         </button>
 
         <!-- Menu 2: Academies Directory -->
-        <button 
+        <button
           type="button"
-          @click="activeTab = 'academies'; sidebarOpen = false" 
+          @click="activeTab = 'academies'; sidebarOpen = false"
           :class="activeTab === 'academies' ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/20' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900'"
           class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left"
         >
-          <span class="text-sm">🏫</span>
+          <span class="text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
           <span>Academies Directory</span>
           <span class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">{{ total_tenants }}</span>
         </button>
 
         <!-- Menu 3: Subscription Plans (MRR) -->
-        <button 
+        <button
           type="button"
-          @click="activeTab = 'plans'; sidebarOpen = false" 
+          @click="activeTab = 'plans'; sidebarOpen = false"
           :class="activeTab === 'plans' ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/20' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900'"
           class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left"
         >
-          <span class="text-sm">💳</span>
+          <span class="text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
           <span>Subscription Plans (MRR)</span>
         </button>
 
         <!-- Menu 4: Global Domains & SSL -->
-        <button 
+        <button
           type="button"
-          @click="activeTab = 'domains'; sidebarOpen = false" 
+          @click="activeTab = 'domains'; sidebarOpen = false"
           :class="activeTab === 'domains' ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/20' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900'"
           class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left"
         >
-          <span class="text-sm">🌐</span>
+          <span class="text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
           <span>Global Domains & SSL</span>
         </button>
 
         <!-- Menu 5: Platform & Academy Settings -->
-        <button 
+        <button
           type="button"
-          @click="activeTab = 'settings'; sidebarOpen = false" 
+          @click="activeTab = 'settings'; sidebarOpen = false"
           :class="activeTab === 'settings' ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/20' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900'"
           class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left"
         >
-          <span class="text-sm">⚙️</span>
+          <span class="text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
           <span>Platform & Academy Settings</span>
         </button>
       </div>
@@ -168,17 +168,17 @@
         </span>
 
         <a href="{% url 'home' %}" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-all">
-          <span class="text-sm">🌐</span>
+          <span class="text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
           <span>Public SaaS Landing ↗</span>
         </a>
 
         <a href="{% url 'signup' %}" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-all">
-          <span class="text-sm">⚡</span>
+          <span class="text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
           <span>Provision New Academy ↗</span>
         </a>
 
         <a href="/admin/" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-all">
-          <span class="text-sm">⚙️</span>
+          <span class="text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
           <span>Django Admin Portal ↗</span>
         </a>
       </div>
@@ -190,7 +190,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center text-xs font-bold font-mono">
-            👑
+
           </div>
           <div class="truncate max-w-[140px]">
             <span class="text-xs font-bold text-slate-900 dark:text-white block truncate">{{ request.user.email }}</span>
@@ -211,7 +211,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-slate-200 dark:border-slate-800">
       <div>
         <div class="flex items-center gap-2 text-xs font-mono text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider mb-1">
-          <span>👑</span> SaaS Executive Dashboard
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> SaaS Executive Dashboard
         </div>
         <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           Platform Control Plane
@@ -223,9 +223,9 @@
 
       <div class="flex items-center gap-3">
         <a href="/admin/" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-sm transition-all">
-          <span>⚙️ Django Admin</span>
+          <span> Django Admin</span>
         </a>
-        <a href="{% url 'signup' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-primary to-cyan-500 hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-brand-primary/25 transition-all">
+        <a href="{% url 'signup' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl    hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-brand-primary/25 transition-all">
           <span>+ Provision Academy</span>
         </a>
       </div>
@@ -237,9 +237,9 @@
     <div x-show="activeTab === 'overview'" x-cloak class="space-y-8">
       <!-- KPI Metric Cards Grid (Currency: ৳ Taka) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        
+
         <!-- MRR Card (৳ Taka) -->
-        <div class="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm relative overflow-hidden group hover:border-emerald-500/40 transition-all">
+        <div class="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm relative overflow-hidden group hover:border-emerald-500/40 transition-all">
           <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl"></div>
           <span class="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">Monthly Recurring Revenue (MRR)</span>
           <div class="flex items-baseline gap-2">
@@ -253,7 +253,7 @@
         </div>
 
         <!-- Total Tenants Card -->
-        <div class="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm relative overflow-hidden group hover:border-indigo-500/40 transition-all">
+        <div class="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm relative overflow-hidden group hover:border-indigo-500/40 transition-all">
           <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl"></div>
           <span class="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">Total Academies</span>
           <div class="flex items-baseline gap-2">
@@ -266,7 +266,7 @@
         </div>
 
         <!-- Global Courses Card -->
-        <div class="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm relative overflow-hidden group hover:border-cyan-500/40 transition-all">
+        <div class="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm relative overflow-hidden group hover:border-cyan-500/40 transition-all">
           <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-cyan-500/10 rounded-full blur-xl"></div>
           <span class="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">Global Courses</span>
           <div class="flex items-baseline gap-2">
@@ -279,7 +279,7 @@
         </div>
 
         <!-- Global Students Card -->
-        <div class="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm relative overflow-hidden group hover:border-purple-500/40 transition-all">
+        <div class="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm relative overflow-hidden group hover:border-purple-500/40 transition-all">
           <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-purple-500/10 rounded-full blur-xl"></div>
           <span class="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">Total Enrollments</span>
           <div class="flex items-baseline gap-2">
@@ -294,16 +294,16 @@
       </div>
 
       <!-- Quick Plans Breakdown -->
-      <div class="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-sm space-y-4">
+      <div class="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-mono uppercase tracking-widest text-slate-500 dark:text-slate-400 font-bold flex items-center gap-2">
-            <span>📊</span> Subscription Tier Distribution (টাকা / BDT)
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Subscription Tier Distribution (টাকা / BDT)
           </h3>
           <button @click="activeTab = 'plans'" class="text-xs text-brand-primary font-bold hover:underline">View Full Plans →</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           {% for item in plan_stats %}
-            <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between">
+            <div class="p-4 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between">
               <div>
                 <div class="flex items-center gap-2">
                   <h4 class="font-bold text-slate-900 dark:text-white text-base">{{ item.plan.name }}</h4>
@@ -327,11 +327,11 @@
     <!-- TAB 2: ACADEMIES DIRECTORY                 -->
     <!-- ========================================== -->
     <div x-show="activeTab === 'academies'" x-cloak class="space-y-6">
-      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm overflow-hidden">
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>🏫</span> Multi-Tenant Academies Directory
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Multi-Tenant Academies Directory
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Real-time status of all schools launched on your platform</p>
           </div>
@@ -377,14 +377,12 @@
                       <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                         {{ tenant.subscription.plan.name|default:"Free Trial" }}
                       </span>
-                      <button 
+                      <button
                         type="button"
                         @click="openTenantSubModal('{{ tenant.id }}', '{{ tenant.name|escapejs }}', '{{ tenant.subscription.plan.id|default:'' }}', '{{ tenant.subscription.status|default:'ACTIVE' }}')"
                         class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-brand-primary text-xs"
                         title="সাবস্ক্রিপশন প্ল্যান পরিবর্তন করুন"
-                      >
-                        ⚙️
-                      </button>
+                       aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                     </div>
                   </td>
                   <td class="px-6 py-4">
@@ -402,17 +400,17 @@
                     {% if tenant.custom_domain %}
                       <span class="text-slate-900 dark:text-white font-bold">{{ tenant.custom_domain }}</span>
                       {% if tenant.custom_domain_verified %}
-                        <span class="text-emerald-600 dark:text-emerald-400 ml-1">✓ SSL</span>
+                        <span class="text-emerald-600 dark:text-emerald-400 ml-1"> SSL</span>
                       {% else %}
-                        <span class="text-amber-600 dark:text-amber-400 ml-1">⚠️ DNS</span>
+                        <span class="text-amber-600 dark:text-amber-400 ml-1"> DNS</span>
                       {% endif %}
                     {% else %}
                       <span class="text-slate-400">Subdomain Only</span>
                     {% endif %}
                   </td>
                   <td class="px-6 py-4 text-right">
-                    <a 
-                      href="{{ tenant.dashboard_url }}" 
+                    <a
+                      href="{{ tenant.dashboard_url }}"
                       target="_blank"
                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-primary text-white hover:opacity-90 shadow-sm"
                     >
@@ -435,36 +433,36 @@
     <!-- TAB 3: SUBSCRIPTION PLANS (MRR)            -->
     <!-- ========================================== -->
     <div x-show="activeTab === 'plans'" x-cloak class="space-y-6">
-      
+
       <!-- Top Header & Create Button -->
       <div class="border-b border-slate-200 dark:border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="flex items-center gap-2 mb-1">
-            <span class="text-xl">💳</span>
+            <span class="text-xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
             <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Subscription Tier Management (সাবস্ক্রিপশন প্ল্যান ও মূল্য নির্ধারণ)</h2>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400">কোচিং একাডেমির সাবস্ক্রিপশন প্যাকেজের মূল্য (টাকা / BDT), বিবরণ, ফিচার এবং লিমিটেশন নির্ধারণ ও পরিচালনা করুন।</p>
         </div>
-        <button 
+        <button
           type="button"
           @click="createPlan()"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-extrabold text-xs text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 shadow-lg shadow-emerald-500/20 transition-all shrink-0 cursor-pointer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-extrabold text-xs text-slate-950      shadow-lg shadow-emerald-500/20 transition-all shrink-0 cursor-pointer"
         >
-          <span>➕ নতুন সাবস্ক্রিপশন প্ল্যান যোগ করুন</span>
+          <span> নতুন সাবস্ক্রিপশন প্ল্যান যোগ করুন</span>
         </button>
       </div>
 
       <!-- Plan Cards Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
         {% for item in plan_stats %}
-          <div class="rounded-3xl border {% if item.plan.is_popular %}border-emerald-500/80 bg-white dark:bg-slate-900 shadow-xl shadow-emerald-500/10 relative ring-2 ring-emerald-500/20{% else %}border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm hover:shadow-md{% endif %} p-6 flex flex-col justify-between transition-all">
-            
+          <div class="rounded-lg border {% if item.plan.is_popular %}border-emerald-500/80 bg-white dark:bg-slate-900 shadow-sm shadow-emerald-500/10 relative ring-2 ring-emerald-500/20{% else %}border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm hover:shadow-md{% endif %} p-6 flex flex-col justify-between transition-all">
+
             <div class="space-y-4">
               <!-- Badge & Status Row -->
               <div class="flex items-center justify-between gap-2">
                 {% if item.plan.is_popular or item.plan.badge_text %}
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                    {{ item.plan.badge_text|default:"⭐ সর্বাধিক জনপ্রিয় (Recommended)" }}
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold    text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>{{ item.plan.badge_text|default:"সর্বাধিক জনপ্রিয় (Recommended)" }}
                   </span>
                 {% else %}
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
@@ -492,24 +490,24 @@
                 </div>
 
                 {% if item.plan.description %}
-                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800/80 leading-relaxed">
+                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800/80 leading-relaxed">
                     {{ item.plan.description }}
                   </p>
                 {% endif %}
               </div>
 
               <!-- Quotas / Limits Grid -->
-              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-100 dark:border-slate-800/80 space-y-2 text-xs font-mono">
+              <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/80 border border-slate-100 dark:border-slate-800/80 space-y-2 text-xs font-mono">
                 <div class="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                  <span class="flex items-center gap-1.5">📚 সর্বোচ্চ কোর্স:</span>
+                  <span class="flex items-center gap-1.5"> সর্বোচ্চ কোর্স:</span>
                   <strong class="text-slate-900 dark:text-white font-bold">{{ item.plan.max_courses }}টি</strong>
                 </div>
                 <div class="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                  <span class="flex items-center gap-1.5">👥 সর্বোচ্চ শিক্ষার্থী:</span>
+                  <span class="flex items-center gap-1.5"> সর্বোচ্চ শিক্ষার্থী:</span>
                   <strong class="text-slate-900 dark:text-white font-bold">{{ item.plan.max_students }} জন</strong>
                 </div>
                 <div class="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                  <span class="flex items-center gap-1.5">🌐 কাস্টম ডোমেইন:</span>
+                  <span class="flex items-center gap-1.5"> কাস্টম ডোমেইন:</span>
                   <strong>
                     {% if item.plan.custom_domain_allowed %}
                       <span class="text-emerald-600 dark:text-emerald-400 font-bold">সমর্থিত (CNAME)</span>
@@ -526,7 +524,7 @@
                 <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                   {% for feature in item.plan.features %}
                     <li class="flex items-center gap-2">
-                      <span class="w-4 h-4 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-[10px] shrink-0">✓</span>
+                      <span class="w-4 h-4 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-[10px] shrink-0"></span>
                       <span class="truncate">{{ feature }}</span>
                     </li>
                   {% empty %}
@@ -536,7 +534,7 @@
               </div>
 
               <!-- Subscriber Statistics -->
-              <div class="p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/15 flex items-center justify-between text-xs">
+              <div class="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/15 flex items-center justify-between text-xs">
                 <div>
                   <span class="text-slate-500 dark:text-slate-400 block text-[11px]">এনরোল্ড একাডেমি:</span>
                   <strong class="text-slate-900 dark:text-white font-extrabold text-sm">{{ item.subscribers_count }}টি</strong>
@@ -550,7 +548,7 @@
 
             <!-- Action Buttons Footer -->
             <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-              <button 
+              <button
                 type="button"
                 @click="editPlan({
                   id: '{{ item.plan.id }}',
@@ -571,35 +569,33 @@
                 })"
                 class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
-                <span>✏️ প্ল্যান এডিট করুন</span>
+                <span> প্ল্যান এডিট করুন</span>
               </button>
 
               <form method="POST" action="{% url 'tenants:platform_dashboard' %}" onsubmit="return confirm('আপনি কি নিশ্চিতভাবে এই সাবস্ক্রিপশন প্ল্যানটি ডিলিট করতে চান?');">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="delete_subscription_plan">
                 <input type="hidden" name="plan_id" value="{{ item.plan.id }}">
-                <button 
+                <button
                   type="submit"
                   class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-bold transition-all cursor-pointer"
                   title="প্ল্যান ডিলিট করুন"
-                >
-                  🗑️
-                </button>
+                 aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
               </form>
             </div>
 
           </div>
         {% empty %}
-          <div class="col-span-full p-12 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 space-y-3 bg-white/50 dark:bg-slate-900/50">
-            <span class="text-4xl">💳</span>
+          <div class="col-span-full p-12 text-center rounded-lg border border-dashed border-slate-300 dark:border-slate-800 space-y-3 bg-white/50 dark:bg-slate-900/50">
+            <span class="text-4xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>
             <h4 class="text-lg font-bold text-slate-900 dark:text-white">কোনো সাবস্ক্রিপশন প্ল্যান তৈরি করা হয়নি</h4>
             <p class="text-xs text-slate-500">আপনার প্ল্যাটফর্মের জন্য প্রথম সাবস্ক্রিপশন প্যাকেজ যুক্ত করতে উপরের বাটনে ক্লিক করুন।</p>
-            <button 
+            <button
               type="button"
               @click="createPlan()"
-              class="px-5 py-2.5 rounded-2xl font-bold text-xs text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition-all inline-block mt-2 cursor-pointer"
+              class="px-5 py-2.5 rounded-lg font-bold text-xs text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition-all inline-block mt-2 cursor-pointer"
             >
-              ➕ নতুন প্ল্যান তৈরি করুন
+               নতুন প্ল্যান তৈরি করুন
             </button>
           </div>
         {% endfor %}
@@ -615,7 +611,7 @@
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">All subdomains and custom white-label CNAME domains with verification tokens.</p>
       </div>
 
-      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm overflow-hidden">
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm overflow-hidden">
         <table class="w-full text-left text-xs text-slate-700 dark:text-slate-300">
           <thead class="bg-slate-50 dark:bg-slate-950/80 font-mono uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
             <tr>
@@ -644,9 +640,9 @@
                 <td class="p-4">
                   {% if tenant.custom_domain %}
                     {% if tenant.custom_domain_verified %}
-                      <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">✓ Verified</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"> Verified</span>
                     {% else %}
-                      <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">⚠️ Pending</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"> Pending</span>
                     {% endif %}
                   {% else %}
                     <span class="text-slate-400">—</span>
@@ -663,7 +659,7 @@
     <!-- TAB 5: PLATFORM & ACADEMY SETTINGS         -->
     <!-- ========================================== -->
     <div x-show="activeTab === 'settings'" x-cloak class="space-y-8">
-      
+
       <!-- Tab Header -->
       <div class="border-b border-slate-200 dark:border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -673,17 +669,17 @@
         </div>
         <div class="flex items-center gap-2">
           <a href="/admin/tenants/tenant/" target="_blank" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm transition-all flex items-center gap-1.5">
-            <span>⚙️ Open Django Admin</span>
+            <span> Open Django Admin</span>
             <span class="text-[10px] text-slate-400">↗</span>
           </a>
         </div>
       </div>
 
       <!-- Card 1: Main Platform Domain Info -->
-      <div class="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm space-y-4">
+      <div class="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2.5">
-            <span class="text-lg">🌐</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Platform Main Domain</h3>
               <span class="text-[11px] text-slate-500 dark:text-slate-400">Primary domain routing the SuperAdmin portal and tenant subdomains.</span>
@@ -710,12 +706,12 @@
         </div>
 
         <p class="text-[11px] text-slate-500 dark:text-slate-400">
-          💡 <strong>How to change:</strong> Edit <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400">PLATFORM_MAIN_DOMAIN</code> in <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400">saascourse/settings.py</code> or set environment variable <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400">PLATFORM_MAIN_DOMAIN="yourdomain.com"</code>.
+           <strong>How to change:</strong> Edit <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400">PLATFORM_MAIN_DOMAIN</code> in <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400">saascourse/settings.py</code> or set environment variable <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400">PLATFORM_MAIN_DOMAIN="yourdomain.com"</code>.
         </p>
       </div>
 
       <!-- Card 2: Coaching Center Selector & Centralized Customizer -->
-      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm p-6 sm:p-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
           <div>
             <span class="text-xs font-mono uppercase text-indigo-600 dark:text-cyan-400 font-bold tracking-wider">Multi-Tenant Management</span>
@@ -726,7 +722,7 @@
           <!-- Academy Selector Dropdown -->
           <div class="flex items-center gap-2">
             <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">Select Coaching Center:</label>
-            <select 
+            <select
               onchange="window.location.href='/tenants/platform/dashboard/?tab=settings&tenant_id=' + this.value"
               class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
             >
@@ -741,9 +737,9 @@
 
         {% if selected_tenant %}
           <!-- Active Editing Banner -->
-          <div class="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60 flex items-center justify-between">
+          <div class="p-4 rounded-lg bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60 flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-primary to-cyan-400 flex items-center justify-center font-bold text-white text-sm shadow-md">
+              <div class="w-10 h-10 rounded-xl    flex items-center justify-center font-bold text-white text-sm shadow-md">
                 {{ selected_tenant.name|slice:":1"|upper }}
               </div>
               <div>
@@ -772,10 +768,10 @@
             <!-- Sub-section: Brand Visual Assets (Logo, Banner, Favicon) -->
             <div class="space-y-4">
               <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 font-bold">1. Brand Media & Visual Assets</h4>
-              
+
               <div class="grid md:grid-cols-3 gap-6">
                 <!-- Logo -->
-                <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
+                <div class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
                   <div>
                     <label class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">Academy Logo</label>
                     <div class="h-24 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-2">
@@ -793,7 +789,7 @@
                 </div>
 
                 <!-- Hero Cover Banner -->
-                <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
+                <div class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
                   <div>
                     <label class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">Hero Cover Banner</label>
                     <div class="h-24 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-1 overflow-hidden">
@@ -811,7 +807,7 @@
                 </div>
 
                 <!-- Browser Favicon -->
-                <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
+                <div class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
                   <div>
                     <label class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">Browser Favicon</label>
                     <div class="h-24 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-2">
@@ -908,13 +904,13 @@
           </form>
 
           <!-- SuperAdmin Test SMS Dispatcher -->
-          <div class="mt-6 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 space-y-3">
+          <div class="mt-6 p-5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 space-y-3">
             <h5 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>🚀 Dispatch Test SMS for {{ selected_tenant.name }}</span>
+              <span> Dispatch Test SMS for {{ selected_tenant.name }}</span>
             </h5>
-            <form 
-              hx-post="{% url 'tenants:send_test_sms' %}" 
-              hx-target="#superadmin-sms-result" 
+            <form
+              hx-post="{% url 'tenants:send_test_sms' %}"
+              hx-target="#superadmin-sms-result"
               class="flex items-center gap-3 max-w-lg"
             >
               {% csrf_token %}
@@ -930,7 +926,7 @@
       </div>
 
       <!-- Card 3: All Academies Settings Quick Overview Table -->
-      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm overflow-hidden space-y-4 p-6">
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm overflow-hidden space-y-4 p-6">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">All Coaching Centers Visual Assets & SMS Status</h3>
         <table class="w-full text-left text-xs text-slate-700 dark:text-slate-300">
           <thead class="bg-slate-50 dark:bg-slate-950/80 font-mono uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
@@ -951,21 +947,21 @@
                 <td class="p-3 font-mono text-indigo-600 dark:text-cyan-400">{{ t.subdomain_host }}</td>
                 <td class="p-3">
                   {% if t.logo or t.branding.logo_url %}
-                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">✓ Custom</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold"> Custom</span>
                   {% else %}
                     <span class="text-slate-400 text-[10px]">Default</span>
                   {% endif %}
                 </td>
                 <td class="p-3">
                   {% if t.banner or t.branding.banner_url %}
-                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">✓ Cover</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold"> Cover</span>
                   {% else %}
                     <span class="text-slate-400 text-[10px]">None</span>
                   {% endif %}
                 </td>
                 <td class="p-3">
                   {% if t.favicon or t.branding.favicon_url %}
-                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">✓ Icon</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold"> Icon</span>
                   {% else %}
                     <span class="text-slate-400 text-[10px]">Default</span>
                   {% endif %}
@@ -979,7 +975,7 @@
                 </td>
                 <td class="p-3 text-right">
                   <a href="/tenants/platform/dashboard/?tab=settings&tenant_id={{ t.id }}" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-cyan-400 font-semibold text-[11px] hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-colors">
-                    Customize ⚙️
+                    Customize
                   </a>
                 </td>
               </tr>
@@ -995,16 +991,16 @@
   <!-- ============================================================== -->
   <!-- MODAL 1: SUBSCRIPTION PLAN EDITOR (CREATE / EDIT)             -->
   <!-- ============================================================== -->
-  <div 
-    x-show="planModalOpen" 
-    x-cloak 
+  <div
+    x-show="planModalOpen"
+    x-cloak
     class="fixed inset-0 z-50 overflow-y-auto"
-    aria-labelledby="modal-title" 
-    role="dialog" 
+    aria-labelledby="modal-title"
+    role="dialog"
     aria-modal="true"
   >
     <!-- Backdrop -->
-    <div 
+    <div
       x-show="planModalOpen"
       x-transition:enter="ease-out duration-300"
       x-transition:enter-start="opacity-0"
@@ -1013,11 +1009,11 @@
       x-transition:leave-start="opacity-100"
       x-transition:leave-end="opacity-0"
       @click="planModalOpen = false"
-      class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity"
+      class="fixed inset-0 bg-slate-950/80  transition-opacity"
     ></div>
 
     <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-0">
-      <div 
+      <div
         x-show="planModalOpen"
         x-transition:enter="ease-out duration-300"
         x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
@@ -1025,26 +1021,24 @@
         x-transition:leave="ease-in duration-200"
         x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
         x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-        class="relative transform overflow-hidden rounded-3xl bg-white dark:bg-slate-900 text-left shadow-2xl transition-all sm:my-8 w-full max-w-2xl border border-slate-200 dark:border-slate-800"
+        class="relative transform overflow-hidden rounded-lg bg-white dark:bg-slate-900 text-left shadow-sm transition-all sm:my-8 w-full max-w-2xl border border-slate-200 dark:border-slate-800"
       >
         <!-- Modal Header -->
         <div class="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-bold">
-              💳
+            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-bold">
+
             </div>
             <div>
               <h3 class="text-base font-extrabold text-slate-900 dark:text-white" x-text="planModalTitle"></h3>
               <p class="text-xs text-slate-500">মূল্য, বিবরণ ও ফিচার কাস্টমাইজ করুন</p>
             </div>
           </div>
-          <button 
-            type="button" 
+          <button
+            type="button"
             @click="planModalOpen = false"
             class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            ✕
-          </button>
+           aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
 
         <!-- Modal Form Body -->
@@ -1059,11 +1053,11 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 প্ল্যানের নাম (Plan Name) <span class="text-rose-500">*</span>
               </label>
-              <input 
-                type="text" 
-                name="name" 
-                x-model="currentPlan.name" 
-                required 
+              <input
+                type="text"
+                name="name"
+                x-model="currentPlan.name"
+                required
                 placeholder="যেমন: Starter / Pro / Enterprise"
                 class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-emerald-500 dark:text-white"
               >
@@ -1073,10 +1067,10 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 স্লাগ (Slug)
               </label>
-              <input 
-                type="text" 
-                name="slug" 
-                x-model="currentPlan.slug" 
+              <input
+                type="text"
+                name="slug"
+                x-model="currentPlan.slug"
                 placeholder="যেমন: starter (ফাঁকা রাখলে স্বয়ংক্রিয় তৈরি হবে)"
                 class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-mono focus:outline-none focus:border-emerald-500 dark:text-white"
               >
@@ -1088,10 +1082,10 @@
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               সংক্ষিপ্ত বিবরণ (Description / Tagline)
             </label>
-            <input 
-              type="text" 
-              name="description" 
-              x-model="currentPlan.description" 
+            <input
+              type="text"
+              name="description"
+              x-model="currentPlan.description"
               placeholder="যেমন: ছোট একাডেমি ও ইন্ডিভিজুয়াল শিক্ষকদের জন্য উপযুক্ত"
               class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs focus:outline-none focus:border-emerald-500 dark:text-white"
             >
@@ -1105,12 +1099,12 @@
               </label>
               <div class="relative">
                 <span class="absolute left-3.5 top-2.5 text-xs font-bold text-slate-400">৳</span>
-                <input 
-                  type="number" 
-                  step="0.01" 
-                  name="price_monthly" 
-                  x-model="currentPlan.price_monthly" 
-                  required 
+                <input
+                  type="number"
+                  step="0.01"
+                  name="price_monthly"
+                  x-model="currentPlan.price_monthly"
+                  required
                   placeholder="500.00"
                   class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-bold focus:outline-none focus:border-emerald-500 dark:text-white"
                 >
@@ -1121,10 +1115,10 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 বিলিং সময়কাল (Billing Period)
               </label>
-              <input 
-                type="text" 
-                name="billing_period" 
-                x-model="currentPlan.billing_period" 
+              <input
+                type="text"
+                name="billing_period"
+                x-model="currentPlan.billing_period"
                 placeholder="প্রতি মাস / /month"
                 class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs focus:outline-none focus:border-emerald-500 dark:text-white"
               >
@@ -1137,11 +1131,11 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 কাস্টম ব্যাজ লেখা (Badge Text)
               </label>
-              <input 
-                type="text" 
-                name="badge_text" 
-                x-model="currentPlan.badge_text" 
-                placeholder="যেমন: ⭐ সর্বাধিক জনপ্রিয় / 🔥 সেরা অফার"
+              <input
+                type="text"
+                name="badge_text"
+                x-model="currentPlan.badge_text"
+                placeholder="যেমন:  সর্বাধিক জনপ্রিয় /  সেরা অফার"
                 class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs focus:outline-none focus:border-emerald-500 dark:text-white"
               >
             </div>
@@ -1150,10 +1144,10 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 বাটন টেক্সট (CTA Button)
               </label>
-              <input 
-                type="text" 
-                name="cta_text" 
-                x-model="currentPlan.cta_text" 
+              <input
+                type="text"
+                name="cta_text"
+                x-model="currentPlan.cta_text"
                 placeholder="১৪ দিনের ফ্রি ট্রায়াল শুরু করুন"
                 class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs focus:outline-none focus:border-emerald-500 dark:text-white"
               >
@@ -1166,11 +1160,11 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 সর্বোচ্চ কোর্স
               </label>
-              <input 
-                type="number" 
-                name="max_courses" 
-                x-model="currentPlan.max_courses" 
-                required 
+              <input
+                type="number"
+                name="max_courses"
+                x-model="currentPlan.max_courses"
+                required
                 class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-mono focus:outline-none focus:border-emerald-500 dark:text-white text-center font-bold"
               >
             </div>
@@ -1179,11 +1173,11 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 সর্বোচ্চ শিক্ষার্থী
               </label>
-              <input 
-                type="number" 
-                name="max_students" 
-                x-model="currentPlan.max_students" 
-                required 
+              <input
+                type="number"
+                name="max_students"
+                x-model="currentPlan.max_students"
+                required
                 class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-mono focus:outline-none focus:border-emerald-500 dark:text-white text-center font-bold"
               >
             </div>
@@ -1192,10 +1186,10 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 ক্রম (Order)
               </label>
-              <input 
-                type="number" 
-                name="order" 
-                x-model="currentPlan.order" 
+              <input
+                type="number"
+                name="order"
+                x-model="currentPlan.order"
                 class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-mono focus:outline-none focus:border-emerald-500 dark:text-white text-center font-bold"
               >
             </div>
@@ -1209,47 +1203,47 @@
               </label>
               <span class="text-[10px] text-slate-400">প্রতি লাইনে ১টি বুলেট পয়েন্ট লিখুন</span>
             </div>
-            <textarea 
-              name="features_text" 
-              x-model="currentPlan.features_text" 
-              rows="4" 
+            <textarea
+              name="features_text"
+              x-model="currentPlan.features_text"
+              rows="4"
               placeholder="সম্পূর্ণ LMS ও কোর্স বিল্ডার&#10;সুরক্ষিত ভিডিও ক্লাস ও অ্যান্টি-পাইরেসি&#10;মডেল টেস্ট ও নেগেটিভ মার্কিং&#10;লাইভ সাপোর্ট"
               class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs leading-relaxed focus:outline-none focus:border-emerald-500 dark:text-white"
             ></textarea>
           </div>
 
           <!-- Checkboxes: Custom Domain, Popular, Active -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
             <label class="flex items-center gap-3 cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-200">
               <input type="checkbox" name="custom_domain_allowed" x-model="currentPlan.custom_domain_allowed" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
-              <span>🌐 কাস্টম CNAME ডোমেইন ব্যবহারের অনুমতি দিন</span>
+              <span> কাস্টম CNAME ডোমেইন ব্যবহারের অনুমতি দিন</span>
             </label>
 
             <label class="flex items-center gap-3 cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-200">
               <input type="checkbox" name="is_popular" x-model="currentPlan.is_popular" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
-              <span>⭐ সর্বাধিক জনপ্রিয় (Recommended) প্ল্যান হিসেবে চিহ্নিত করুন</span>
+              <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg> সর্বাধিক জনপ্রিয় (Recommended) প্ল্যান হিসেবে চিহ্নিত করুন</span>
             </label>
 
             <label class="flex items-center gap-3 cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-200">
               <input type="checkbox" name="is_active" x-model="currentPlan.is_active" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
-              <span>✅ প্ল্যানটি সক্রিয় (Active) ও পাবলিকলি দৃশ্যমান রাখুন</span>
+              <span> প্ল্যানটি সক্রিয় (Active) ও পাবলিকলি দৃশ্যমান রাখুন</span>
             </label>
           </div>
 
           <!-- Footer Action Buttons -->
           <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800">
-            <button 
-              type="button" 
+            <button
+              type="button"
               @click="planModalOpen = false"
               class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               বাতিল
             </button>
-            <button 
-              type="submit" 
-              class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-500/25 transition-all"
+            <button
+              type="submit"
+              class="px-6 py-2.5 rounded-xl text-xs font-bold text-white      shadow-lg shadow-emerald-500/25 transition-all"
             >
-              💾 সংরক্ষণ করুন (Save Plan)
+               সংরক্ষণ করুন (Save Plan)
             </button>
           </div>
         </form>
@@ -1261,34 +1255,34 @@
   <!-- ============================================================== -->
   <!-- MODAL 2: TENANT SUBSCRIPTION CHANGER MODAL                    -->
   <!-- ============================================================== -->
-  <div 
-    x-show="tenantSubModalOpen" 
-    x-cloak 
+  <div
+    x-show="tenantSubModalOpen"
+    x-cloak
     class="fixed inset-0 z-50 overflow-y-auto"
-    role="dialog" 
+    role="dialog"
     aria-modal="true"
   >
     <!-- Backdrop -->
-    <div 
+    <div
       x-show="tenantSubModalOpen"
       @click="tenantSubModalOpen = false"
-      class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity"
+      class="fixed inset-0 bg-slate-950/80  transition-opacity"
     ></div>
 
     <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-0">
-      <div 
+      <div
         x-show="tenantSubModalOpen"
-        class="relative transform overflow-hidden rounded-3xl bg-white dark:bg-slate-900 text-left shadow-2xl transition-all sm:my-8 w-full max-w-md border border-slate-200 dark:border-slate-800"
+        class="relative transform overflow-hidden rounded-lg bg-white dark:bg-slate-900 text-left shadow-sm transition-all sm:my-8 w-full max-w-md border border-slate-200 dark:border-slate-800"
       >
         <div class="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <span class="text-2xl">🏫</span>
+            <span class="text-2xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white" x-text="selectedTenantForSub.name"></h3>
               <p class="text-xs text-slate-500">সাবস্ক্রিপশন প্ল্যান ও অ্যাকাউন্টের স্ট্যাটাস পরিবর্তন</p>
             </div>
           </div>
-          <button @click="tenantSubModalOpen = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+          <button @click="tenantSubModalOpen = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
 
         <form method="POST" action="{% url 'tenants:platform_dashboard' %}" class="p-6 space-y-4">
@@ -1300,9 +1294,9 @@
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               সাবস্ক্রিপশন প্ল্যান নির্বাচন করুন
             </label>
-            <select 
-              name="plan_id" 
-              x-model="selectedTenantForSub.plan_id" 
+            <select
+              name="plan_id"
+              x-model="selectedTenantForSub.plan_id"
               required
               class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-brand-primary dark:text-white"
             >
@@ -1316,9 +1310,9 @@
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               সাবস্ক্রিপশন স্ট্যাটাস
             </label>
-            <select 
-              name="status" 
-              x-model="selectedTenantForSub.status" 
+            <select
+              name="status"
+              x-model="selectedTenantForSub.status"
               class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-brand-primary dark:text-white"
             >
               <option value="ACTIVE">Active (সক্রিয় ও লাইভ)</option>
@@ -1329,15 +1323,15 @@
           </div>
 
           <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800">
-            <button 
-              type="button" 
-              @click="tenantSubModalOpen = false" 
+            <button
+              type="button"
+              @click="tenantSubModalOpen = false"
               class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400"
             >
               বাতিল
             </button>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-brand-primary hover:opacity-90 shadow-md transition-all"
             >
               আপডেট করুন

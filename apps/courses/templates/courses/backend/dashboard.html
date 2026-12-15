@@ -16,7 +16,7 @@
     animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   .custom-scrollbar::-webkit-scrollbar {
-    width: 5px; 
+    width: 5px;
     height: 5px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {
@@ -31,9 +31,9 @@
   }
 </style>
 
-<div 
-  x-data="{ 
-    sidebarOpen: false, 
+<div
+  x-data="{
+    sidebarOpen: false,
     activeTab: new URLSearchParams(window.location.search).get('tab') || 'overview',
     createCourseModalOpen: false,
     editCourseModalOpen: false,
@@ -47,7 +47,7 @@
     selectedStudent: null,
     selectedEnrollStudent: null,
     activeCourse: { id: null, title: '', description: '', intro_video_url: '', price: '0', is_free: false, status: 'PUBLISHED' }
-  }" 
+  }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
   @switch-tab.window="activeTab = $event.detail; sidebarOpen = false; window.scrollTo({top: 0, behavior: 'smooth'});"
@@ -55,11 +55,11 @@
 >
 
   <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div 
-    x-show="sidebarOpen" 
-    x-cloak 
-    @click="sidebarOpen = false" 
-    class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden transition-opacity"
+  <div
+    x-show="sidebarOpen"
+    x-cloak
+    @click="sidebarOpen = false"
+    class="fixed inset-0 z-40 bg-black/60  lg:hidden transition-opacity"
   ></div>
 
   {% include "includes/instructor_sidebar.html" %}
@@ -70,9 +70,9 @@
     {% if messages %}
       <div class="mb-6 space-y-2 animate-fade-in-up">
         {% for message in messages %}
-          <div class="p-4 rounded-2xl border text-xs font-bold flex items-center justify-between gap-3 shadow-md {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300{% endif %}">
+          <div class="p-4 rounded-lg border text-xs font-bold flex items-center justify-between gap-3 shadow-md {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300{% endif %}">
             <div class="flex items-center gap-2">
-              <span class="text-base">{% if message.tags == 'error' %}⚠️{% else %}✓{% endif %}</span>
+              <span class="text-base">{% if message.tags == 'error' %}{% else %}{% endif %}</span>
               <span>{{ message }}</span>
             </div>
           </div>
@@ -82,10 +82,10 @@
 
     <!-- Subscription Expiration Warning Alert Banner (If Expired) -->
     {% if is_subscription_expired %}
-      <div class="mb-8 p-5 rounded-3xl bg-gradient-to-r from-rose-500/15 via-amber-500/15 to-rose-500/15 border-2 border-rose-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg animate-fade-in-up">
+      <div class="mb-8 p-5 rounded-lg     border-2 border-rose-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg animate-fade-in-up">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-2xl shadow-md shadow-rose-500/30 shrink-0">
-            ⚠️
+          <div class="w-12 h-12 rounded-lg bg-rose-500 text-white flex items-center justify-center text-2xl shadow-md shadow-rose-500/30 shrink-0">
+
           </div>
           <div>
             <span class="text-[11px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 block">সাবস্ক্রিপশন অ্যালার্ট</span>
@@ -93,12 +93,12 @@
             <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">সব ফিচার ও লাইভ স্টোরফ্রন্ট নিরবচ্ছিন্ন রাখতে এখনই রিনিউ বা প্যাকেজ অ্যাক্টিভেট করুন।</p>
           </div>
         </div>
-        <button 
-          type="button" 
-          @click="subscriptionExpiredModalOpen = true" 
-          class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-black shadow-lg shadow-rose-600/30 transition-all shrink-0 hover:scale-105"
+        <button
+          type="button"
+          @click="subscriptionExpiredModalOpen = true"
+          class="px-5 py-2.5 rounded-lg      text-white text-xs font-black shadow-lg shadow-rose-600/30 transition-all shrink-0 hover:scale-105"
         >
-          💳 এখনই সাবস্ক্রিপশন রিনিউ করুন →
+           এখনই সাবস্ক্রিপশন রিনিউ করুন →
         </button>
       </div>
     {% endif %}
@@ -107,15 +107,15 @@
     <!-- TAB 1: STUDIO OVERVIEW                    -->
     <!-- ========================================== -->
     <div x-show="activeTab === 'overview'" x-cloak class="space-y-8 animate-fade-in-up">
-      
+
       <!-- Studio Hero Header Banner -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 text-white p-6 sm:p-8 shadow-xl border border-slate-800/80">
-        <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-brand-primary/15 blur-3xl pointer-events-none"></div>
-        <div class="absolute -left-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+      <div class="relative overflow-hidden rounded-lg bg-slate-900 text-white p-6 sm:p-8 shadow-sm border border-slate-800/80">
+        <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-brand-primary/15  pointer-events-none"></div>
+        <div class="absolute -left-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/10  pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-bold text-emerald-400">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10  border border-white/15 text-[11px] font-bold text-emerald-400">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <span>{{ current_tenant.name }} • লাইভ স্টুডিও ড্যাশবোর্ড</span>
             </div>
@@ -129,26 +129,26 @@
 
           <!-- Quick Actions in Hero -->
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button 
-              type="button" 
-              @click="createCourseModalOpen = true" 
+            <button
+              type="button"
+              @click="createCourseModalOpen = true"
               class="px-4 py-2.5 rounded-xl text-xs font-black bg-brand-primary hover:opacity-90 text-white shadow-lg shadow-brand-primary/30 transition-all flex items-center gap-2 hover:scale-[1.02]"
             >
-              <span>➕ নতুন কোর্স তৈরি</span>
+              <span> নতুন কোর্স তৈরি</span>
             </button>
-            <button 
-              type="button" 
-              @click="scheduleLiveModalOpen = true" 
+            <button
+              type="button"
+              @click="scheduleLiveModalOpen = true"
               class="px-4 py-2.5 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/30 transition-all flex items-center gap-2 hover:scale-[1.02]"
             >
-              <span>🔴 লাইভ শিডিউল</span>
+              <span> লাইভ শিডিউল</span>
             </button>
-            <button 
-              type="button" 
-              @click="addTransactionModalOpen = true" 
+            <button
+              type="button"
+              @click="addTransactionModalOpen = true"
               class="px-4 py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/30 transition-all flex items-center gap-2 hover:scale-[1.02]"
             >
-              <span>💰 আয়/ব্যয় এন্ট্রি</span>
+              <span> আয়/ব্যয় এন্ট্রি</span>
             </button>
           </div>
         </div>
@@ -156,15 +156,15 @@
 
       <!-- 4 Top Modern Metric Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        
+
         <!-- Card 1: Total Courses -->
-        <div 
-          @click="activeTab = 'courses'" 
-          class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-xl hover:border-brand-primary/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
+        <div
+          @click="activeTab = 'courses'"
+          class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-sm hover:border-brand-primary/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
         >
           <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-              🎓
+            <div class="w-12 h-12 rounded-lg bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
+
             </div>
             <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               {{ published_count }} প্রকাশিত
@@ -174,18 +174,18 @@
           <div class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{{ courses.count }}<span class="text-sm font-semibold text-slate-400 ml-1">টি</span></div>
           <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-indigo-600 dark:text-cyan-400">
             <span>কারিকুলাম ও মডিউল সাজান</span>
-            <span class="group-hover:translate-x-1 transition-transform">➔</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </div>
         </div>
 
         <!-- Card 2: Total Registered Students & Enrollments -->
-        <div 
-          @click="activeTab = 'students'" 
-          class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-xl hover:border-emerald-500/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
+        <div
+          @click="activeTab = 'students'"
+          class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-sm hover:border-emerald-500/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
         >
           <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-              👨‍🎓
+            <div class="w-12 h-12 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
+
             </div>
             <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
               {{ total_enrollments }}টি এনরোলমেন্ট
@@ -195,18 +195,18 @@
           <div class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{{ total_registered_students }}<span class="text-sm font-semibold text-slate-400 ml-1">জন</span></div>
           <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
             <span>শিক্ষার্থী তালিকা ও পাসওয়ার্ড</span>
-            <span class="group-hover:translate-x-1 transition-transform">➔</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </div>
         </div>
 
         <!-- Card 3: Net Balance / Accounts -->
-        <div 
-          @click="activeTab = 'finance'" 
-          class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-xl hover:border-emerald-500/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
+        <div
+          @click="activeTab = 'finance'"
+          class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-sm hover:border-emerald-500/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
         >
           <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-              💰
+            <div class="w-12 h-12 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
+
             </div>
             <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               ক্যাশ লেজার
@@ -216,18 +216,18 @@
           <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">৳{{ net_balance }}</div>
           <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             <span>আয়: ৳{{ total_income }} • ব্যয়: ৳{{ total_expense }}</span>
-            <span class="group-hover:translate-x-1 transition-transform">➔</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </div>
         </div>
 
         <!-- Card 4: Live Sessions -->
-        <div 
-          @click="activeTab = 'live'" 
-          class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-xl hover:border-rose-500/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
+        <div
+          @click="activeTab = 'live'"
+          class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-sm hover:border-rose-500/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
         >
           <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-              🔴
+            <div class="w-12 h-12 rounded-lg bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
+
             </div>
             <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-rose-500 text-white animate-pulse">
               LIVE
@@ -237,7 +237,7 @@
           <div class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{{ live_sessions.count }}<span class="text-sm font-semibold text-slate-400 ml-1">টি</span></div>
           <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-rose-600 dark:text-rose-400">
             <span>Zoom / Meet ক্লাসরুম</span>
-            <span class="group-hover:translate-x-1 transition-transform">➔</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </div>
         </div>
 
@@ -246,10 +246,10 @@
       <!-- Live Class Notification Bar (If any live session exists) -->
       {% if live_sessions %}
         {% with next_session=live_sessions.first %}
-          <div class="p-5 rounded-3xl bg-gradient-to-r from-rose-500/10 via-pink-500/10 to-indigo-500/10 border border-rose-500/20 dark:border-rose-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="p-5 rounded-lg     border border-rose-500/20 dark:border-rose-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-              <div class="w-10 h-10 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-lg shadow-md shadow-rose-500/30 shrink-0">
-                🔴
+              <div class="w-10 h-10 rounded-lg bg-rose-500 text-white flex items-center justify-center text-lg shadow-md shadow-rose-500/30 shrink-0">
+
               </div>
               <div>
                 <div class="flex items-center gap-2">
@@ -259,10 +259,10 @@
                 <h4 class="text-sm font-black text-slate-900 dark:text-white mt-0.5">{{ next_session.title }}</h4>
               </div>
             </div>
-            <a 
-              href="{{ next_session.meeting_url }}" 
-              target="_blank" 
-              class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-black shadow-lg shadow-rose-600/25 transition-all shrink-0 hover:scale-105"
+            <a
+              href="{{ next_session.meeting_url }}"
+              target="_blank"
+              class="px-5 py-2.5 rounded-xl      text-white text-xs font-black shadow-lg shadow-rose-600/25 transition-all shrink-0 hover:scale-105"
             >
               ▶ ক্লাসে জয়েন করুন ↗
             </a>
@@ -277,8 +277,8 @@
             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">আপনার কোর্স তালিকা</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">কোর্সের কারিকুলাম, লেসন এবং ভিডিও লিঙ্ক ম্যানেজ করুন।</p>
           </div>
-          <button 
-            @click="activeTab = 'courses'" 
+          <button
+            @click="activeTab = 'courses'"
             class="text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-cyan-400 hover:underline flex items-center gap-1"
           >
             <span>সকল কোর্স দেখুন ({{ courses.count }})</span>
@@ -288,11 +288,11 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {% for course in courses|slice:":4" %}
-            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg transition-all space-y-4 flex flex-col justify-between">
+            <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg transition-all space-y-4 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold {% if course.status == 'PUBLISHED' %}bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
-                    {% if course.status == 'PUBLISHED' %}✓ প্রকাশিত{% else %}খসড়া (Draft){% endif %}
+                    {% if course.status == 'PUBLISHED' %} প্রকাশিত{% else %}খসড়া (Draft){% endif %}
                   </span>
                   <span class="text-xs font-mono font-black text-emerald-600 dark:text-emerald-400">
                     {% if course.is_free %}সম্পূর্ণ ফ্রি{% elif course.price %}৳{{ course.price }}{% else %}Free{% endif %}
@@ -309,29 +309,27 @@
               <!-- Stats & Actions Bar -->
               <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                 <div class="text-[11px] font-mono text-slate-500 space-x-2">
-                  <span>📚 {{ course.modules.count }}টি মডিউল</span>
+                  <span> {{ course.modules.count }}টি মডিউল</span>
                   <span>•</span>
-                  <span>👨‍🎓 {{ course.enrollments.count }} জন</span>
+                  <span> {{ course.enrollments.count }} জন</span>
                 </div>
 
                 <div class="flex items-center gap-1.5">
-                  <a 
-                    href="{% url 'courses:course_curriculum' course.id %}" 
+                  <a
+                    href="{% url 'courses:course_curriculum' course.id %}"
                     class="px-3 py-1.5 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-sm transition-all"
                   >
-                    কারিকুলাম ⚙️
+                    কারিকুলাম
                   </a>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     @click="activeCourse = { id: {{ course.id }}, title: '{{ course.title|escapejs }}', description: '{{ course.description|escapejs }}', intro_video_url: '{{ course.intro_video_url|default:''|escapejs }}', price: '{{ course.price|default:0 }}', is_free: {{ course.is_free|yesno:'true,false' }}, status: '{{ course.status }}' }; editCourseModalOpen = true"
                     class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors"
                     title="এডিট করুন"
-                  >
-                    ✏️
-                  </button>
-                  <a 
-                    href="{% url 'courses:detail' course.slug %}" 
-                    target="_blank" 
+                   aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                  <a
+                    href="{% url 'courses:detail' course.slug %}"
+                    target="_blank"
                     class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold transition-colors"
                     title="প্রিভিউ দেখুন"
                   >
@@ -341,16 +339,16 @@
               </div>
             </div>
           {% empty %}
-            <div class="col-span-full p-10 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 text-center space-y-3 bg-white dark:bg-slate-900/40">
-              <div class="text-4xl">🎓</div>
+            <div class="col-span-full p-10 rounded-lg border border-dashed border-slate-300 dark:border-slate-800 text-center space-y-3 bg-white dark:bg-slate-900/40">
+              <div class="text-4xl"></div>
               <h4 class="font-black text-slate-900 dark:text-white text-base">আপনার একাডেমিতে এখনো কোনো কোর্স তৈরি করা হয়নি</h4>
               <p class="text-xs text-slate-500 max-w-sm mx-auto">নতুন কোর্স তৈরি করে ভিডিও লেসন এবং মডিউল যুক্ত করুন।</p>
-              <button 
-                type="button" 
-                @click="createCourseModalOpen = true" 
+              <button
+                type="button"
+                @click="createCourseModalOpen = true"
                 class="px-5 py-2.5 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-md"
               >
-                ➕ প্রথম কোর্স তৈরি করুন
+                 প্রথম কোর্স তৈরি করুন
               </button>
             </div>
           {% endfor %}
@@ -358,10 +356,10 @@
       </div>
 
       <!-- Domain & White-Label Access Widget -->
-      <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 block mb-1">
-            🌐 একাডেমি ওয়েব এড্রেস ও ডোমেন
+             একাডেমি ওয়েব এড্রেস ও ডোমেন
           </span>
           <h3 class="text-lg font-black text-slate-900 dark:text-white font-mono">
             {{ current_tenant.primary_domain }}
@@ -370,8 +368,8 @@
             আপনার সাবডোমেন বা নিজস্ব কাস্টম ডোমেন (যেমন: <code class="font-mono text-indigo-600 dark:text-cyan-400">academy.yourname.com</code>) দিয়ে সরাসরি স্টোরফ্রন্ট চালান।
           </p>
         </div>
-        <button 
-          @click="activeTab = 'domain'" 
+        <button
+          @click="activeTab = 'domain'"
           class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-black hover:opacity-90 shadow-md transition-all shrink-0"
         >
           ডোমেন সেটিংস →
@@ -394,7 +392,7 @@
             <span class="text-xs text-slate-500 font-mono">মোট নিবন্ধিত শিক্ষার্থী: {{ total_registered_students }} জন</span>
           </div>
           <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            👨‍🎓 শিক্ষার্থী ও এনরোলমেন্ট ম্যানেজমেন্ট
+             শিক্ষার্থী ও এনরোলমেন্ট ম্যানেজমেন্ট
           </h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
             আপনার একাডেমিতে সাইন-আপ করা সকল শিক্ষার্থী, মেম্বারশিপ অ্যাকাউন্ট এবং কোর্স এনরোলমেন্টের সম্পূর্ণ তালিকা।
@@ -403,61 +401,61 @@
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <!-- View Switcher -->
-          <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
-            <button 
-              type="button" 
-              @click="studentView = 'registered'" 
+          <div class="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
+            <button
+              type="button"
+              @click="studentView = 'registered'"
               :class="studentView === 'registered' ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm font-black' : 'text-slate-600 dark:text-slate-400 font-bold hover:text-slate-900 dark:hover:text-white'"
               class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5"
             >
-              <span>👥 নিবন্ধিত শিক্ষার্থী</span>
+              <span> নিবন্ধিত শিক্ষার্থী</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-mono" :class="studentView === 'registered' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'">{{ total_registered_students }}</span>
             </button>
-            <button 
-              type="button" 
-              @click="studentView = 'enrollments'" 
+            <button
+              type="button"
+              @click="studentView = 'enrollments'"
               :class="studentView === 'enrollments' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm font-black' : 'text-slate-600 dark:text-slate-400 font-bold hover:text-slate-900 dark:hover:text-white'"
               class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5"
             >
-              <span>🎓 কোর্স এনরোলমেন্ট</span>
+              <span> কোর্স এনরোলমেন্ট</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-mono" :class="studentView === 'enrollments' ? 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'">{{ total_enrollments }}</span>
             </button>
           </div>
 
           <!-- Search Input -->
           <div class="relative w-full sm:w-64">
-            <input 
-              type="text" 
-              x-model="studentSearch" 
-              placeholder="নাম, ফোন, ইমেইল বা কোর্স..." 
-              class="w-full pl-9 pr-4 py-2.5 rounded-2xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
+            <input
+              type="text"
+              x-model="studentSearch"
+              placeholder="নাম, ফোন, ইমেইল বা কোর্স..."
+              class="w-full pl-9 pr-4 py-2.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
             >
-            <span class="absolute left-3 top-3 text-slate-400 text-xs">🔍</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m21 21-4.3-4.3M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg>
           </div>
         </div>
       </div>
 
       <!-- Quick Metrics Grid -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+        <div class="p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
           <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">মোট নিবন্ধিত শিক্ষার্থী</span>
           <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400">{{ total_registered_students }}</div>
           <span class="text-[10px] text-slate-400 font-mono">Total Registered Users</span>
         </div>
 
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+        <div class="p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
           <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">মোট কোর্স এনরোলমেন্ট</span>
           <div class="text-3xl font-black text-indigo-600 dark:text-indigo-400">{{ total_enrollments }}</div>
           <span class="text-[10px] text-slate-400 font-mono">Total Course Enrollments</span>
         </div>
 
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+        <div class="p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
           <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">পরীক্ষায় অংশগ্রহণ</span>
           <div class="text-3xl font-black text-amber-600 dark:text-amber-400">{{ total_exams_attempted }}</div>
           <span class="text-[10px] text-slate-400 font-mono">Exams & Quizzes Taken</span>
         </div>
 
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+        <div class="p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
           <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">সংগৃহীত ভর্তি ফি</span>
           <div class="text-3xl font-black text-teal-600 dark:text-teal-400">৳{{ total_student_payments|floatformat:0 }}</div>
           <span class="text-[10px] text-slate-400 font-mono">Paid Invoices Total</span>
@@ -465,10 +463,10 @@
       </div>
 
       <!-- VIEW 1: ALL REGISTERED STUDENTS -->
-      <div x-show="studentView === 'registered'" class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div x-show="studentView === 'registered'" class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-950/40">
           <div>
-            <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">👥 সকল নিবন্ধিত শিক্ষার্থী একনজরে ({{ total_registered_students }})</h3>
+            <h3 class="font-extrabold text-sm text-slate-900 dark:text-white"> সকল নিবন্ধিত শিক্ষার্থী একনজরে ({{ total_registered_students }})</h3>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">আপনার একাডেমিতে অ্যাকাউন্ট খোলা সকল ছাত্র-ছাত্রীর বিবরণ, এনরোলমেন্ট ও পাসওয়ার্ড রিসেট অ্যাকশন।</p>
           </div>
           <span class="text-xs text-emerald-600 dark:text-emerald-400 font-mono font-bold bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-500/20">
@@ -491,7 +489,7 @@
             </thead>
             <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
               {% for s in registered_students %}
-                <tr 
+                <tr
                   x-show="!studentSearch || '{{ s.name|lower }}'.includes(studentSearch.toLowerCase()) || '{{ s.email|lower }}'.includes(studentSearch.toLowerCase()) || '{{ s.phone }}'.includes(studentSearch)"
                   class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                 >
@@ -500,7 +498,7 @@
                   </td>
                   <td class="p-4">
                     <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-primary to-emerald-400 flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
+                      <div class="w-9 h-9 rounded-xl    flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
                         {{ s.name|slice:":1"|upper }}
                       </div>
                       <div>
@@ -509,7 +507,7 @@
                         </span>
                         {% if s.phone %}
                           <span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-500/20 mt-0.5">
-                            📱 {{ s.phone }}
+                             {{ s.phone }}
                           </span>
                         {% else %}
                           <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400 block">
@@ -526,7 +524,7 @@
                     {% if s.enrolled_courses_count > 0 %}
                       <div class="space-y-1">
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20">
-                          🎓 {{ s.enrolled_courses_count }}টি কোর্স
+                           {{ s.enrolled_courses_count }}টি কোর্স
                         </span>
                         <div class="text-[11px] text-slate-600 dark:text-slate-400 max-w-xs truncate">
                           {% for enr in s.enrollments %}
@@ -543,10 +541,10 @@
                   <td class="p-4 whitespace-nowrap">
                     <div class="space-y-0.5">
                       <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                        ✍️ পরীক্ষা: <span class="font-mono text-amber-600 dark:text-amber-400">{{ s.exams_count }} বার</span>
+                         পরীক্ষা: <span class="font-mono text-amber-600 dark:text-amber-400">{{ s.exams_count }} বার</span>
                       </div>
                       <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                        💳 পরিশোধ: <span class="font-mono text-teal-600 dark:text-teal-400">৳{{ s.total_paid|floatformat:0 }}</span>
+                         পরিশোধ: <span class="font-mono text-teal-600 dark:text-teal-400">৳{{ s.total_paid|floatformat:0 }}</span>
                       </div>
                     </div>
                   </td>
@@ -555,8 +553,8 @@
                       {% csrf_token %}
                       <input type="hidden" name="action" value="toggle_student_status">
                       <input type="hidden" name="student_id" value="{{ s.user_id }}">
-                      <button 
-                        type="submit" 
+                      <button
+                        type="submit"
                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold transition-all {% if s.is_active %}bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 hover:bg-emerald-500/20{% else %}bg-rose-500/10 text-rose-500 border border-rose-500/20 hover:bg-rose-500/20{% endif %}"
                         title="স্ট্যাটাস পরিবর্তন করতে ক্লিক করুন"
                       >
@@ -567,30 +565,30 @@
                   </td>
                   <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
                     <!-- Manual Enroll Button -->
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       @click="selectedEnrollStudent = { id: '{{ s.user_id }}', name: '{{ s.name|escapejs }}', email: '{{ s.email|escapejs }}' }; enrollStudentModalOpen = true;"
                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-all shadow-sm"
                       title="শিক্ষার্থীকে সরাসরি যেকোনো কোর্সে ভর্তি করান"
                     >
-                      <span>➕ ভর্তি করান</span>
+                      <span> ভর্তি করান</span>
                     </button>
 
                     <!-- Profile / Password Reset Button -->
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       @click="selectedStudent = { id: '{{ s.user_id }}', name: '{{ s.name|escapejs }}', email: '{{ s.email|escapejs }}', course: '{% if s.enrolled_courses_count > 0 %}{{ s.enrolled_courses_count }}টি কোর্স{% else %}কোনো কোর্সে নেই{% endif %}', enrolled_at: '{{ s.joined_at|date:"d M Y"|escapejs }}', status: '{% if s.is_active %}ACTIVE{% else %}INACTIVE{% endif %}', enrollment_id: '' }; studentModalOpen = true;"
                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-all"
                       title="পাসওয়ার্ড রিসেট বা তথ্য দেখুন"
                     >
-                      <span>🔑 পাসওয়ার্ড</span>
+                      <span> পাসওয়ার্ড</span>
                     </button>
                   </td>
                 </tr>
               {% empty %}
                 <tr>
                   <td colspan="7" class="p-12 text-center text-slate-500 space-y-2">
-                    <div class="text-4xl">👥</div>
+                    <div class="text-4xl"></div>
                     <div class="font-bold text-slate-700 dark:text-slate-300 text-sm">এখনো কোনো শিক্ষার্থী নিবন্ধিত হয়নি।</div>
                     <p class="text-xs text-slate-400 max-w-sm mx-auto">
                       শিক্ষার্থীরা যখন আপনার একাডেমিতে রেজিস্ট্রেশন করবেন বা কোনো কোর্সে যুক্ত হবেন, তাদের প্রোফাইল এখানে চলে আসবে।
@@ -604,10 +602,10 @@
       </div>
 
       <!-- VIEW 2: COURSE ENROLLMENTS TABLE -->
-      <div x-show="studentView === 'enrollments'" class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div x-show="studentView === 'enrollments'" class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-950/40">
           <div>
-            <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">🎓 কোর্স এনরোলমেন্ট রেকর্ড তালিকা ({{ total_enrollments }})</h3>
+            <h3 class="font-extrabold text-sm text-slate-900 dark:text-white"> কোর্স এনরোলমেন্ট রেকর্ড তালিকা ({{ total_enrollments }})</h3>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">প্রতিটি কোর্সে শিক্ষার্থীদের ভর্তির তারিখ, পেমেন্ট ও অ্যাক্সেস স্ট্যাটাস।</p>
           </div>
           <span class="text-xs text-indigo-600 dark:text-indigo-400 font-mono font-bold bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-500/20">
@@ -629,7 +627,7 @@
             </thead>
             <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
               {% for enr in enrollments %}
-                <tr 
+                <tr
                   x-show="!studentSearch || '{{ enr.user.get_full_name|default:enr.user.email|lower }}'.includes(studentSearch.toLowerCase()) || '{{ enr.user.email|lower }}'.includes(studentSearch.toLowerCase()) || '{{ enr.course.title|lower }}'.includes(studentSearch.toLowerCase())"
                   class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                 >
@@ -638,7 +636,7 @@
                   </td>
                   <td class="p-4">
                     <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-primary to-emerald-400 flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
+                      <div class="w-9 h-9 rounded-xl    flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
                         {{ enr.user.first_name|default:enr.user.email|slice:":1"|upper }}
                       </div>
                       <div>
@@ -669,17 +667,17 @@
                     </span>
                   </td>
                   <td class="p-4 text-right space-x-2 whitespace-nowrap">
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       @click="selectedStudent = { id: '{{ enr.user.id }}', name: '{{ enr.user.get_full_name|default:enr.user.email|escapejs }}', email: '{{ enr.user.email|escapejs }}', course: '{{ enr.course.title|escapejs }}', enrolled_at: '{{ enr.enrolled_at|date:"d M Y, h:i A"|escapejs }}', status: '{{ enr.status|escapejs }}', enrollment_id: '{{ enr.id }}' }; studentModalOpen = true;"
                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-primary/10 hover:bg-brand-primary text-brand-primary hover:text-white text-xs font-bold transition-all shadow-sm"
                       title="শিক্ষার্থীর প্রোফাইল ও পাসওয়ার্ড রিসেট করুন"
                     >
-                      <span>👤 প্রোফাইল ও পাসওয়ার্ড</span>
+                      <span> প্রোফাইল ও পাসওয়ার্ড</span>
                     </button>
-                    <a 
-                      href="{% url 'courses:detail' enr.course.slug %}" 
-                      target="_blank" 
+                    <a
+                      href="{% url 'courses:detail' enr.course.slug %}"
+                      target="_blank"
                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-bold"
                       title="কোর্স প্রিভিউ"
                     >
@@ -690,7 +688,7 @@
               {% empty %}
                 <tr>
                   <td colspan="6" class="p-12 text-center text-slate-500 space-y-2">
-                    <div class="text-4xl">🎓</div>
+                    <div class="text-4xl"></div>
                     <div class="font-bold text-slate-700 dark:text-slate-300 text-sm">এখনো কোনো কোর্স এনরোলমেন্ট নেই।</div>
                     <p class="text-xs text-slate-400 max-w-sm mx-auto">
                       শিক্ষার্থীরা যখন কোর্স চেকআউট বা ফ্রিতে ভর্তি হবেন, তখন তাদের কোর্স এনরোলমেন্টের তথ্য এখানে দেখা যাবে।
@@ -718,7 +716,7 @@
             <span class="text-xs text-slate-500 font-mono">বর্তমান নিট ব্যালেন্স: ৳{{ net_balance }}</span>
           </div>
           <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            💰 আয়-ব্যয় ও আর্থিক খতিয়ান (Ledger)
+             আয়-ব্যয় ও আর্থিক খতিয়ান (Ledger)
           </h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
             কোর্স বিক্রয়, ছাত্র ভর্তি ফি, শিক্ষক সম্মানী এবং খরচের স্বয়ংক্রিয় হিসাব ও ক্যাশ লেজার।
@@ -726,12 +724,12 @@
         </div>
 
         <div class="flex items-center gap-3">
-          <button 
-            type="button" 
-            @click="addTransactionModalOpen = true" 
-            class="px-5 py-2.5 rounded-2xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-2 hover:scale-[1.02]"
+          <button
+            type="button"
+            @click="addTransactionModalOpen = true"
+            class="px-5 py-2.5 rounded-lg text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-2 hover:scale-[1.02]"
           >
-            <span>➕ নতুন আয় / ব্যয় এন্ট্রি</span>
+            <span> নতুন আয় / ব্যয় এন্ট্রি</span>
           </button>
         </div>
       </div>
@@ -739,30 +737,30 @@
       <!-- Financial Stat Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
         <!-- Total Income -->
-        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/40 shadow-sm space-y-2">
+        <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/40 shadow-sm space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400">মোট অর্জিত আয় (Total Income)</span>
-            <span class="text-xs text-emerald-600 font-black bg-emerald-500/10 px-2.5 py-0.5 rounded-full">📈 ক্রেডিট</span>
+            <span class="text-xs text-emerald-600 font-black bg-emerald-500/10 px-2.5 py-0.5 rounded-full"> ক্রেডিট</span>
           </div>
           <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400">৳{{ total_income }}</div>
           <span class="text-[11px] text-slate-500 font-mono block">কোর্স বিক্রয় ও অন্যান্য ফি</span>
         </div>
 
         <!-- Total Expense -->
-        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-rose-200/80 dark:border-rose-900/40 shadow-sm space-y-2">
+        <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-rose-200/80 dark:border-rose-900/40 shadow-sm space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400">মোট খরচ ও ব্যয় (Total Expense)</span>
-            <span class="text-xs text-rose-600 font-black bg-rose-500/10 px-2.5 py-0.5 rounded-full">📉 ডেবিট</span>
+            <span class="text-xs text-rose-600 font-black bg-rose-500/10 px-2.5 py-0.5 rounded-full"> ডেবিট</span>
           </div>
           <div class="text-3xl font-black text-rose-600 dark:text-rose-400">৳{{ total_expense }}</div>
           <span class="text-[11px] text-slate-500 font-mono block">শিক্ষক সম্মানী, অ্যাড ও ইউটিলিটি</span>
         </div>
 
         <!-- Net Cash Balance -->
-        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-900/40 shadow-sm space-y-2">
+        <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-900/40 shadow-sm space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400">নিট ফান্ড / ব্যালেন্স (Net Balance)</span>
-            <span class="text-xs text-indigo-600 dark:text-cyan-400 font-black bg-indigo-500/10 px-2.5 py-0.5 rounded-full">🏦 ক্যাশ ফান্ড</span>
+            <span class="text-xs text-indigo-600 dark:text-cyan-400 font-black bg-indigo-500/10 px-2.5 py-0.5 rounded-full"> ক্যাশ ফান্ড</span>
           </div>
           <div class="text-3xl font-black text-indigo-600 dark:text-cyan-400">৳{{ net_balance }}</div>
           <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono block">আয় - ব্যয় = অবশিষ্ট ফান্ড</span>
@@ -770,47 +768,47 @@
       </div>
 
       <!-- Ledger Filter & Search -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
         <div class="flex items-center gap-1.5 w-full sm:w-auto">
-          <button 
-            type="button" 
-            @click="txFilter = 'all'" 
+          <button
+            type="button"
+            @click="txFilter = 'all'"
             :class="txFilter === 'all' ? 'bg-brand-primary text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'"
             class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all"
           >
             সকল হিসাব ({{ transactions.count }})
           </button>
-          <button 
-            type="button" 
-            @click="txFilter = 'income'" 
+          <button
+            type="button"
+            @click="txFilter = 'income'"
             :class="txFilter === 'income' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'"
             class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all"
           >
-            🟢 শুধুমাত্র আয়
+             শুধুমাত্র আয়
           </button>
-          <button 
-            type="button" 
-            @click="txFilter = 'expense'" 
+          <button
+            type="button"
+            @click="txFilter = 'expense'"
             :class="txFilter === 'expense' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'"
             class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all"
           >
-            🔴 শুধুমাত্র ব্যয়
+             শুধুমাত্র ব্যয়
           </button>
         </div>
 
         <div class="relative w-full sm:w-72">
-          <input 
-            type="text" 
-            x-model="txSearch" 
-            placeholder="বিবরণ, ক্যাটাগরি বা TrxID..." 
+          <input
+            type="text"
+            x-model="txSearch"
+            placeholder="বিবরণ, ক্যাটাগরি বা TrxID..."
             class="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
           >
-          <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m21 21-4.3-4.3M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg>
         </div>
       </div>
 
       <!-- Financial Ledger Table -->
-      <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-100/70 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 font-mono text-slate-500 uppercase">
@@ -825,7 +823,7 @@
             </thead>
             <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
               {% for tx in transactions %}
-                <tr 
+                <tr
                   x-show="(txFilter === 'all' || txFilter === '{{ tx.transaction_type }}') && (!txSearch || '{{ tx.title|lower }}'.includes(txSearch.toLowerCase()) || '{{ tx.reference_no|lower }}'.includes(txSearch.toLowerCase()) || '{{ tx.get_category_display|lower }}'.includes(txSearch.toLowerCase()))"
                   class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                 >
@@ -880,16 +878,14 @@
                       {% csrf_token %}
                       <input type="hidden" name="action" value="delete_transaction">
                       <input type="hidden" name="transaction_id" value="{{ tx.id }}">
-                      <button type="submit" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold transition-colors" title="রেকর্ড ডিলিট">
-                        🗑️
-                      </button>
+                      <button type="submit" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold transition-colors" title="রেকর্ড ডিলিট" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                     </form>
                   </td>
                 </tr>
               {% empty %}
                 <tr>
                   <td colspan="6" class="p-12 text-center text-slate-500 space-y-2">
-                    <div class="text-4xl">💰</div>
+                    <div class="text-4xl"></div>
                     <div class="font-bold text-slate-700 dark:text-slate-300 text-sm">লেজারে এখনো কোনো লেনদেন যুক্ত করা হয়নি।</div>
                     <p class="text-xs text-slate-400 max-w-sm mx-auto">
                       'নতুন আয় / ব্যয় এন্ট্রি' বাটনে ক্লিক করে কোর্স বিক্রয়, অফলাইন ফি বা যে কোনো খরচের হিসাব সংরক্ষণ করুন।
@@ -917,7 +913,7 @@
             <span class="text-xs text-slate-500 font-mono">শিডিউলকৃত ক্লাস: {{ live_sessions.count }}টি</span>
           </div>
           <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            🔴 লাইভ অনলাইন ক্লাস স্টুডিও
+             লাইভ অনলাইন ক্লাস স্টুডিও
           </h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Zoom, Google Meet, YouTube Live বা Facebook Live এর মাধ্যমে শিক্ষার্থীদের সাথে সরাসরি লাইভ ক্লাস নিন।
@@ -925,12 +921,12 @@
         </div>
 
         <div class="flex items-center gap-3">
-          <button 
-            type="button" 
-            @click="scheduleLiveModalOpen = true" 
-            class="px-5 py-2.5 rounded-2xl text-xs font-black bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/25 transition-all flex items-center gap-2 hover:scale-[1.02]"
+          <button
+            type="button"
+            @click="scheduleLiveModalOpen = true"
+            class="px-5 py-2.5 rounded-lg text-xs font-black bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/25 transition-all flex items-center gap-2 hover:scale-[1.02]"
           >
-            <span>➕ নতুন লাইভ ক্লাস শিডিউল করুন</span>
+            <span> নতুন লাইভ ক্লাস শিডিউল করুন</span>
           </button>
         </div>
       </div>
@@ -938,25 +934,25 @@
       <!-- Live Sessions Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {% for session in live_sessions %}
-          <div class="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm space-y-4 relative overflow-hidden hover:shadow-lg transition-all">
+          <div class="p-6 rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm space-y-4 relative overflow-hidden hover:shadow-lg transition-all">
             <!-- Platform & Status Badges -->
             <div class="flex items-center justify-between">
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60">
-                {% if session.platform == 'zoom' %}📹 Zoom Meeting{% elif session.platform == 'meet' %}🎥 Google Meet{% elif session.platform == 'youtube_live' %}▶ YouTube Live{% elif session.platform == 'facebook_live' %}📘 Facebook Live{% else %}🔗 লাইভ রুম{% endif %}
+                {% if session.platform == 'zoom' %} Zoom Meeting{% elif session.platform == 'meet' %} Google Meet{% elif session.platform == 'youtube_live' %}▶ YouTube Live{% elif session.platform == 'facebook_live' %} Facebook Live{% else %} লাইভ রুম{% endif %}
               </span>
 
               {% if session.status == 'live_now' %}
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500 text-white animate-pulse">
                   <span class="w-2 h-2 rounded-full bg-white"></span>
-                  🔴 লাইভ চলছে
+                   লাইভ চলছে
                 </span>
               {% elif session.status == 'upcoming' %}
                 <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                  ⏳ আসন্ন ক্লাস
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M6 2h12M6 22h12M8 2v5l4 5 4-5V2M8 22v-5l4-5 4 5v5"/></svg> আসন্ন ক্লাস
                 </span>
               {% else %}
                 <span class="px-3 py-1 rounded-full text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-500 font-semibold">
-                  ✓ সম্পন্ন
+                   সম্পন্ন
                 </span>
               {% endif %}
             </div>
@@ -967,23 +963,23 @@
               </h3>
               {% if session.course %}
                 <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 block mt-0.5 font-bold">
-                  📚 কোর্স: {{ session.course.title }}
+                   কোর্স: {{ session.course.title }}
                 </span>
               {% endif %}
             </div>
 
             <!-- Schedule & Details -->
-            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80 text-xs font-mono space-y-2">
+            <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80 text-xs font-mono space-y-2">
               <div class="flex items-center justify-between text-slate-700 dark:text-slate-300">
-                <span>🗓️ সময়:</span>
+                <span> সময়:</span>
                 <span class="font-bold">{{ session.scheduled_at|date:"d M Y, h:i A" }}</span>
               </div>
               <div class="flex items-center justify-between text-slate-700 dark:text-slate-300">
-                <span>⏱️ ডিউরেশন:</span>
+                <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ডিউরেশন:</span>
                 <span>{{ session.duration_minutes }} মিনিট</span>
               </div>
               <div class="flex items-center justify-between text-slate-700 dark:text-slate-300">
-                <span>👨‍🏫 মেন্টর:</span>
+                <span> মেন্টর:</span>
                 <span>{{ session.instructor_name }}</span>
               </div>
               {% if session.meeting_id %}
@@ -996,10 +992,10 @@
 
             <!-- Action Buttons -->
             <div class="flex items-center justify-between gap-3 pt-2">
-              <a 
-                href="{{ session.meeting_url }}" 
-                target="_blank" 
-                class="flex-1 text-center py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-black shadow-md shadow-rose-600/20 transition-all hover:scale-[1.02]"
+              <a
+                href="{{ session.meeting_url }}"
+                target="_blank"
+                class="flex-1 text-center py-2.5 rounded-xl      text-white text-xs font-black shadow-md shadow-rose-600/20 transition-all hover:scale-[1.02]"
               >
                 ▶ লাইভ ক্লাসে যুক্ত হোন ↗
               </a>
@@ -1008,25 +1004,23 @@
                 {% csrf_token %}
                 <input type="hidden" name="action" value="delete_live_class">
                 <input type="hidden" name="session_id" value="{{ session.id }}">
-                <button type="submit" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs transition-colors font-bold" title="শিডিউল ডিলিট">
-                  🗑️
-                </button>
+                <button type="submit" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs transition-colors font-bold" title="শিডিউল ডিলিট" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
               </form>
             </div>
           </div>
         {% empty %}
-          <div class="col-span-full p-12 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-center space-y-3">
-            <div class="text-4xl">🔴</div>
+          <div class="col-span-full p-12 rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-center space-y-3">
+            <div class="text-4xl"></div>
             <h4 class="font-black text-base text-slate-900 dark:text-white">এখনো কোনো লাইভ ক্লাস শিডিউল করা হয়নি</h4>
             <p class="text-xs text-slate-500 max-w-md mx-auto">
               Zoom বা Google Meet মিটিং লিংক দিয়ে শিক্ষার্থীদের জন্য সরাসরি লাইভ ক্লাসের শিডিউল তৈরি করুন।
             </p>
-            <button 
-              type="button" 
-              @click="scheduleLiveModalOpen = true" 
+            <button
+              type="button"
+              @click="scheduleLiveModalOpen = true"
               class="px-5 py-2.5 rounded-xl text-xs font-black bg-rose-600 text-white hover:opacity-90 shadow-md"
             >
-              ➕ প্রথম লাইভ ক্লাস তৈরি করুন
+               প্রথম লাইভ ক্লাস তৈরি করুন
             </button>
           </div>
         {% endfor %}
@@ -1039,20 +1033,20 @@
     <div x-show="activeTab === 'courses'" x-cloak class="space-y-6 animate-fade-in-up">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">🎓 কোর্স ম্যানেজমেন্ট ও কারিকুলাম বিল্ডার</h2>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white"> কোর্স ম্যানেজমেন্ট ও কারিকুলাম বিল্ডার</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">কোর্স তৈরি, এডিট ও ডিলিট করুন এবং প্রতিটি কোর্সের জন্য মডিউল ও ভিডিও লেসন সাজান।</p>
         </div>
-        <button 
-          type="button" 
-          @click="createCourseModalOpen = true" 
-          class="px-5 py-2.5 rounded-2xl text-xs font-black bg-brand-primary text-white hover:opacity-90 shadow-lg shadow-brand-primary/25 transition-all flex items-center gap-2 hover:scale-[1.02]"
+        <button
+          type="button"
+          @click="createCourseModalOpen = true"
+          class="px-5 py-2.5 rounded-lg text-xs font-black bg-brand-primary text-white hover:opacity-90 shadow-lg shadow-brand-primary/25 transition-all flex items-center gap-2 hover:scale-[1.02]"
         >
-          <span>➕ নতুন কোর্স তৈরি করুন</span>
+          <span> নতুন কোর্স তৈরি করুন</span>
         </button>
       </div>
 
       <!-- Course Table -->
-      <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-100/70 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 font-mono text-slate-500 uppercase">
@@ -1081,11 +1075,11 @@
                     {% if course.is_free %}ফ্রি (Free){% elif course.price %}৳{{ course.price }}{% else %}Free{% endif %}
                   </td>
                   <td class="p-4">
-                    <a 
+                    <a
                       href="{% url 'courses:course_curriculum' course.id %}"
                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-500/20 transition-all"
                     >
-                      <span>📚 কারিকুলাম সাজান</span>
+                      <span> কারিকুলাম সাজান</span>
                       <span class="bg-indigo-500 text-white px-1.5 py-0.2 rounded text-[10px] font-mono">{{ course.modules.count }}টি</span>
                     </a>
                   </td>
@@ -1094,23 +1088,21 @@
                   </td>
                   <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
                     <a href="{% url 'courses:detail' course.slug %}" target="_blank" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold" title="প্রিভিউ">
-                      👁️
+
                     </a>
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       @click="activeCourse = { id: {{ course.id }}, title: '{{ course.title|escapejs }}', description: '{{ course.description|escapejs }}', intro_video_url: '{{ course.intro_video_url|default:''|escapejs }}', price: '{{ course.price|default:0 }}', is_free: {{ course.is_free|yesno:'true,false' }}, status: '{{ course.status }}' }; editCourseModalOpen = true"
-                      class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 font-semibold" 
+                      class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 font-semibold"
                       title="কোর্স এডিট"
                     >
-                      ✏️ এডিট
+                       এডিট
                     </button>
                     <form method="POST" class="inline" onsubmit="return confirm('আপনি কি নিশ্চিত এই কোর্সটি এবং এর সকল লেসন মুছে ফেলতে চান?');">
                       {% csrf_token %}
                       <input type="hidden" name="action" value="delete_course">
                       <input type="hidden" name="course_id" value="{{ course.id }}">
-                      <button type="submit" class="px-2.5 py-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold" title="কোর্স ডিলিট">
-                        🗑️
-                      </button>
+                      <button type="submit" class="px-2.5 py-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold" title="কোর্স ডিলিট" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                     </form>
                   </td>
                 </tr>
@@ -1137,7 +1129,7 @@
       </div>
 
       <!-- Card 1: Change Subdomain -->
-      <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
           <div>
             <span class="text-xs font-mono uppercase text-indigo-600 dark:text-cyan-400 font-bold">Primary Subdomain</span>
@@ -1158,11 +1150,11 @@
             </label>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
               <div class="flex-1 flex items-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 overflow-hidden focus-within:border-cyan-500 shadow-sm">
-                <input 
-                  type="text" 
-                  name="subdomain" 
-                  value="{{ current_tenant.slug }}" 
-                  required 
+                <input
+                  type="text"
+                  name="subdomain"
+                  value="{{ current_tenant.slug }}"
+                  required
                   class="w-full px-4 py-3 bg-transparent text-slate-900 dark:text-white text-sm font-mono focus:outline-none"
                   placeholder="myacademy"
                 >
@@ -1171,8 +1163,8 @@
                 </span>
               </div>
 
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 class="px-5 py-3 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-md shadow-brand-primary/20 transition-all shrink-0"
               >
                 Update Subdomain →
@@ -1186,7 +1178,7 @@
       </div>
 
       <!-- Card 2: Change Custom Domain (CNAME) -->
-      <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
           <div>
             <span class="text-xs font-mono uppercase text-indigo-600 dark:text-cyan-400 font-bold">White-Label Custom Domain</span>
@@ -1194,7 +1186,7 @@
           </div>
           {% if current_tenant.custom_domain %}
             <span class="px-3 py-1 rounded-full text-xs font-mono font-bold {% if current_tenant.custom_domain_verified %}bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20{% endif %}">
-              {% if current_tenant.custom_domain_verified %}✓ SSL Verified{% else %}⚠️ Pending DNS Verification{% endif %}
+              {% if current_tenant.custom_domain_verified %} SSL Verified{% else %} Pending DNS Verification{% endif %}
             </span>
           {% endif %}
         </div>
@@ -1208,15 +1200,15 @@
               Custom Domain Address
             </label>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
-              <input 
-                type="text" 
-                name="custom_domain" 
-                value="{{ current_tenant.custom_domain|default:'' }}" 
+              <input
+                type="text"
+                name="custom_domain"
+                value="{{ current_tenant.custom_domain|default:'' }}"
                 placeholder="e.g. learn.myacademy.com"
                 class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm font-mono focus:bg-white focus:outline-none focus:border-cyan-500 shadow-sm"
               >
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 class="px-5 py-3 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-md shadow-brand-primary/20 transition-all shrink-0"
               >
                 Save Custom Domain
@@ -1230,7 +1222,7 @@
 
         <!-- DNS Guidance & SSL Verification (When Custom Domain is set) -->
         {% if current_tenant.custom_domain %}
-          <div class="mt-6 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 space-y-4">
+          <div class="mt-6 p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 space-y-4">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-cyan-400 font-bold">
                 DNS Configuration for {{ current_tenant.custom_domain }}
@@ -1261,14 +1253,14 @@
               <div class="text-xs text-slate-500 dark:text-slate-400">
                 Click verify after adding your DNS records to issue your automated TLS/SSL certificate.
               </div>
-              <button 
+              <button
                 hx-post="{% url 'tenants:verify_custom_domain' %}"
                 hx-target="#verification-result"
                 hx-indicator="#verifying-spinner"
                 class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/20 flex items-center gap-2"
               >
                 <span>Verify DNS & Activate SSL</span>
-                <span id="verifying-spinner" class="htmx-indicator animate-spin">⏳</span>
+                <span id="verifying-spinner" class="htmx-indicator animate-spin"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M6 2h12M6 22h12M8 2v5l4 5 4-5V2M8 22v-5l4-5 4 5v5"/></svg></span>
               </button>
             </div>
 
@@ -1287,7 +1279,7 @@
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tailor the visual branding, theme palette, and copy for your public academy landing page.</p>
       </div>
 
-      <form method="POST" action="{% url 'tenants:settings' %}" enctype="multipart/form-data" class="space-y-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm">
+      <form method="POST" action="{% url 'tenants:settings' %}" enctype="multipart/form-data" class="space-y-8 rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm">
         {% csrf_token %}
         <input type="hidden" name="active_tab" value="branding">
 
@@ -1300,7 +1292,7 @@
 
           <div class="grid md:grid-cols-3 gap-6">
             <!-- Asset 1: Logo -->
-            <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
+            <div class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
               <div>
                 <label class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">Academy Logo</label>
                 <div class="h-24 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-2">
@@ -1315,7 +1307,7 @@
             </div>
 
             <!-- Asset 2: Cover Banner -->
-            <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
+            <div class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
               <div>
                 <label class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">Hero Cover Banner</label>
                 <div class="h-24 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-1 overflow-hidden">
@@ -1330,7 +1322,7 @@
             </div>
 
             <!-- Asset 3: Favicon -->
-            <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
+            <div class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
               <div>
                 <label class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">Browser Favicon</label>
                 <div class="h-24 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-2">
@@ -1348,11 +1340,11 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Academy Brand Name</label>
-          <input 
-            type="text" 
-            name="name" 
-            value="{{ current_tenant.name }}" 
-            required 
+          <input
+            type="text"
+            name="name"
+            value="{{ current_tenant.name }}"
+            required
             class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 shadow-sm"
           >
         </div>
@@ -1362,16 +1354,16 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Primary Theme Color</label>
             <div class="flex items-center gap-3">
-              <input 
-                type="color" 
-                name="primary_color" 
-                value="{{ current_tenant.branding.primary_color|default:'#4f46e5' }}" 
+              <input
+                type="color"
+                name="primary_color"
+                value="{{ current_tenant.branding.primary_color|default:'#4f46e5' }}"
                 class="w-12 h-12 rounded-xl cursor-pointer border border-slate-300 dark:border-slate-700 bg-transparent p-1"
               >
-              <input 
-                type="text" 
-                value="{{ current_tenant.branding.primary_color|default:'#4f46e5' }}" 
-                readonly 
+              <input
+                type="text"
+                value="{{ current_tenant.branding.primary_color|default:'#4f46e5' }}"
+                readonly
                 class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-xs font-mono"
               >
             </div>
@@ -1380,16 +1372,16 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Accent Color</label>
             <div class="flex items-center gap-3">
-              <input 
-                type="color" 
-                name="accent_color" 
-                value="{{ current_tenant.branding.accent_color|default:'#06b6d4' }}" 
+              <input
+                type="color"
+                name="accent_color"
+                value="{{ current_tenant.branding.accent_color|default:'#06b6d4' }}"
                 class="w-12 h-12 rounded-xl cursor-pointer border border-slate-300 dark:border-slate-700 bg-transparent p-1"
               >
-              <input 
-                type="text" 
-                value="{{ current_tenant.branding.accent_color|default:'#06b6d4' }}" 
-                readonly 
+              <input
+                type="text"
+                value="{{ current_tenant.branding.accent_color|default:'#06b6d4' }}"
+                readonly
                 class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-xs font-mono"
               >
             </div>
@@ -1400,65 +1392,65 @@
         <div class="space-y-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Storefront Tagline</label>
-            <input 
-              type="text" 
-              name="tagline" 
-              value="{{ current_tenant.branding.tagline|default:'' }}" 
+            <input
+              type="text"
+              name="tagline"
+              value="{{ current_tenant.branding.tagline|default:'' }}"
               class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 shadow-sm"
             >
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Hero Headline</label>
-            <input 
-              type="text" 
-              name="hero_headline" 
-              value="{{ current_tenant.branding.hero_headline|default:'' }}" 
+            <input
+              type="text"
+              name="hero_headline"
+              value="{{ current_tenant.branding.hero_headline|default:'' }}"
               class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 shadow-sm"
             >
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Hero Subheadline</label>
-            <textarea 
-              name="hero_subheadline" 
-              rows="3" 
+            <textarea
+              name="hero_subheadline"
+              rows="3"
               class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 shadow-sm"
             >{{ current_tenant.branding.hero_subheadline|default:'' }}</textarea>
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Call to Action (CTA) Button Text</label>
-            <input 
-              type="text" 
-              name="cta_text" 
-              value="{{ current_tenant.branding.cta_text|default:'Explore All Courses' }}" 
+            <input
+              type="text"
+              name="cta_text"
+              value="{{ current_tenant.branding.cta_text|default:'Explore All Courses' }}"
               class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 shadow-sm"
             >
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">About Section Heading</label>
-            <input 
-              type="text" 
-              name="about_heading" 
-              value="{{ current_tenant.branding.about_heading|default:'Why Learn With Us?' }}" 
+            <input
+              type="text"
+              name="about_heading"
+              value="{{ current_tenant.branding.about_heading|default:'Why Learn With Us?' }}"
               class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 shadow-sm"
             >
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">About Section Description</label>
-            <textarea 
-              name="about_text" 
-              rows="3" 
+            <textarea
+              name="about_text"
+              rows="3"
               class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 shadow-sm"
             >{{ current_tenant.branding.about_text|default:'' }}</textarea>
           </div>
         </div>
 
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           class="px-6 py-3 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-md shadow-brand-primary/20 transition-all"
         >
           Save Storefront Branding
@@ -1479,37 +1471,37 @@
             </span>
             <span class="text-xs text-slate-500 font-mono">মাসিক সাবস্ক্রিপশন প্ল্যান</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">💎 একাডেমি সাবস্ক্রিপশন ও প্যাকেজ</h2>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white"> একাডেমি সাবস্ক্রিপশন ও প্যাকেজ</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">আপনার একাডেমির বর্তমান প্যাকেজ, মেয়াদ এবং নতুন প্যাকেজে আপগ্রেড বা রিনিউ করুন।</p>
         </div>
 
-        <button 
-          type="button" 
-          @click="renewModalOpen = true" 
-          class="px-5 py-2.5 rounded-2xl bg-brand-primary hover:opacity-90 text-white text-xs font-black shadow-lg shadow-brand-primary/25 transition-all flex items-center gap-2 shrink-0"
+        <button
+          type="button"
+          @click="renewModalOpen = true"
+          class="px-5 py-2.5 rounded-lg bg-brand-primary hover:opacity-90 text-white text-xs font-black shadow-lg shadow-brand-primary/25 transition-all flex items-center gap-2 shrink-0"
         >
-          <span>💳 প্যাকেজ রিনিউ / পরিবর্তন</span>
+          <span> প্যাকেজ রিনিউ / পরিবর্তন</span>
         </button>
       </div>
 
       <!-- Current Active Tier Status Card -->
-      <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-br from-white via-slate-50 to-indigo-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/20 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80     dark: dark: dark: p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="space-y-2">
           <span class="text-xs font-mono uppercase text-slate-500 block">বর্তমান সক্রিয় প্যাকেজ (Active Plan)</span>
           <div class="flex items-center gap-3">
             <h3 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{{ current_tenant.subscription.plan.name }}</h3>
             {% if is_subscription_expired %}
               <span class="px-3 py-1 rounded-full text-xs font-black bg-rose-500 text-white animate-pulse">
-                ⚠️ মেয়াদ উত্তীর্ণ (Expired)
+                 মেয়াদ উত্তীর্ণ (Expired)
               </span>
             {% else %}
               <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                ✓ সক্রিয় (Active)
+                 সক্রিয় (Active)
               </span>
             {% endif %}
           </div>
           <p class="text-xs text-slate-600 dark:text-slate-400 font-mono">
-            রেট: <strong>৳{{ current_tenant.subscription.plan.price_monthly|floatformat:0 }}/মাস</strong> • 
+            রেট: <strong>৳{{ current_tenant.subscription.plan.price_monthly|floatformat:0 }}/মাস</strong> •
             {% if current_tenant.subscription.status == 'TRIALING' %}
               ফ্রি ট্রায়াল মেয়াদ: <strong>{{ current_tenant.subscription.trial_ends_at|date:"d M, Y" }}</strong>
             {% else %}
@@ -1537,15 +1529,15 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           {% for plan in plans %}
-            <div class="rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative border {% if plan.is_popular %}bg-white dark:bg-slate-900 border-2 border-brand-primary shadow-xl shadow-brand-primary/10 scale-105 z-10{% elif plan.price_monthly == 1500 %}bg-gradient-to-b from-slate-900 to-slate-950 text-white border-slate-800 shadow-xl{% else %}bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg{% endif %}">
-              
+            <div class="rounded-lg p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative border {% if plan.is_popular %}bg-white dark:bg-slate-900 border-2 border-brand-primary shadow-sm shadow-brand-primary/10 scale-105 z-10{% elif plan.price_monthly == 1500 %}   text-white border-slate-800 shadow-sm{% else %}bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg{% endif %}">
+
               {% if plan.is_popular %}
                 <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-brand-primary text-white text-[10px] font-black tracking-wider uppercase shadow-md">
-                  ★ সর্বাধিক জনপ্রিয়
+                   সর্বাধিক জনপ্রিয়
                 </div>
               {% elif plan.price_monthly == 1500 %}
-                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 text-[10px] font-black tracking-wider uppercase shadow-md">
-                  👑 সেরা ভ্যালু (Unlimited)
+                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full    text-slate-950 text-[10px] font-black tracking-wider uppercase shadow-md">
+                   সেরা ভ্যালু (Unlimited)
                 </div>
               {% endif %}
 
@@ -1561,7 +1553,7 @@
                 <div class="pt-4 border-t {% if plan.price_monthly == 1500 %}border-slate-800{% else %}border-slate-100 dark:border-slate-800{% endif %} space-y-2.5 text-xs">
                   {% for feat in plan.features %}
                     <div class="flex items-start gap-2">
-                      <span class="text-emerald-500 font-bold shrink-0">✓</span>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg>
                       <span class="{% if plan.price_monthly == 1500 %}text-slate-300{% else %}text-slate-600 dark:text-slate-300{% endif %} font-medium">{{ feat }}</span>
                     </div>
                   {% endfor %}
@@ -1569,13 +1561,13 @@
               </div>
 
               <div class="pt-6 mt-6 border-t {% if plan.price_monthly == 1500 %}border-slate-800{% else %}border-slate-100 dark:border-slate-800{% endif %}">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="selectedRenewPlan = { id: {{ plan.id }}, name: '{{ plan.name|escapejs }}', price: '{{ plan.price_monthly|floatformat:0 }}' }; renewModalOpen = true"
-                  class="w-full py-3 rounded-2xl text-xs font-black text-center transition-all shadow-md {% if plan.is_popular %}bg-brand-primary hover:opacity-90 text-white shadow-brand-primary/25 hover:scale-[1.02]{% elif plan.price_monthly == 1500 %}bg-gradient-to-r from-amber-500 to-amber-600 hover:opacity-90 text-slate-950 font-black shadow-amber-500/20 hover:scale-[1.02]{% else %}bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white{% endif %}"
+                  class="w-full py-3 rounded-lg text-xs font-black text-center transition-all shadow-md {% if plan.is_popular %}bg-brand-primary hover:opacity-90 text-white shadow-brand-primary/25 hover:scale-[1.02]{% elif plan.price_monthly == 1500 %}   hover:opacity-90 text-slate-950 font-black shadow-amber-500/20 hover:scale-[1.02]{% else %}bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white{% endif %}"
                 >
                   {% if subscription.plan.id == plan.id and not is_subscription_expired %}
-                    ✓ বর্তমান প্ল্যান (রিনিউ করুন)
+                     বর্তমান প্ল্যান (রিনিউ করুন)
                   {% else %}
                     এই প্যাকেজটি নিন (৳{{ plan.price_monthly|floatformat:0 }}) →
                   {% endif %}
@@ -1593,18 +1585,18 @@
   <!-- ============================================================== -->
   <!-- MODAL: SUBSCRIPTION EXPIRY WALL POPUP (MANDATORY RENEWAL POPUP) -->
   <!-- ============================================================== -->
-  <div 
-    x-show="subscriptionExpiredModalOpen" 
-    x-cloak 
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
+  <div
+    x-show="subscriptionExpiredModalOpen"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80  overflow-y-auto"
   >
-    <div 
-      class="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl border-2 border-rose-500/50 p-6 sm:p-8 shadow-2xl space-y-6 max-h-[95vh] overflow-y-auto animate-fade-in-up"
+    <div
+      class="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-lg border-2 border-rose-500/50 p-6 sm:p-8 shadow-sm space-y-6 max-h-[95vh] overflow-y-auto animate-fade-in-up"
     >
       <!-- Modal Header -->
       <div class="text-center space-y-2 border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-rose-500 to-pink-500 text-white flex items-center justify-center text-3xl mx-auto shadow-lg shadow-rose-500/30">
-          ⚠️
+        <div class="w-16 h-16 rounded-lg    text-white flex items-center justify-center text-3xl mx-auto shadow-lg shadow-rose-500/30">
+
         </div>
         <span class="inline-block px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
           সাবস্ক্রিপশন মেয়াদ শেষ (Subscription Expired)
@@ -1620,9 +1612,9 @@
       <!-- 3 Packages Quick Select in Popup -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" x-data="{ popupPlanId: {{ plans.first.id|default:1 }} }">
         {% for plan in plans %}
-          <div 
+          <div
             @click="popupPlanId = {{ plan.id }}; selectedRenewPlan = { id: {{ plan.id }}, name: '{{ plan.name|escapejs }}', price: '{{ plan.price_monthly|floatformat:0 }}' }"
-            class="p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 space-y-3 relative flex flex-col justify-between"
+            class="p-5 rounded-lg border-2 cursor-pointer transition-all duration-200 space-y-3 relative flex flex-col justify-between"
             :class="popupPlanId === {{ plan.id }} ? 'border-emerald-500 bg-emerald-50/20 dark:bg-emerald-950/30 ring-2 ring-emerald-500/20 shadow-md' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 hover:border-slate-300 dark:hover:border-slate-700'"
           >
             {% if plan.is_popular %}
@@ -1638,7 +1630,7 @@
             <div>
               <div class="flex items-center justify-between">
                 <span class="font-extrabold text-sm text-slate-900 dark:text-white">{{ plan.name }}</span>
-                <span class="text-xs" x-show="popupPlanId === {{ plan.id }}">🟢</span>
+                <span class="text-xs" x-show="popupPlanId === {{ plan.id }}"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
               </div>
               <div class="mt-2 text-2xl font-black text-slate-900 dark:text-white">
                 ৳{{ plan.price_monthly|floatformat:0 }}<span class="text-xs font-mono font-normal text-slate-400">/মাস</span>
@@ -1646,7 +1638,7 @@
               <ul class="mt-3 space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                 {% for feat in plan.features|slice:":4" %}
                   <li class="flex items-center gap-1.5">
-                    <span class="text-emerald-500 font-bold">✓</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg>
                     <span class="truncate">{{ feat }}</span>
                   </li>
                 {% endfor %}
@@ -1663,7 +1655,7 @@
       </div>
 
       <!-- Payment Gateway & Submission Form -->
-      <form method="POST" class="p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
+      <form method="POST" class="p-5 sm:p-6 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
         {% csrf_token %}
         <input type="hidden" name="action" value="renew_subscription">
         <input type="hidden" name="plan_id" :value="selectedRenewPlan.id">
@@ -1678,9 +1670,9 @@
         </div>
 
         <!-- Payment Instructions Box -->
-        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs space-y-1.5 text-slate-800 dark:text-slate-200">
+        <div class="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs space-y-1.5 text-slate-800 dark:text-slate-200">
           <div class="font-bold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
-            <span>📱</span> পেমেন্ট নির্দেশিকা (bKash / Nagad / Rocket):
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> পেমেন্ট নির্দেশিকা (bKash / Nagad / Rocket):
           </div>
           <p class="text-[11px] leading-relaxed">
             বিকাশ বা নগদ থেকে <strong class="font-mono text-slate-900 dark:text-white bg-white/80 dark:bg-slate-900 px-2 py-0.5 rounded">01800-123456</strong> নম্বরে <strong>Send Money / Payment</strong> করুন। পেমেন্ট সম্পন্ন হলে নিচের বক্সে TrxID দিয়ে নিশ্চিত করুন।
@@ -1699,11 +1691,11 @@
           </div>
           <div>
             <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">TrxID / ভাউচার রেফারেন্স *</label>
-            <input 
-              type="text" 
-              name="reference_no" 
+            <input
+              type="text"
+              name="reference_no"
               required
-              placeholder="যেমন: TRX-983421" 
+              placeholder="যেমন: TRX-983421"
               class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
           </div>
@@ -1711,14 +1703,14 @@
 
         <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
-            ✓ পেমেন্ট কনফার্মেশনের সাথে সাথে ৩০ দিনের নতুন মেয়াদ যুক্ত হবে এবং সমস্ত ফিচার আনলক হয়ে যাবে।
+             পেমেন্ট কনফার্মেশনের সাথে সাথে ৩০ দিনের নতুন মেয়াদ যুক্ত হবে এবং সমস্ত ফিচার আনলক হয়ে যাবে।
           </p>
 
-          <button 
-            type="submit" 
-            class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black shadow-lg shadow-emerald-600/25 transition-all shrink-0 hover:scale-105"
+          <button
+            type="submit"
+            class="w-full sm:w-auto px-6 py-3 rounded-lg      text-white text-xs font-black shadow-lg shadow-emerald-600/25 transition-all shrink-0 hover:scale-105"
           >
-            💳 সাবস্ক্রিপশন সম্পন্ন করুন (৩০ দিন মেয়াদ) →
+             সাবস্ক্রিপশন সম্পন্ন করুন (৩০ দিন মেয়াদ) →
           </button>
         </div>
       </form>
@@ -1729,21 +1721,21 @@
   <!-- ============================================================== -->
   <!-- MODAL: RENEW / UPGRADE SUBSCRIPTION (FOR NORMAL ACTIVE USERS)  -->
   <!-- ============================================================== -->
-  <div 
-    x-show="renewModalOpen" 
-    x-cloak 
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto"
+  <div
+    x-show="renewModalOpen"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70  overflow-y-auto"
   >
-    <div 
-      @click.away="renewModalOpen = false" 
-      class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up"
+    <div
+      @click.away="renewModalOpen = false"
+      class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up"
     >
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5">
         <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-brand-primary/15 text-brand-primary flex items-center justify-center font-bold text-sm">💎</span>
+          <span class="w-8 h-8 rounded-xl bg-brand-primary/15 text-brand-primary flex items-center justify-center font-bold text-sm"></span>
           <h3 class="text-base font-black text-slate-900 dark:text-white">সাবস্ক্রিপশন প্যাকেজ রিনিউ বা আপগ্রেড</h3>
         </div>
-        <button @click="renewModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button @click="renewModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
 
       <form method="POST" class="space-y-4 text-xs">
@@ -1754,9 +1746,9 @@
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1.5">প্যাকেজ নির্বাচন করুন *</label>
           <div class="space-y-2">
             {% for plan in plans %}
-              <label 
+              <label
                 @click="selectedRenewPlan = { id: {{ plan.id }}, name: '{{ plan.name|escapejs }}', price: '{{ plan.price_monthly|floatformat:0 }}' }"
-                class="flex items-center justify-between p-3 rounded-2xl border cursor-pointer transition-all"
+                class="flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all"
                 :class="selectedRenewPlan.id === {{ plan.id }} ? 'border-emerald-500 bg-emerald-50/15 dark:bg-emerald-950/20 ring-2 ring-emerald-500/20 shadow-sm' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'"
               >
                 <div class="flex items-center gap-3">
@@ -1792,8 +1784,8 @@
           </div>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-slate-100/70 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
-          <div class="font-bold">📱 বিকাশ/নগদ মার্চেন্ট নম্বর: <strong class="font-mono text-slate-900 dark:text-white">01800-123456</strong></div>
+        <div class="p-3.5 rounded-lg bg-slate-100/70 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+          <div class="font-bold"> বিকাশ/নগদ মার্চেন্ট নম্বর: <strong class="font-mono text-slate-900 dark:text-white">01800-123456</strong></div>
           <p>পেমেন্ট কনফার্মেশনের সাথে সাথে ৩০ দিনের মেয়াদ বৃদ্ধি পাবে।</p>
         </div>
 
@@ -1806,14 +1798,14 @@
   </div>
 
   <!-- MODAL 1: CREATE COURSE -->
-  <div x-show="createCourseModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div @click.away="createCourseModalOpen = false" class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up">
+  <div x-show="createCourseModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 ">
+    <div @click.away="createCourseModalOpen = false" class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5">
         <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-brand-primary/15 text-brand-primary flex items-center justify-center font-bold text-sm">➕</span>
+          <span class="w-8 h-8 rounded-xl bg-brand-primary/15 text-brand-primary flex items-center justify-center font-bold text-sm"></span>
           <h3 class="text-base font-black text-slate-900 dark:text-white">নতুন কোর্স তৈরি করুন</h3>
         </div>
-        <button @click="createCourseModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button @click="createCourseModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <form method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
         {% csrf_token %}
@@ -1850,17 +1842,17 @@
 
         <div>
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1 flex items-center justify-between">
-            <span>🎥 ভিডিও লিঙ্ক (YouTube Unlisted / Live Stream / Intro Video)</span>
-            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">✓ গোপন ও লাইভ সাপোর্ট</span>
+            <span> ভিডিও লিঙ্ক (YouTube Unlisted / Live Stream / Intro Video)</span>
+            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-bold"> গোপন ও লাইভ সাপোর্ট</span>
           </label>
-          <input 
-            type="text" 
-            name="intro_video_url" 
-            placeholder="https://www.youtube.com/watch?v=... বা https://youtu.be/... বা YouTube Live লিংক" 
+          <input
+            type="text"
+            name="intro_video_url"
+            placeholder="https://www.youtube.com/watch?v=... বা https://youtu.be/... বা YouTube Live লিংক"
             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-mono text-xs focus:ring-2 focus:ring-brand-primary/20"
           >
           <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-            💡 ইউটিউবে ভিডিও <strong>Unlisted (তালিকাভুক্ত নয় / গোপন লিঙ্ক)</strong> বা <strong>Live Stream</strong> করে এখানে লিংক দিন। এটি স্বয়ংক্রিয়ভাবে ভিডিও প্লেয়ারে চালু হবে।
+             ইউটিউবে ভিডিও <strong>Unlisted (তালিকাভুক্ত নয় / গোপন লিঙ্ক)</strong> বা <strong>Live Stream</strong> করে এখানে লিংক দিন। এটি স্বয়ংক্রিয়ভাবে ভিডিও প্লেয়ারে চালু হবে।
           </p>
         </div>
 
@@ -1878,14 +1870,14 @@
   </div>
 
   <!-- MODAL 2: EDIT COURSE -->
-  <div x-show="editCourseModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div @click.away="editCourseModalOpen = false" class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up">
+  <div x-show="editCourseModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 ">
+    <div @click.away="editCourseModalOpen = false" class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5">
         <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-brand-primary/15 text-brand-primary flex items-center justify-center font-bold text-sm">✏️</span>
+          <span class="w-8 h-8 rounded-xl bg-brand-primary/15 text-brand-primary flex items-center justify-center font-bold text-sm"></span>
           <h3 class="text-base font-black text-slate-900 dark:text-white">কোর্স এডিট করুন</h3>
         </div>
-        <button @click="editCourseModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button @click="editCourseModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <form method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
         {% csrf_token %}
@@ -1923,18 +1915,18 @@
 
         <div>
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1 flex items-center justify-between">
-            <span>🎥 ভিডিও লিঙ্ক (YouTube Unlisted / Live / Intro Video)</span>
-            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">✓ গোপন ও লাইভ সাপোর্ট</span>
+            <span> ভিডিও লিঙ্ক (YouTube Unlisted / Live / Intro Video)</span>
+            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-bold"> গোপন ও লাইভ সাপোর্ট</span>
           </label>
-          <input 
-            type="text" 
-            name="intro_video_url" 
+          <input
+            type="text"
+            name="intro_video_url"
             x-model="activeCourse.intro_video_url"
-            placeholder="https://www.youtube.com/watch?v=... বা https://youtu.be/... বা YouTube Live লিংক" 
+            placeholder="https://www.youtube.com/watch?v=... বা https://youtu.be/... বা YouTube Live লিংক"
             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-mono text-xs focus:ring-2 focus:ring-brand-primary/20"
           >
           <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-            💡 ইউটিউবে ভিডিও <strong>Unlisted</strong> বা <strong>Live Stream</strong> লিংক দিলে এখানে সরাসরি কাজ করবে।
+             ইউটিউবে ভিডিও <strong>Unlisted</strong> বা <strong>Live Stream</strong> লিংক দিলে এখানে সরাসরি কাজ করবে।
           </p>
         </div>
 
@@ -1952,14 +1944,14 @@
   </div>
 
   <!-- MODAL 3: ADD FINANCIAL TRANSACTION -->
-  <div x-show="addTransactionModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div @click.away="addTransactionModalOpen = false" class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up">
+  <div x-show="addTransactionModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 ">
+    <div @click.away="addTransactionModalOpen = false" class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5">
         <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm">💰</span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm"></span>
           <h3 class="text-base font-black text-slate-900 dark:text-white">নতুন আয় বা ব্যয় এন্ট্রি করুন</h3>
         </div>
-        <button @click="addTransactionModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button @click="addTransactionModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <form method="POST" class="space-y-4 text-xs" x-data="{ txType: 'income' }">
         {% csrf_token %}
@@ -1969,13 +1961,13 @@
         <div>
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1.5">লেনদেনের ধরন *</label>
           <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center justify-center gap-2 p-3 rounded-2xl border cursor-pointer font-bold transition-all" :class="txType === 'income' ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/20 shadow-sm' : 'border-slate-200 dark:border-slate-700 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'">
+            <label class="flex items-center justify-center gap-2 p-3 rounded-lg border cursor-pointer font-bold transition-all" :class="txType === 'income' ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/20 shadow-sm' : 'border-slate-200 dark:border-slate-700 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'">
               <input type="radio" name="transaction_type" value="income" x-model="txType" class="hidden">
-              <span class="text-xs">🟢 আয় (Income / Credit)</span>
+              <span class="text-xs"> আয় (Income / Credit)</span>
             </label>
-            <label class="flex items-center justify-center gap-2 p-3 rounded-2xl border cursor-pointer font-bold transition-all" :class="txType === 'expense' ? 'bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-400 ring-2 ring-rose-500/20 shadow-sm' : 'border-slate-200 dark:border-slate-700 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'">
+            <label class="flex items-center justify-center gap-2 p-3 rounded-lg border cursor-pointer font-bold transition-all" :class="txType === 'expense' ? 'bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-400 ring-2 ring-rose-500/20 shadow-sm' : 'border-slate-200 dark:border-slate-700 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'">
               <input type="radio" name="transaction_type" value="expense" x-model="txType" class="hidden">
-              <span class="text-xs">🔴 ব্যয় (Expense / Debit)</span>
+              <span class="text-xs"> ব্যয় (Expense / Debit)</span>
             </label>
           </div>
         </div>
@@ -2051,14 +2043,14 @@
   </div>
 
   <!-- MODAL 4: SCHEDULE LIVE ONLINE CLASS -->
-  <div x-show="scheduleLiveModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div @click.away="scheduleLiveModalOpen = false" class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up">
+  <div x-show="scheduleLiveModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 ">
+    <div @click.away="scheduleLiveModalOpen = false" class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in-up">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5">
         <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold text-sm">🔴</span>
+          <span class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold text-sm"></span>
           <h3 class="text-base font-black text-slate-900 dark:text-white">নতুন লাইভ ক্লাস শিডিউল করুন</h3>
         </div>
-        <button @click="scheduleLiveModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button @click="scheduleLiveModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <form method="POST" class="space-y-4 text-xs">
         {% csrf_token %}
@@ -2127,7 +2119,7 @@
             <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">স্ট্যাটাস</label>
             <select name="status" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-semibold">
               <option value="upcoming" selected>Upcoming (আসন্ন)</option>
-              <option value="live_now">🔴 Live Now (এখনই লাইভ)</option>
+              <option value="live_now"> Live Now (এখনই লাইভ)</option>
               <option value="completed">Completed (সম্পন্ন)</option>
             </select>
           </div>
@@ -2144,39 +2136,37 @@
   <!-- ========================================== -->
   <!-- MODAL: STUDENT PROFILE & PASSWORD RESET   -->
   <!-- ========================================== -->
-  <div 
-    x-show="studentModalOpen" 
-    x-cloak 
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-fade-in-up"
+  <div
+    x-show="studentModalOpen"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80  animate-fade-in-up"
   >
-    <div 
-      @click.away="studentModalOpen = false" 
-      class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar"
+    <div
+      @click.away="studentModalOpen = false"
+      class="bg-white dark:bg-slate-900 rounded-lg max-w-lg w-full p-6 shadow-sm border border-slate-200 dark:border-slate-800 space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar"
     >
       <!-- Header -->
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-brand-primary/10 flex items-center justify-center text-brand-primary text-xl font-bold">
-            👤
+          <div class="w-10 h-10 rounded-lg bg-brand-primary/10 flex items-center justify-center text-brand-primary text-xl font-bold">
+
           </div>
           <div>
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">শিক্ষার্থী প্রোফাইল ও অ্যাকাউন্ট</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">অ্যাকাউন্টের তথ্য দেখুন এবং পাসওয়ার্ড সরাসরি রিসেট করুন</p>
           </div>
         </div>
-        <button 
-          type="button" 
-          @click="studentModalOpen = false" 
+        <button
+          type="button"
+          @click="studentModalOpen = false"
           class="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          ✕
-        </button>
+         aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
 
       <!-- Student Details Card -->
       <template x-if="selectedStudent">
         <div class="space-y-4">
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
             <div class="flex justify-between items-center text-xs">
               <span class="text-slate-500 font-medium">শিক্ষার্থীর নাম:</span>
               <span class="font-extrabold text-slate-900 dark:text-white text-sm" x-text="selectedStudent.name"></span>
@@ -2200,9 +2190,9 @@
           </div>
 
           <!-- In-Dashboard Password Reset Form -->
-          <div class="p-4 rounded-2xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20 space-y-3">
+          <div class="p-4 rounded-lg bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20 space-y-3">
             <div class="flex items-center gap-2">
-              <span class="text-base">🔑</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
               <h4 class="text-xs font-extrabold text-amber-700 dark:text-amber-400 uppercase tracking-wider">পাসওয়ার্ড পরিবর্তন / রিসেট</h4>
             </div>
             <p class="text-xs text-slate-600 dark:text-slate-400">
@@ -2212,25 +2202,25 @@
               {% csrf_token %}
               <input type="hidden" name="action" value="reset_student_password">
               <input type="hidden" name="student_id" :value="selectedStudent.id">
-              
+
               <div>
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label>
-                <input 
-                  type="text" 
-                  name="new_password" 
-                  required 
+                <input
+                  type="text"
+                  name="new_password"
+                  required
                   minlength="6"
-                  placeholder="যেমন: Student@2026" 
+                  placeholder="যেমন: Student@2026"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-xs focus:ring-2 focus:ring-amber-500/30"
                 >
               </div>
 
               <div class="flex justify-end">
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-md shadow-amber-600/20 transition-all flex items-center gap-1.5"
                 >
-                  <span>💾 পাসওয়ার্ড আপডেট করুন</span>
+                  <span> পাসওয়ার্ড আপডেট করুন</span>
                 </button>
               </div>
             </form>
@@ -2238,18 +2228,18 @@
 
           <!-- Update Enrollment Status Form (Only when an enrollment ID is present) -->
           <template x-if="selectedStudent.enrollment_id">
-            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
               <div class="flex items-center gap-2">
-                <span class="text-base">⚙️</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
                 <h4 class="text-xs font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wider">কোর্স এনরোলমেন্ট স্ট্যাটাস</h4>
               </div>
               <form method="POST" class="flex items-center gap-2">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="update_enrollment_status">
                 <input type="hidden" name="enrollment_id" :value="selectedStudent.enrollment_id">
-                
-                <select 
-                  name="status" 
+
+                <select
+                  name="status"
                   :value="selectedStudent.status"
                   class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold text-xs"
                 >
@@ -2258,8 +2248,8 @@
                   <option value="CANCELLED">CANCELLED (বাতিল)</option>
                 </select>
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white dark:bg-slate-700 dark:hover:bg-slate-600 font-bold text-xs transition-all"
                 >
                   স্ট্যাটাস সেভ
@@ -2272,9 +2262,9 @@
       </template>
 
       <div class="flex justify-end pt-3 border-t border-slate-200 dark:border-slate-800">
-        <button 
-          type="button" 
-          @click="studentModalOpen = false" 
+        <button
+          type="button"
+          @click="studentModalOpen = false"
           class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         >
           বন্ধ করুন
@@ -2286,40 +2276,38 @@
   <!-- ========================================== -->
   <!-- MODAL: MANUAL STUDENT COURSE ENROLLMENT   -->
   <!-- ========================================== -->
-  <div 
-    x-show="enrollStudentModalOpen" 
-    x-cloak 
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-fade-in-up"
+  <div
+    x-show="enrollStudentModalOpen"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80  animate-fade-in-up"
   >
-    <div 
-      @click.away="enrollStudentModalOpen = false" 
-      class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar"
+    <div
+      @click.away="enrollStudentModalOpen = false"
+      class="bg-white dark:bg-slate-900 rounded-lg max-w-lg w-full p-6 shadow-sm border border-slate-200 dark:border-slate-800 space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar"
     >
       <!-- Header -->
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl font-bold">
-            🎓
+          <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl font-bold">
+
           </div>
           <div>
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">শিক্ষার্থীকে ম্যানুয়ালি কোর্সে ভর্তি করান</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">অ্যাকাডেমির যেকোনো কোর্সে সরাসরি অ্যাক্সেস প্রদান করুন</p>
           </div>
         </div>
-        <button 
-          type="button" 
-          @click="enrollStudentModalOpen = false" 
+        <button
+          type="button"
+          @click="enrollStudentModalOpen = false"
           class="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          ✕
-        </button>
+         aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
 
       <!-- Student Card -->
       <template x-if="selectedEnrollStudent">
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-primary to-emerald-400 flex items-center justify-center font-black text-white text-sm shadow-sm shrink-0">
-            👤
+        <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl    flex items-center justify-center font-black text-white text-sm shadow-sm shrink-0">
+
           </div>
           <div>
             <div class="text-xs font-bold text-slate-900 dark:text-white" x-text="selectedEnrollStudent.name"></div>
@@ -2338,10 +2326,10 @@
           <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
             কোর্স নির্বাচন করুন *
           </label>
-          <select 
-            name="course_id" 
-            required 
-            class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold text-xs focus:ring-2 focus:ring-emerald-500"
+          <select
+            name="course_id"
+            required
+            class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold text-xs focus:ring-2 focus:ring-emerald-500"
           >
             <option value="" disabled selected>-- একটি কোর্স নির্বাচন করুন --</option>
             {% for c in courses %}
@@ -2356,18 +2344,18 @@
         </div>
 
         <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
-          <button 
-            type="button" 
-            @click="enrollStudentModalOpen = false" 
+          <button
+            type="button"
+            @click="enrollStudentModalOpen = false"
             class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             বাতিল
           </button>
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-1.5"
           >
-            <span>✓ কোর্স ভর্তি নিশ্চিত করুন</span>
+            <span> কোর্স ভর্তি নিশ্চিত করুন</span>
           </button>
         </div>
       </form>

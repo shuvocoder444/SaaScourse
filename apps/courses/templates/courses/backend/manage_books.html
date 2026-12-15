@@ -7,19 +7,19 @@
 {% endblock header %}
 
 {% block content %}
-<div 
-  x-data="{ sidebarOpen: false }" 
+<div
+  x-data="{ sidebarOpen: false }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
   class="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors"
 >
 
   <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div 
-    x-show="sidebarOpen" 
-    x-cloak 
-    @click="sidebarOpen = false" 
-    class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
+  <div
+    x-show="sidebarOpen"
+    x-cloak
+    @click="sidebarOpen = false"
+    class="fixed inset-0 z-40 bg-black/70  lg:hidden transition-opacity"
   ></div>
 
   {% include "includes/instructor_sidebar.html" %}
@@ -36,7 +36,7 @@
           <span class="text-slate-900 dark:text-white font-bold">বইসমূহ</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-          <span>📚</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>বই ও প্রকাশনা ম্যানেজমেন্ট</span>
         </h1>
         <p class="text-xs text-slate-500 mt-1">আপনার একাডেমির প্রকাশিত বই ও হ্যান্ড নোট এখানে যুক্ত ও পরিচালনা করুন।</p>
@@ -53,8 +53,8 @@
     {% if messages %}
       <div class="space-y-2">
         {% for message in messages %}
-          <div class="p-4 rounded-2xl border text-xs font-bold flex items-center gap-2 shadow-sm {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
-            <span>{% if message.tags == 'error' %}⚠️{% else %}✓{% endif %}</span>
+          <div class="p-4 rounded-lg border text-xs font-bold flex items-center gap-2 shadow-sm {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
+            <span>{% if message.tags == 'error' %}{% else %}{% endif %}</span>
             <span>{{ message }}</span>
           </div>
         {% endfor %}
@@ -62,9 +62,9 @@
     {% endif %}
 
     <!-- Add New Book Form -->
-    <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+    <div class="p-6 sm:p-8 rounded-lg bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
       <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-        <span>➕ নতুন বই যুক্ত করুন</span>
+        <span> নতুন বই যুক্ত করুন</span>
       </h3>
 
       <form method="POST" enctype="multipart/form-data" class="space-y-4">
@@ -129,13 +129,13 @@
         </div>
 
         <button type="submit" class="px-6 py-3 rounded-xl bg-brand-primary hover:opacity-90 text-white font-bold text-xs shadow-md transition-all">
-          ✓ বই সেভ করুন
+           বই সেভ করুন
         </button>
       </form>
     </div>
 
     <!-- Existing Books Table -->
-    <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+    <div class="p-6 sm:p-8 rounded-lg bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
       <h3 class="text-base font-bold text-slate-900 dark:text-white">
         বর্তমান বইসমূহ ({{ books.count }})
       </h3>
@@ -159,7 +159,7 @@
                     {% if book.get_cover_url %}
                       <img src="{{ book.get_cover_url }}" alt="{{ book.title }}" class="w-full h-full object-cover">
                     {% else %}
-                      <span>📖</span>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                     {% endif %}
                   </div>
                   <div>
@@ -182,7 +182,7 @@
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="book_id" value="{{ book.id }}">
                     <button type="submit" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors">
-                      মুছুন 🗑️
+                      মুছুন
                     </button>
                   </form>
                 </td>

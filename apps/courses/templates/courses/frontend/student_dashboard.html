@@ -31,9 +31,9 @@
   }
 </style>
 
-<div 
-  x-data="{ 
-    sidebarOpen: false, 
+<div
+  x-data="{
+    sidebarOpen: false,
     activeTab: '{{ active_tab|default:'overview' }}',
     tabUrls: {
       'overview': '/dashboard/',
@@ -112,7 +112,7 @@
     qbBatchSelected: null,
     qbExamSelected: null,
     qbExamSyllabusTab: 'bio'
-  }" 
+  }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
   @switch-tab.window="switchTab($event.detail)"
@@ -120,19 +120,19 @@
 >
 
   <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div 
-    x-show="sidebarOpen" 
-    x-cloak 
-    @click="sidebarOpen = false" 
-    class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden transition-opacity"
+  <div
+    x-show="sidebarOpen"
+    x-cloak
+    @click="sidebarOpen = false"
+    class="fixed inset-0 z-40 bg-black/60  lg:hidden transition-opacity"
   ></div>
 
   <!-- ============================================================= -->
   <!-- LEFT SIDEBAR (Identical to Screenshots: Top Logo, Batch Dropdown, Clean Menu, User Footer) -->
   <!-- ============================================================= -->
-  <aside 
+  <aside
     :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-    class="fixed lg:sticky top-0 inset-y-0 left-0 z-50 w-[270px] bg-white dark:bg-[#0f172a] border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between transition-transform duration-300 ease-in-out h-screen max-h-screen overflow-hidden shadow-2xl lg:shadow-none shrink-0 select-none"
+    class="fixed lg:sticky top-0 inset-y-0 left-0 z-50 w-[270px] bg-white dark:bg-[#0f172a] border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between transition-transform duration-300 ease-in-out h-screen max-h-screen overflow-hidden shadow-sm lg:shadow-none shrink-0 select-none"
   >
     <!-- Top Header of Sidebar -->
     <div class="p-4 border-b border-slate-100 dark:border-slate-800/60 flex items-center justify-between gap-2">
@@ -141,7 +141,7 @@
         {% if tenant and tenant.get_logo_url %}
           <img src="{{ tenant.get_logo_url }}" alt="{{ tenant.name }}" class="h-8 max-h-8 object-contain">
         {% else %}
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-black text-sm shadow-sm">
+          <div class="w-8 h-8 rounded-xl    flex items-center justify-center text-white font-black text-sm shadow-sm">
             {{ tenant.name|default:"বি"|slice:":1"|upper }}
           </div>
           <span class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white truncate">
@@ -152,8 +152,8 @@
 
       <!-- Batch Selector Dropdown Pill -->
       <div class="flex items-center gap-1.5">
-        <button 
-          type="button" 
+        <button
+          type="button"
           @click="switchTab('profile')"
           class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center gap-1"
           title="ব্যাচ পরিবর্তন করুন"
@@ -163,25 +163,23 @@
         </button>
 
         <!-- Sidebar Collapse / Mobile Close Icon -->
-        <button 
-          type="button" 
+        <button
+          type="button"
           @click="sidebarOpen = false"
           class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer lg:hidden"
-        >
-          ✕
-        </button>
+         aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
     </div>
 
     <!-- Navigation Menu Items -->
     <div class="p-3.5 space-y-1.5 overflow-y-auto flex-1 custom-scrollbar">
-      
+
       <!-- 1. ড্যাশবোর্ড -->
-      <a 
+      <a
         href="/dashboard/"
-        @click.prevent="switchTab('overview')" 
+        @click.prevent="switchTab('overview')"
         :class="activeTab === 'overview' ? 'bg-[#eef8f2] dark:bg-emerald-950/40 text-[#0f432d] dark:text-emerald-300 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
-        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[14px] transition-all text-left cursor-pointer group"
+        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-orange-500 bg-orange-50 dark:bg-orange-950/30 group-hover:scale-110 transition-transform">
           <i class="fa-solid fa-shapes text-sm"></i>
@@ -190,11 +188,11 @@
       </a>
 
       <!-- 2. প্রশ্নব্যাংক / ভার্সিটি-খ-বিভাগ-পরিবর্তন -->
-      <a 
+      <a
         href="/dashboard/varsity-kha/"
-        @click.prevent="switchTab('question_bank')" 
+        @click.prevent="switchTab('question_bank')"
         :class="activeTab === 'question_bank' ? 'bg-[#eef8f2] dark:bg-emerald-950/40 text-[#0f432d] dark:text-emerald-300 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
-        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[14px] transition-all text-left cursor-pointer group"
+        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-amber-600 bg-amber-50 dark:bg-amber-950/30 group-hover:scale-110 transition-transform">
           <i class="fa-solid fa-box-archive text-sm"></i>
@@ -203,11 +201,11 @@
       </a>
 
       <!-- 3. অ্যাডমিশন -->
-      <a 
+      <a
         href="/dashboard/admission/"
-        @click.prevent="switchTab('admission')" 
+        @click.prevent="switchTab('admission')"
         :class="activeTab === 'admission' ? 'bg-[#eef8f2] dark:bg-emerald-950/40 text-[#0f432d] dark:text-emerald-300 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
-        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[14px] transition-all text-left cursor-pointer group"
+        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-amber-500 bg-amber-50 dark:bg-amber-950/30 group-hover:scale-110 transition-transform">
           <i class="fa-solid fa-clipboard-list text-sm"></i>
@@ -216,11 +214,11 @@
       </a>
 
       <!-- 4. পরীক্ষা -->
-      <a 
+      <a
         href="/dashboard/exams/"
-        @click.prevent="switchTab('exams')" 
+        @click.prevent="switchTab('exams')"
         :class="activeTab === 'exams' ? 'bg-[#eef8f2] dark:bg-emerald-950/40 text-[#0f432d] dark:text-emerald-300 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
-        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[14px] transition-all text-left cursor-pointer group"
+        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-rose-500 bg-rose-50 dark:bg-rose-950/30 group-hover:scale-110 transition-transform">
           <i class="fa-solid fa-pen-fancy text-sm"></i>
@@ -229,11 +227,11 @@
       </a>
 
       <!-- 5. বিদ্যাঙ্গন AI -->
-      <a 
+      <a
         href="/dashboard/ai/"
-        @click.prevent="switchTab('ai_tutor')" 
+        @click.prevent="switchTab('ai_tutor')"
         :class="activeTab === 'ai_tutor' ? 'bg-[#eef8f2] dark:bg-emerald-950/40 text-[#0f432d] dark:text-emerald-300 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
-        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[14px] transition-all text-left cursor-pointer group"
+        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-indigo-500 bg-indigo-50 dark:bg-indigo-950/30 group-hover:scale-110 transition-transform">
           <i class="fa-solid fa-robot text-sm"></i>
@@ -242,11 +240,11 @@
       </a>
 
       <!-- 6. হিস্ট্রি -->
-      <a 
+      <a
         href="/dashboard/history/"
-        @click.prevent="switchTab('history')" 
+        @click.prevent="switchTab('history')"
         :class="activeTab === 'history' ? 'bg-[#eef8f2] dark:bg-emerald-950/40 text-[#0f432d] dark:text-emerald-300 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
-        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[14px] transition-all text-left cursor-pointer group"
+        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-pink-500 bg-pink-50 dark:bg-pink-950/30 group-hover:scale-110 transition-transform">
           <i class="fa-solid fa-bookmark text-sm"></i>
@@ -255,11 +253,11 @@
       </a>
 
       <!-- 7. লিডারবোর্ড -->
-      <a 
+      <a
         href="/dashboard/leaderboard/"
-        @click.prevent="switchTab('leaderboard')" 
+        @click.prevent="switchTab('leaderboard')"
         :class="activeTab === 'leaderboard' ? 'bg-[#eef8f2] dark:bg-emerald-950/40 text-[#0f432d] dark:text-emerald-300 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
-        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[14px] transition-all text-left cursor-pointer group"
+        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-purple-600 bg-purple-50 dark:bg-purple-950/30 group-hover:scale-110 transition-transform">
           <i class="fa-solid fa-trophy text-sm"></i>
@@ -268,11 +266,11 @@
       </a>
 
       <!-- 8. প্রগ্রেস -->
-      <a 
+      <a
         href="/dashboard/progress/"
-        @click.prevent="switchTab('progress')" 
+        @click.prevent="switchTab('progress')"
         :class="activeTab === 'progress' ? 'bg-[#eef8f2] dark:bg-emerald-950/40 text-[#0f432d] dark:text-emerald-300 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
-        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[14px] transition-all text-left cursor-pointer group"
+        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 group-hover:scale-110 transition-transform">
           <i class="fa-solid fa-chart-simple text-sm"></i>
@@ -281,11 +279,11 @@
       </a>
 
       <!-- 9. প্রিমিয়াম / কোর্স -->
-      <a 
+      <a
         href="/dashboard/premium/"
-        @click.prevent="switchTab('premium')" 
+        @click.prevent="switchTab('premium')"
         :class="activeTab === 'premium' ? 'bg-[#eef8f2] dark:bg-emerald-950/40 text-[#0f432d] dark:text-emerald-300 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
-        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[14px] transition-all text-left cursor-pointer group"
+        class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-blue-600 bg-blue-50 dark:bg-blue-950/30 group-hover:scale-110 transition-transform">
           <i class="fa-solid fa-gem text-sm"></i>
@@ -300,11 +298,11 @@
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0 cursor-pointer" @click="switchTab('profile')">
           <!-- Avatar with Birthday/Cake Hat or Initial -->
-          <div class="relative w-10 h-10 rounded-full bg-gradient-to-tr from-sky-400 via-indigo-500 to-emerald-400 p-0.5 shrink-0 shadow-sm">
+          <div class="relative w-10 h-10 rounded-full     p-0.5 shrink-0 shadow-sm">
             <div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-xs font-black text-slate-800 dark:text-white">
               {{ user.first_name|default:user.email|slice:":1"|upper }}
             </div>
-            <span class="absolute -top-1 -right-1 text-xs">🎂</span>
+            <span class="absolute -top-1 -right-1 text-xs"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
           </div>
           <!-- Name & Batch -->
           <div class="min-w-0 truncate">
@@ -318,8 +316,8 @@
         </div>
 
         <!-- Gear / Settings Icon -->
-        <button 
-          type="button" 
+        <button
+          type="button"
           @click="switchTab('profile')"
           class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
           title="প্রোফাইল সেটিংস"
@@ -336,12 +334,12 @@
   <div class="flex-1 flex flex-col min-w-0 min-h-screen">
 
     <!-- Top App Bar (Header with Title, Streak, Points, Bell, Dark Mode) -->
-    <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-xs">
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#0f172a]/95  border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-xs">
       <!-- Left: Mobile Drawer Button & Dynamic Page Title -->
       <div class="flex items-center gap-3">
-        <button 
-          type="button" 
-          @click="sidebarOpen = true" 
+        <button
+          type="button"
+          @click="sidebarOpen = true"
           class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         >
           <i class="fa-solid fa-bars text-sm"></i>
@@ -365,13 +363,13 @@
       <div class="flex items-center gap-2 sm:gap-4 text-xs font-bold text-slate-600 dark:text-slate-300">
         <!-- Streak -->
         <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
-          <span>🔥</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span class="font-extrabold">{{ streak_count|default:0 }}</span>
         </div>
 
         <!-- Points / Coins -->
         <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
-          <span class="text-amber-500">⭐</span>
+          <span class="text-amber-500"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>
           <span class="font-extrabold">{{ points_count|default:0 }} পয়েন্ট</span>
         </div>
 
@@ -382,8 +380,8 @@
         </button>
 
         <!-- Dark / Light Theme Toggle -->
-        <button 
-          type="button" 
+        <button
+          type="button"
           @click="isDark = !isDark; if(isDark){ document.documentElement.classList.add('dark'); localStorage.theme='dark'; } else { document.documentElement.classList.remove('dark'); localStorage.theme='light'; }"
           class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
           title="থিম পরিবর্তন"
@@ -401,21 +399,21 @@
       <!-- TAB 1: ড্যাশবোর্ড (OVERVIEW) — EXACT MATCH TO SCREENSHOT 1 -->
       <!-- ============================================================= -->
       <div x-show="activeTab === 'overview'" class="space-y-6">
-        
+
         <!-- Two Column Layout: Main Feed (col-span-8) + Right Widgets (col-span-4) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
+
           <!-- LEFT / MAIN FEED COLUMN (8 Cols) -->
           <div class="lg:col-span-8 space-y-5">
-            
+
             <!-- 1. TOP 4 ACTION CARDS (3D SVG Illustrations) -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-              
+
               <!-- Card 1: প্রশ্নব্যাংক / ভার্সিটি-খ-বিভাগ-পরিবর্তন -->
-              <a 
-                href="/dashboard/varsity-kha/" 
+              <a
+                href="/dashboard/varsity-kha/"
                 @click.prevent="switchTab('question_bank')"
-                class="group p-4 sm:p-5 rounded-2xl bg-[#fef8ed] dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col items-center justify-center text-center cursor-pointer"
+                class="group p-4 sm:p-5 rounded-lg bg-[#fef8ed] dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col items-center justify-center text-center cursor-pointer"
               >
                 <!-- 3D Cardboard Archive Box SVG -->
                 <div class="w-14 h-14 sm:w-16 sm:h-16 mb-2 group-hover:scale-105 transition-transform">
@@ -450,10 +448,10 @@
               </a>
 
               <!-- Card 2: পরীক্ষা -->
-              <a 
-                href="/dashboard/exams/" 
+              <a
+                href="/dashboard/exams/"
                 @click.prevent="switchTab('exams')"
-                class="group p-4 sm:p-5 rounded-2xl bg-[#fef2f2] dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/40 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col items-center justify-center text-center cursor-pointer"
+                class="group p-4 sm:p-5 rounded-lg bg-[#fef2f2] dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/40 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col items-center justify-center text-center cursor-pointer"
               >
                 <!-- 3D Pencil & Notebook SVG -->
                 <div class="w-14 h-14 sm:w-16 sm:h-16 mb-2 group-hover:scale-105 transition-transform">
@@ -490,10 +488,10 @@
               </a>
 
               <!-- Card 3: অ্যাডমিশন -->
-              <a 
-                href="/dashboard/admission/" 
+              <a
+                href="/dashboard/admission/"
                 @click.prevent="switchTab('admission')"
-                class="group p-4 sm:p-5 rounded-2xl bg-[#fffbeb] dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col items-center justify-center text-center cursor-pointer"
+                class="group p-4 sm:p-5 rounded-lg bg-[#fffbeb] dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col items-center justify-center text-center cursor-pointer"
               >
                 <!-- 3D Clipboard SVG -->
                 <div class="w-14 h-14 sm:w-16 sm:h-16 mb-2 group-hover:scale-105 transition-transform">
@@ -526,10 +524,10 @@
               </a>
 
               <!-- Card 4: বিদ্যাঙ্গন AI -->
-              <a 
-                href="/dashboard/ai/" 
+              <a
+                href="/dashboard/ai/"
                 @click.prevent="switchTab('ai_tutor')"
-                class="group p-4 sm:p-5 rounded-2xl bg-[#f5f3ff] dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col items-center justify-center text-center cursor-pointer"
+                class="group p-4 sm:p-5 rounded-lg bg-[#f5f3ff] dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col items-center justify-center text-center cursor-pointer"
               >
                 <!-- 3D Cute Robot SVG -->
                 <div class="w-14 h-14 sm:w-16 sm:h-16 mb-2 group-hover:scale-105 transition-transform animate-float-slow">
@@ -568,13 +566,13 @@
 
             <!-- 2. INCOMPLETE EXAM ALERT BANNER -->
             {% if incomplete_exam_data %}
-              <div 
+              <div
                 @click="window.location.href = '{{ incomplete_exam_data.url }}'"
-                class="p-4 sm:p-4.5 rounded-2xl bg-[#fef2f2] dark:bg-rose-950/25 border border-rose-200/90 dark:border-rose-900/40 flex items-center justify-between gap-4 cursor-pointer hover:shadow-md transition-all group"
+                class="p-4 sm:p-4.5 rounded-lg bg-[#fef2f2] dark:bg-rose-950/25 border border-rose-200/90 dark:border-rose-900/40 flex items-center justify-between gap-4 cursor-pointer hover:shadow-md transition-all group"
               >
                 <div class="flex items-center gap-3.5 min-w-0">
                   <!-- Red pencil round icon -->
-                  <div class="w-10 h-10 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-base shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+                  <div class="w-10 h-10 rounded-lg bg-rose-500 text-white flex items-center justify-center text-base shadow-sm shrink-0 group-hover:scale-105 transition-transform">
                     <i class="fa-solid fa-pen text-sm"></i>
                   </div>
                   <div class="min-w-0">
@@ -589,7 +587,7 @@
 
                 <div class="flex items-center gap-2.5 shrink-0">
                   <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-white/90 dark:bg-slate-900 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 flex items-center gap-1 shadow-2xs">
-                    <span>⏱️</span>
+                    <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                     <span>{{ incomplete_exam_data.time_str }}</span>
                   </span>
                   <span class="text-rose-400 group-hover:translate-x-1 transition-transform font-bold text-sm">
@@ -605,8 +603,8 @@
                 <h2 class="font-black text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">
                   আজকের পরীক্ষা
                 </h2>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="activeTab = 'exams'"
                   class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
                 >
@@ -618,11 +616,11 @@
               <!-- List of Today's Exams -->
               <div class="space-y-3">
                 {% for exam_item in today_exams_data %}
-                  <div 
+                  <div
                     onclick="window.location.href='{% if exam_item.has_attempted %}{{ exam_item.result_url }}{% else %}{{ exam_item.get_absolute_url }}{% endif %}'"
-                    class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-xs hover:shadow-lg hover:border-emerald-500/50 hover:-translate-y-0.5 transition-all space-y-3 cursor-pointer group"
+                    class="p-4 sm:p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-xs hover:shadow-lg hover:border-emerald-500/50 hover:-translate-y-0.5 transition-all space-y-3 cursor-pointer group"
                   >
-                    
+
                     <!-- Batch Badge & Duration Row -->
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800/40 group-hover:border-emerald-500/30 transition-colors">
@@ -676,13 +674,13 @@
 
                   </div>
                 {% empty %}
-                  <div class="p-8 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 text-center space-y-3">
-                    <div class="text-3xl">📝</div>
+                  <div class="p-8 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 text-center space-y-3">
+                    <div class="text-3xl"></div>
                     <p class="font-bold text-sm text-slate-600 dark:text-slate-300">
                       আজকের জন্য কোনো পরীক্ষা নির্ধারিত নেই।
                     </p>
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       @click="activeTab = 'question_bank'"
                       class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-all"
                     >
@@ -697,9 +695,9 @@
 
           <!-- RIGHT SIDEBAR COLUMN (4 Cols: Leaderboard & Onboarding Checklist) -->
           <div class="lg:col-span-4 space-y-5">
-            
+
             <!-- WIDGET 1: লিডারবোর্ড | আয়রন লীগ -->
-            <div class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-xs relative overflow-hidden space-y-4">
+            <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-xs relative overflow-hidden space-y-4">
               <!-- Top Row -->
               <div class="flex items-center justify-between">
                 <h3 class="font-black text-sm text-slate-900 dark:text-white">
@@ -725,7 +723,7 @@
                 <!-- 1st Rank Placeholder (Taller) -->
                 <div class="flex flex-col items-center gap-1">
                   <div class="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-300 dark:border-amber-700 flex items-center justify-center text-amber-600 font-bold text-sm shadow-xs">
-                    👑
+
                   </div>
                   <div class="w-14 h-12 rounded-t-lg bg-amber-100/60 dark:bg-amber-900/30 flex items-center justify-center text-xs font-black text-amber-600">
                     ১ম
@@ -744,18 +742,18 @@
               </div>
 
               <!-- Center Prompt Box -->
-              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-center space-y-2">
+              <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-center space-y-2">
                 <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-600 mx-auto flex items-center justify-center text-sm">
-                  ⭐
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>
                 </div>
                 <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">
-                  তোমার র‍্যাংক দেখো
+                  তোমার র্যাংক দেখো
                 </h4>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                   একটি পরীক্ষা দিলে লিডারবোর্ড আনলক হবে
                 </p>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="activeTab = 'exams'"
                   class="w-full py-2.5 rounded-xl bg-[#135439] hover:bg-[#0e3f2b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer"
                 >
@@ -765,7 +763,7 @@
             </div>
 
             <!-- WIDGET 2: তোমার সেটআপ সম্পূর্ণ করো -->
-            <div class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+            <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
               <h3 class="font-black text-sm text-slate-900 dark:text-white">
                 তোমার সেটআপ সম্পূর্ণ করো
               </h3>
@@ -776,7 +774,7 @@
                   <span class="text-amber-600 dark:text-amber-400">{{ setup_percent }}% সম্পন্ন — চালিয়ে যাও!</span>
                 </div>
                 <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 rounded-full transition-all duration-500" style="width: {{ setup_percent }}%;"></div>
+                  <div class="h-full    rounded-full transition-all duration-500" style="width: {{ setup_percent }}%;"></div>
                 </div>
               </div>
 
@@ -786,22 +784,22 @@
                 <div class="space-y-2">
                   <div class="flex items-center gap-2.5 cursor-pointer" @click="switchTab('profile')">
                     <span class="w-4 h-4 rounded-full border-2 {% if setup_checks.profile %}border-emerald-500 bg-emerald-500 text-white flex items-center justify-center text-[9px]{% else %}border-slate-300 dark:border-slate-600{% endif %}">
-                      {% if setup_checks.profile %}✓{% endif %}
+                      {% if setup_checks.profile %}{% endif %}
                     </span>
                     <span class="{% if setup_checks.profile %}line-through text-slate-400{% endif %}">প্রোফাইল সম্পূর্ণ করো</span>
                   </div>
-                  
+
                   <!-- Sub checks -->
                   <div class="pl-6 space-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                     <div class="flex items-center gap-2">
                       <span class="w-3 h-3 rounded-full border {% if setup_checks.institution %}border-emerald-500 bg-emerald-500 text-white flex items-center justify-center text-[7px]{% else %}border-slate-300 dark:border-slate-600{% endif %}">
-                        {% if setup_checks.institution %}✓{% endif %}
+                        {% if setup_checks.institution %}{% endif %}
                       </span>
                       <span>জেন্ডার ও প্রতিষ্ঠান নির্বাচন করো</span>
                     </div>
                     <div class="flex items-center gap-2">
                       <span class="w-3 h-3 rounded-full border {% if setup_checks.avatar %}border-emerald-500 bg-emerald-500 text-white flex items-center justify-center text-[7px]{% else %}border-slate-300 dark:border-slate-600{% endif %}">
-                        {% if setup_checks.avatar %}✓{% endif %}
+                        {% if setup_checks.avatar %}{% endif %}
                       </span>
                       <span>তোমার অ্যাভাটার বানাও</span>
                     </div>
@@ -811,7 +809,7 @@
                 <!-- Check 2: ২টি মক পরীক্ষা -->
                 <div class="flex items-center gap-2.5 cursor-pointer" @click="activeTab = 'exams'">
                   <span class="w-4 h-4 rounded-full border-2 {% if setup_checks.mock_exams %}border-emerald-500 bg-emerald-500 text-white flex items-center justify-center text-[9px]{% else %}border-slate-300 dark:border-slate-600{% endif %}">
-                    {% if setup_checks.mock_exams %}✓{% endif %}
+                    {% if setup_checks.mock_exams %}{% endif %}
                   </span>
                   <span class="{% if setup_checks.mock_exams %}line-through text-slate-400{% endif %}">২টি মক পরীক্ষা দাও</span>
                 </div>
@@ -819,7 +817,7 @@
                 <!-- Check 3: ৩টি দ্রুত প্র্যাকটিস -->
                 <div class="flex items-center gap-2.5 cursor-pointer" @click="activeTab = 'question_bank'">
                   <span class="w-4 h-4 rounded-full border-2 {% if setup_checks.practice_exams %}border-emerald-500 bg-emerald-500 text-white flex items-center justify-center text-[9px]{% else %}border-slate-300 dark:border-slate-600{% endif %}">
-                    {% if setup_checks.practice_exams %}✓{% endif %}
+                    {% if setup_checks.practice_exams %}{% endif %}
                   </span>
                   <span class="{% if setup_checks.practice_exams %}line-through text-slate-400{% endif %}">৩টি দ্রুত প্র্যাকটিস করো</span>
                 </div>
@@ -835,29 +833,29 @@
       <!-- ============================================================= -->
       <!-- TAB 2: প্রশ্নব্যাংক (QUESTION BANK) -->
       <div x-show="activeTab === 'question_bank'" x-cloak class="w-full flex flex-col gap-6">
-        
+
         <!-- Filter Tabs & Search Bar Row (Full Width Stacked Row) -->
         <div class="w-full flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-slate-800/80">
           <!-- Filter Tabs -->
-          <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold shadow-xs shrink-0">
-            <button 
-              type="button" 
+          <div class="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shadow-xs shrink-0">
+            <button
+              type="button"
               @click="qbFilter = 'model_test'; selectedInstGroup = null; selectedSubjectGroup = null; qbBatchSelected = null;"
               :class="qbFilter === 'model_test' ? 'bg-[#135439] text-white shadow-xs font-extrabold' : 'text-slate-600 dark:text-slate-400 font-semibold'"
               class="px-5 py-2.5 rounded-xl transition-all cursor-pointer"
             >
               মডেল টেস্ট
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               @click="qbFilter = 'institution'; selectedInstGroup = null; selectedSubjectGroup = null; qbBatchSelected = null;"
               :class="qbFilter === 'institution' ? 'bg-[#135439] text-white shadow-xs font-extrabold' : 'text-slate-600 dark:text-slate-400 font-semibold'"
               class="px-5 py-2.5 rounded-xl transition-all cursor-pointer"
             >
               প্রতিষ্ঠান ভিত্তিক
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               @click="qbFilter = 'subject'; selectedInstGroup = null; selectedSubjectGroup = null; qbBatchSelected = null;"
               :class="qbFilter === 'subject' ? 'bg-[#135439] text-white shadow-xs font-extrabold' : 'text-slate-600 dark:text-slate-400 font-semibold'"
               class="px-5 py-2.5 rounded-xl transition-all cursor-pointer"
@@ -869,18 +867,18 @@
           <!-- Search Input -->
           <div class="relative w-full md:w-80">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input 
-              type="text" 
+            <input
+              type="text"
               x-model="qbExamSearch"
-              placeholder="প্রশ্নব্যাংক খুঁজুন..." 
-              class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 shadow-2xs"
+              placeholder="প্রশ্নব্যাংক খুঁজুন..."
+              class="w-full pl-9 pr-4 py-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 shadow-2xs"
             >
           </div>
         </div>
 
         <!-- 1. MODEL TEST SUB-TAB (3-TIER FLOW: SCREENSHOT 1 -> 2 -> 3) -->
         <div x-show="qbFilter === 'model_test' && !selectedInstGroup" class="w-full space-y-6">
-          
+
           <!-- ======================================================= -->
           <!-- TIER 1: GRADIENT BATCH CARDS (USER UPLOADED IMAGE 1) -->
           <!-- ======================================================= -->
@@ -891,20 +889,20 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
               {% for grp in model_test_exam_groups %}
-                  <div 
+                  <div
                     @click="qbBatchSelected = { title: '{{ grp.title }}', slug: '{{ grp.slug }}', desc: '{{ grp.description }}' };"
-                    class="group relative h-48 rounded-3xl p-5 text-white shadow-md hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col justify-between {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'red' %}bg-gradient-to-br from-[#c81e2b] via-[#ad1924] to-[#820e17]{% elif grp.gradient_color == 'teal' %}bg-gradient-to-br from-[#0d9488] via-[#0f766e] to-[#115e59]{% elif grp.gradient_color == 'blue' %}bg-gradient-to-br from-[#1d4ed8] via-[#1e40af] to-[#172554]{% elif grp.gradient_color == 'orange' %}bg-gradient-to-br from-[#ea580c] via-[#c2410c] to-[#9a3412]{% elif grp.gradient_color == 'purple' %}bg-gradient-to-br from-[#9333ea] via-[#7e22ce] to-[#581c87]{% elif grp.gradient_color == 'green' %}bg-gradient-to-br from-[#16a34a] via-[#15803d] to-[#166534]{% else %}bg-gradient-to-br from-[#0284c7] via-[#0369a1] to-[#075985]{% endif %}{% else %}bg-slate-900 border border-slate-700/50{% endif %}"
+                    class="group relative h-48 rounded-lg p-5 text-white shadow-md hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col justify-between {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'red' %}   {% elif grp.gradient_color == 'teal' %}   {% elif grp.gradient_color == 'blue' %}   {% elif grp.gradient_color == 'orange' %}   {% elif grp.gradient_color == 'purple' %}   {% elif grp.gradient_color == 'green' %}   {% else %}   {% endif %}{% else %}bg-slate-900 border border-slate-700/50{% endif %}"
                   >
                     {% if grp.get_thumbnail_url %}
                       <!-- Uploaded Thumbnail Image Banner -->
                       <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-0">
                       <!-- Dark Gradient Overlay for Maximum Readability -->
-                      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/50 to-slate-950/30 z-0"></div>
+                      <div class="absolute inset-0     z-0"></div>
                     {% endif %}
 
                     <div class="flex items-center justify-between z-10 relative">
                       <span class="text-xs font-bold opacity-90 drop-shadow-sm">{{ grp.stream_target|title }}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 backdrop-blur-md text-white flex items-center gap-1 shadow-sm">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20  text-white flex items-center gap-1 shadow-sm">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span>@ Live</span>
                       </span>
@@ -921,8 +919,8 @@
                     </div>
                   </div>
               {% empty %}
-                <div class="col-span-full p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-                  <span class="text-3xl block mb-2">📋</span>
+                <div class="col-span-full p-12 text-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                   <p class="font-extrabold text-sm text-slate-700 dark:text-slate-200">কোনো মডেল টেস্ট পাওয়া যায়নি</p>
                   <p class="text-xs text-slate-400 mt-1">অ্যাডমিন থেকে মডেল টেস্ট সিরিজ তৈরি করলে এখানে প্রদর্শিত হবে।</p>
                 </div>
@@ -937,10 +935,10 @@
             <!-- Header with Back Button & Batch Title -->
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <button 
-                  type="button" 
-                  @click="qbBatchSelected = null" 
-                  class="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors"
+                <button
+                  type="button"
+                  @click="qbBatchSelected = null"
+                  class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors"
                 >
                   <i class="fa-solid fa-arrow-left text-sm"></i>
                 </button>
@@ -958,43 +956,43 @@
             <!-- Search for exams input -->
             <div class="relative w-full">
               <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input 
-                type="text" 
-                x-model="qbExamSearch" 
-                placeholder="Search for exams..." 
-                class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+              <input
+                type="text"
+                x-model="qbExamSearch"
+                placeholder="Search for exams..."
+                class="w-full pl-11 pr-4 py-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
               >
             </div>
 
-            <!-- Filter Pills Row: [সাম্প্রতিক] [আপকামিং] [আগের পরীক্ষা] [সব] + [📅 রুটিন] -->
+            <!-- Filter Pills Row: [সাম্প্রতিক] [আপকামিং] [আগের পরীক্ষা] [সব] + [ রুটিন] -->
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="examFilter = 'recent'"
                   :class="examFilter === 'recent' ? 'bg-[#135439] text-white shadow-xs' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'"
                   class="px-4 py-2 rounded-full transition-all cursor-pointer font-bold"
                 >
                   সাম্প্রতিক
                 </button>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="examFilter = 'upcoming'"
                   :class="examFilter === 'upcoming' ? 'bg-[#135439] text-white shadow-xs' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'"
                   class="px-4 py-2 rounded-full transition-all cursor-pointer font-bold"
                 >
                   আপকামিং
                 </button>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="examFilter = 'past'"
                   :class="examFilter === 'past' ? 'bg-[#135439] text-white shadow-xs' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'"
                   class="px-4 py-2 rounded-full transition-all cursor-pointer font-bold"
                 >
                   আগের পরীক্ষা
                 </button>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="examFilter = 'all'"
                   :class="examFilter === 'all' ? 'bg-[#135439] text-white shadow-xs' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'"
                   class="px-4 py-2 rounded-full transition-all cursor-pointer font-bold"
@@ -1004,8 +1002,8 @@
               </div>
 
               <!-- Routine Button -->
-              <button 
-                type="button" 
+              <button
+                type="button"
                 class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-colors flex items-center gap-1.5"
               >
                 <i class="fa-regular fa-calendar-days text-emerald-600"></i>
@@ -1017,10 +1015,10 @@
             <!-- Exam Cards Grid (Screenshot 2 Layout with dynamic filters) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               {% for exam_item in today_exams_data %}
-                <div 
+                <div
                   x-show="isExamVisible('{{ exam_item.filter_type }}', '{{ exam_item.title|escapejs }}', [{% for s in exam_item.group_slugs %}'{{ s }}'{% if not forloop.last %},{% endif %}{% endfor %}])"
                   @click="qbExamSelected = { title: '{{ exam_item.title|escapejs }}', slug: '{{ exam_item.slug }}', dur: '{{ exam_item.duration_str }}', q: '{{ exam_item.questions_count }}', m: '{{ exam_item.total_marks }}', top: '{{ exam_item.top_mark }}', url: '{{ exam_item.get_absolute_url }}', has_attempted: {{ exam_item.has_attempted|yesno:'true,false' }}, result_url: '{{ exam_item.result_url|default:'' }}' };"
-                  class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800/90 shadow-2xs hover:shadow-md hover:border-emerald-500/50 transition-all space-y-4 cursor-pointer group"
+                  class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800/90 shadow-2xs hover:shadow-md hover:border-emerald-500/50 transition-all space-y-4 cursor-pointer group"
                 >
                   <!-- Top Row: Badge & Top Mark -->
                   <div class="flex items-center justify-between gap-2">
@@ -1067,10 +1065,10 @@
             <!-- Header with Back Button & Exam Title -->
             <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
               <div class="flex items-center gap-3">
-                <button 
-                  type="button" 
-                  @click="qbExamSelected = null" 
-                  class="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors"
+                <button
+                  type="button"
+                  @click="qbExamSelected = null"
+                  class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors"
                 >
                   <i class="fa-solid fa-arrow-left text-sm"></i>
                 </button>
@@ -1086,24 +1084,24 @@
             </div>
 
             <!-- Exam Stats Bar (Exact from Screenshot 3) -->
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-8 text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 bg-white dark:bg-[#0f172a] p-4 rounded-3xl border border-slate-200/90 dark:border-slate-800">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-8 text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 bg-white dark:bg-[#0f172a] p-4 rounded-lg border border-slate-200/90 dark:border-slate-800">
               <div class="flex items-center gap-2">
-                <span class="text-rose-500">⏱️</span>
+                <span class="text-rose-500"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                 <span x-text="qbExamSelected ? qbExamSelected.dur : '১ ঘণ্টা'"></span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="text-emerald-500">📝</span>
+                <span class="text-emerald-500"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
                 <span x-text="qbExamSelected ? qbExamSelected.q + ' টি প্রশ্ন' : '১০০ টি প্রশ্ন'"></span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="text-amber-500">🎯</span>
+                <span class="text-amber-500"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                 <span x-text="qbExamSelected ? 'মার্কস - ' + qbExamSelected.m : 'মার্কস - ১০০'"></span>
               </div>
             </div>
 
             <!-- Two-Column Layout: Left Syllabus + Right Leaderboard (Screenshot 3) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              
+
               <!-- Left Column: Syllabus Topics & Start Exam Button (7 Cols) -->
               <div class="lg:col-span-7 space-y-4">
                 <h3 class="font-black text-sm text-slate-900 dark:text-white">
@@ -1111,9 +1109,9 @@
                 </h3>
 
                 <!-- Accordion 1: Biology -->
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] overflow-hidden shadow-2xs">
-                  <button 
-                    type="button" 
+                <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] overflow-hidden shadow-2xs">
+                  <button
+                    type="button"
                     @click="qbExamSyllabusTab = (qbExamSyllabusTab === 'bio' ? '' : 'bio')"
                     class="w-full p-4 flex items-center justify-between text-left font-bold text-xs sm:text-sm"
                   >
@@ -1138,9 +1136,9 @@
                 </div>
 
                 <!-- Accordion 2: Chemistry -->
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] overflow-hidden shadow-2xs">
-                  <button 
-                    type="button" 
+                <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] overflow-hidden shadow-2xs">
+                  <button
+                    type="button"
                     @click="qbExamSyllabusTab = (qbExamSyllabusTab === 'chem' ? '' : 'chem')"
                     class="w-full p-4 flex items-center justify-between text-left font-bold text-xs sm:text-sm"
                   >
@@ -1162,9 +1160,9 @@
 
                 <!-- Big Green Action Button: প্র্যাকটিস পরীক্ষা দাও (Screenshot 3) -->
                 <div class="pt-4">
-                  <a 
+                  <a
                     :href="qbExamSelected ? (qbExamSelected.has_attempted ? qbExamSelected.result_url : qbExamSelected.url) : '/exams/Admission-English-Test-01/'"
-                    class="w-full block py-4 rounded-2xl bg-[#135439] hover:bg-[#0e3f2b] text-white text-center font-extrabold text-sm sm:text-base shadow-md transition-all cursor-pointer"
+                    class="w-full block py-4 rounded-lg bg-[#135439] hover:bg-[#0e3f2b] text-white text-center font-extrabold text-sm sm:text-base shadow-md transition-all cursor-pointer"
                   >
                     <span x-show="!qbExamSelected || !qbExamSelected.has_attempted">প্র্যাকটিস পরীক্ষা দাও</span>
                     <span x-show="qbExamSelected && qbExamSelected.has_attempted" x-cloak>ফলাফল দেখুন</span>
@@ -1173,7 +1171,7 @@
               </div>
 
               <!-- Right Column: Final Leaderboard (Screenshot 3) (5 Cols) -->
-              <div class="lg:col-span-5 p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
+              <div class="lg:col-span-5 p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
                 <div class="flex items-center justify-between">
                   <h4 class="font-black text-sm text-slate-900 dark:text-white">
                     লিডারবোর্ড
@@ -1184,25 +1182,25 @@
                 </div>
                 <div class="flex items-center justify-between text-xs text-slate-500 font-bold border-b border-slate-100 dark:border-slate-800 pb-2">
                   <span class="text-emerald-600 font-extrabold">ফাইনাল লিডারবোর্ড</span>
-                  <span>👥 ১৯২ জন পরীক্ষার্থী</span>
+                  <span> ১৯২ জন পরীক্ষার্থী</span>
                 </div>
 
                 <!-- Top 7 Students List with 1st, 2nd, 3rd Badges (Screenshot 3 Matching Layout) -->
                 <div class="space-y-2.5">
                   {% for student in leaderboard_top_students %}
-                    <div class="flex items-center justify-between p-2.5 rounded-2xl {% if forloop.counter == 1 %}bg-amber-50/70 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-800/40 shadow-2xs{% elif forloop.counter == 2 %}bg-slate-100/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-700/40{% elif forloop.counter == 3 %}bg-orange-50/60 dark:bg-orange-950/20 border-orange-200/70 dark:border-orange-800/40{% else %}bg-slate-50/70 dark:bg-slate-900/60 border-slate-100 dark:border-slate-800{% endif %} border text-xs transition-all hover:scale-[1.01]">
+                    <div class="flex items-center justify-between p-2.5 rounded-lg {% if forloop.counter == 1 %}bg-amber-50/70 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-800/40 shadow-2xs{% elif forloop.counter == 2 %}bg-slate-100/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-700/40{% elif forloop.counter == 3 %}bg-orange-50/60 dark:bg-orange-950/20 border-orange-200/70 dark:border-orange-800/40{% else %}bg-slate-50/70 dark:bg-slate-900/60 border-slate-100 dark:border-slate-800{% endif %} border text-xs transition-all hover:scale-[1.01]">
                       <!-- Avatar & Name -->
                       <div class="flex items-center gap-3 min-w-0">
                         <div class="relative shrink-0">
-                          <div class="w-8 h-8 rounded-full font-black text-xs flex items-center justify-center shadow-xs {% if forloop.counter == 1 %}bg-gradient-to-tr from-amber-400 via-amber-300 to-yellow-200 text-amber-950 ring-2 ring-amber-400 ring-offset-1{% elif forloop.counter == 2 %}bg-gradient-to-tr from-slate-200 via-slate-300 to-slate-400 text-slate-900 ring-2 ring-slate-300 ring-offset-1{% elif forloop.counter == 3 %}bg-gradient-to-tr from-amber-700 via-orange-600 to-amber-500 text-white ring-2 ring-amber-600 ring-offset-1{% else %}bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200{% endif %}">
+                          <div class="w-8 h-8 rounded-full font-black text-xs flex items-center justify-center shadow-xs {% if forloop.counter == 1 %}    text-amber-950 ring-2 ring-amber-400 ring-offset-1{% elif forloop.counter == 2 %}    text-slate-900 ring-2 ring-slate-300 ring-offset-1{% elif forloop.counter == 3 %}    text-white ring-2 ring-amber-600 ring-offset-1{% else %}bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200{% endif %}">
                             {{ student.initial }}
                           </div>
                           {% if forloop.counter == 1 %}
-                            <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm">🥇</span>
+                            <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
                           {% elif forloop.counter == 2 %}
-                            <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm">🥈</span>
+                            <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
                           {% elif forloop.counter == 3 %}
-                            <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm">🥉</span>
+                            <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
                           {% endif %}
                         </div>
                         <div class="min-w-0 truncate">
@@ -1216,17 +1214,17 @@
                       <!-- 1st, 2nd, 3rd Rank Badges -->
                       <div class="shrink-0">
                         {% if forloop.counter == 1 %}
-                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-amber-400 to-yellow-300 text-amber-950 shadow-xs border border-amber-300/80">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black    text-amber-950 shadow-xs border border-amber-300/80">
                             <i class="fa-solid fa-crown text-[10px]"></i>
                             <span>1st</span>
                           </span>
                         {% elif forloop.counter == 2 %}
-                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-slate-200 to-slate-300 text-slate-800 shadow-xs border border-slate-300">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black    text-slate-800 shadow-xs border border-slate-300">
                             <i class="fa-solid fa-medal text-[10px] text-slate-600"></i>
                             <span>2nd</span>
                           </span>
                         {% elif forloop.counter == 3 %}
-                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-amber-600 to-orange-500 text-white shadow-xs border border-amber-500">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black    text-white shadow-xs border border-amber-500">
                             <i class="fa-solid fa-award text-[10px]"></i>
                             <span>3rd</span>
                           </span>
@@ -1249,7 +1247,7 @@
 
         <!-- 2. INSTITUTIONAL SUB-TAB -->
         <div x-show="qbFilter === 'institution'" class="w-full space-y-6">
-          
+
           <!-- Institution Cards Grid -->
           <div x-show="!selectedInstGroup" class="space-y-4">
             <div>
@@ -1261,17 +1259,17 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
               {% for grp in institutional_exam_groups %}
-                <div 
-                  @click="selectedInstGroup = { title: `{{ grp.title|escapejs }}`, desc: `{{ grp.description|escapejs }}`, slug: '{{ grp.slug }}', logo: `{{ grp.institution_logo|default:'🏛️'|escapejs }}`, exams: [{% for e in grp.exams.all %}{% if e.is_published %}{ id: {{ e.id }}, title: `{{ e.title|escapejs }}`, dur: '{{ e.duration_minutes }} মিনিট', q: '{{ e.questions_count }} টি প্রশ্ন', m: '{{ e.calculated_total_marks }} মার্কস', url: '{{ e.get_absolute_url }}' }{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}] }"
-                  class="group relative h-48 rounded-3xl p-5 text-white shadow-md hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col items-center justify-center text-center gap-3 {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'rose' or grp.gradient_color == 'red' %}bg-gradient-to-br from-rose-600 to-pink-700{% elif grp.gradient_color == 'sky' or grp.gradient_color == 'blue' %}bg-gradient-to-br from-sky-500 to-blue-600{% elif grp.gradient_color == 'purple' %}bg-gradient-to-br from-purple-600 to-indigo-700{% elif grp.gradient_color == 'amber' or grp.gradient_color == 'orange' %}bg-gradient-to-br from-amber-500 to-orange-600{% elif grp.gradient_color == 'emerald' or grp.gradient_color == 'green' %}bg-gradient-to-br from-emerald-500 to-teal-700{% else %}bg-gradient-to-br from-teal-500 to-cyan-700{% endif %}{% else %}bg-slate-900 border border-slate-700/50{% endif %}"
+                <div
+                  @click="selectedInstGroup = { title: `{{ grp.title|escapejs }}`, desc: `{{ grp.description|escapejs }}`, slug: '{{ grp.slug }}', logo: `{{ grp.institution_logo|default:''|escapejs }}`, exams: [{% for e in grp.exams.all %}{% if e.is_published %}{ id: {{ e.id }}, title: `{{ e.title|escapejs }}`, dur: '{{ e.duration_minutes }} মিনিট', q: '{{ e.questions_count }} টি প্রশ্ন', m: '{{ e.calculated_total_marks }} মার্কস', url: '{{ e.get_absolute_url }}' }{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}] }"
+                  class="group relative h-48 rounded-lg p-5 text-white shadow-md hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col items-center justify-center text-center gap-3 {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'rose' or grp.gradient_color == 'red' %}  {% elif grp.gradient_color == 'sky' or grp.gradient_color == 'blue' %}  {% elif grp.gradient_color == 'purple' %}  {% elif grp.gradient_color == 'amber' or grp.gradient_color == 'orange' %}  {% elif grp.gradient_color == 'emerald' or grp.gradient_color == 'green' %}  {% else %}  {% endif %}{% else %}bg-slate-900 border border-slate-700/50{% endif %}"
                 >
                   {% if grp.get_thumbnail_url %}
                     <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-0">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/50 to-slate-950/30 z-0"></div>
+                    <div class="absolute inset-0     z-0"></div>
                   {% endif %}
                   <!-- Monogram Circle -->
                   <div class="w-14 h-14 rounded-full bg-white shadow-md flex items-center justify-center text-2xl group-hover:scale-110 transition-transform z-10 relative">
-                    <span>{{ grp.institution_logo|default:"🏛️" }}</span>
+                    <span>{{ grp.institution_logo|default:"" }}</span>
                   </div>
 
                   <!-- Institution Title -->
@@ -1280,8 +1278,8 @@
                   </h3>
                 </div>
               {% empty %}
-                <div class="col-span-full p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-                  <span class="text-3xl block mb-2">🏛️</span>
+                <div class="col-span-full p-12 text-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                   <p class="font-extrabold text-sm text-slate-700 dark:text-slate-200">কোনো প্রতিষ্ঠান ভিত্তিক প্রশ্নব্যাংক এখনো যুক্ত করা হয়নি</p>
                   <p class="text-xs text-slate-400 mt-1">অ্যাডমিন প্যানেল থেকে প্রতিষ্ঠান ভিত্তিক এক্সাম গ্রুপ তৈরি করলে এখানে দেখতে পাবেন।</p>
                 </div>
@@ -1294,10 +1292,10 @@
             <!-- Header with Back Button -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div class="flex items-center gap-3">
-                <button 
-                  type="button" 
-                  @click="selectedInstGroup = null" 
-                  class="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors cursor-pointer"
+                <button
+                  type="button"
+                  @click="selectedInstGroup = null"
+                  class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <i class="fa-solid fa-arrow-left text-sm"></i>
                 </button>
@@ -1315,15 +1313,15 @@
             <!-- List of Real Exams inside Selected Institution -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <template x-for="p in (selectedInstGroup ? selectedInstGroup.exams : [])" :key="p.id">
-                <a 
+                <a
                   :href="p.url"
-                  class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md hover:border-emerald-500/50 transition-all space-y-3 block group"
+                  class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md hover:border-emerald-500/50 transition-all space-y-3 block group"
                 >
                   <h4 class="font-black text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 transition-colors" x-text="p.title"></h4>
                   <div class="flex items-center gap-3 text-[11px] font-bold text-slate-500">
-                    <span class="flex items-center gap-1">⏱️ <span x-text="p.dur"></span></span>
-                    <span class="flex items-center gap-1">📝 <span x-text="p.q"></span></span>
-                    <span class="flex items-center gap-1">🎯 <span x-text="p.m"></span></span>
+                    <span class="flex items-center gap-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span x-text="p.dur"></span></span>
+                    <span class="flex items-center gap-1"> <span x-text="p.q"></span></span>
+                    <span class="flex items-center gap-1"> <span x-text="p.m"></span></span>
                   </div>
                   <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-bold text-emerald-600">
                     <span>পরীক্ষা দিন</span>
@@ -1332,7 +1330,7 @@
                 </a>
               </template>
               <template x-if="selectedInstGroup && (!selectedInstGroup.exams || selectedInstGroup.exams.length === 0)">
-                <div class="col-span-full p-10 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+                <div class="col-span-full p-10 text-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
                   <p class="text-xs font-bold text-slate-400">এই প্রতিষ্ঠানে কোনো পরীক্ষা এখনো যুক্ত করা হয়নি।</p>
                 </div>
               </template>
@@ -1343,7 +1341,7 @@
 
         <!-- 3. SUBJECT-WISE SUB-TAB -->
         <div x-show="qbFilter === 'subject'" class="w-full space-y-6">
-          
+
           <!-- Subject Cards Grid -->
           <div x-show="!selectedSubjectGroup" class="space-y-4">
             <div>
@@ -1355,17 +1353,17 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {% for grp in subject_wise_exam_groups %}
-                <div 
-                  @click="selectedSubjectGroup = { title: `{{ grp.title|escapejs }}`, desc: `{{ grp.description|escapejs }}`, slug: '{{ grp.slug }}', logo: `{{ grp.institution_logo|default:'📚'|escapejs }}`, exams: [{% for e in grp.exams.all %}{% if e.is_published %}{ id: {{ e.id }}, title: `{{ e.title|escapejs }}`, dur: '{{ e.duration_minutes }} মিনিট', q: '{{ e.questions_count }} টি প্রশ্ন', m: '{{ e.calculated_total_marks }} মার্কস', url: '{{ e.get_absolute_url }}' }{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}] }"
-                  class="group relative h-48 rounded-3xl p-5 text-white shadow-md hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col items-center justify-center text-center gap-3 {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'rose' or grp.gradient_color == 'red' %}bg-gradient-to-br from-rose-600 to-pink-700{% elif grp.gradient_color == 'sky' or grp.gradient_color == 'blue' %}bg-gradient-to-br from-sky-500 to-blue-600{% elif grp.gradient_color == 'purple' %}bg-gradient-to-br from-purple-600 to-indigo-700{% elif grp.gradient_color == 'amber' or grp.gradient_color == 'orange' %}bg-gradient-to-br from-amber-500 to-orange-600{% elif grp.gradient_color == 'emerald' or grp.gradient_color == 'green' %}bg-gradient-to-br from-emerald-500 to-teal-700{% else %}bg-gradient-to-br from-teal-500 to-cyan-700{% endif %}{% else %}bg-slate-900 border border-slate-700/50{% endif %}"
+                <div
+                  @click="selectedSubjectGroup = { title: `{{ grp.title|escapejs }}`, desc: `{{ grp.description|escapejs }}`, slug: '{{ grp.slug }}', logo: `{{ grp.institution_logo|default:''|escapejs }}`, exams: [{% for e in grp.exams.all %}{% if e.is_published %}{ id: {{ e.id }}, title: `{{ e.title|escapejs }}`, dur: '{{ e.duration_minutes }} মিনিট', q: '{{ e.questions_count }} টি প্রশ্ন', m: '{{ e.calculated_total_marks }} মার্কস', url: '{{ e.get_absolute_url }}' }{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}] }"
+                  class="group relative h-48 rounded-lg p-5 text-white shadow-md hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col items-center justify-center text-center gap-3 {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'rose' or grp.gradient_color == 'red' %}  {% elif grp.gradient_color == 'sky' or grp.gradient_color == 'blue' %}  {% elif grp.gradient_color == 'purple' %}  {% elif grp.gradient_color == 'amber' or grp.gradient_color == 'orange' %}  {% elif grp.gradient_color == 'emerald' or grp.gradient_color == 'green' %}  {% else %}  {% endif %}{% else %}bg-slate-900 border border-slate-700/50{% endif %}"
                 >
                   {% if grp.get_thumbnail_url %}
                     <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-0">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/50 to-slate-950/30 z-0"></div>
+                    <div class="absolute inset-0     z-0"></div>
                   {% endif %}
                   <!-- Icon Circle -->
                   <div class="w-14 h-14 rounded-full bg-white shadow-md flex items-center justify-center text-2xl group-hover:scale-110 transition-transform z-10 relative">
-                    <span>{{ grp.institution_logo|default:"📚" }}</span>
+                    <span>{{ grp.institution_logo|default:"" }}</span>
                   </div>
 
                   <!-- Subject Title -->
@@ -1374,8 +1372,8 @@
                   </h3>
                 </div>
               {% empty %}
-                <div class="col-span-full p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-                  <span class="text-3xl block mb-2">📚</span>
+                <div class="col-span-full p-12 text-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                   <p class="font-extrabold text-sm text-slate-700 dark:text-slate-200">কোনো বিষয় ভিত্তিক প্রশ্নব্যাংক এখনো যুক্ত করা হয়নি</p>
                   <p class="text-xs text-slate-400 mt-1">অ্যাডমিন প্যানেল থেকে বিষয় ভিত্তিক এক্সাম গ্রুপ তৈরি করলে এখানে দেখতে পাবেন।</p>
                 </div>
@@ -1388,10 +1386,10 @@
             <!-- Header with Back Button -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div class="flex items-center gap-3">
-                <button 
-                  type="button" 
-                  @click="selectedSubjectGroup = null" 
-                  class="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors cursor-pointer"
+                <button
+                  type="button"
+                  @click="selectedSubjectGroup = null"
+                  class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <i class="fa-solid fa-arrow-left text-sm"></i>
                 </button>
@@ -1409,15 +1407,15 @@
             <!-- List of Real Exams inside Selected Subject -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <template x-for="p in (selectedSubjectGroup ? selectedSubjectGroup.exams : [])" :key="p.id">
-                <a 
+                <a
                   :href="p.url"
-                  class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md hover:border-emerald-500/50 transition-all space-y-3 block group"
+                  class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md hover:border-emerald-500/50 transition-all space-y-3 block group"
                 >
                   <h4 class="font-black text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 transition-colors" x-text="p.title"></h4>
                   <div class="flex items-center gap-3 text-[11px] font-bold text-slate-500">
-                    <span class="flex items-center gap-1">⏱️ <span x-text="p.dur"></span></span>
-                    <span class="flex items-center gap-1">📝 <span x-text="p.q"></span></span>
-                    <span class="flex items-center gap-1">🎯 <span x-text="p.m"></span></span>
+                    <span class="flex items-center gap-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span x-text="p.dur"></span></span>
+                    <span class="flex items-center gap-1"> <span x-text="p.q"></span></span>
+                    <span class="flex items-center gap-1"> <span x-text="p.m"></span></span>
                   </div>
                   <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-bold text-emerald-600">
                     <span>পরীক্ষা দিন</span>
@@ -1426,7 +1424,7 @@
                 </a>
               </template>
               <template x-if="selectedSubjectGroup && (!selectedSubjectGroup.exams || selectedSubjectGroup.exams.length === 0)">
-                <div class="col-span-full p-10 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+                <div class="col-span-full p-10 text-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
                   <p class="text-xs font-bold text-slate-400">এই বিষয়ে কোনো পরীক্ষা এখনো যুক্ত করা হয়নি।</p>
                 </div>
               </template>
@@ -1440,7 +1438,7 @@
       <!-- TAB 2.5: অ্যাডমিশন পোর্টাল (ADMISSION HUB - SCREENSHOTS 1569-1579) -->
       <!-- ============================================================= -->
       <div x-show="activeTab === 'admission'" x-cloak class="space-y-6">
-        
+
         <!-- Stream Scope Tag & Settings Row -->
         <div class="flex items-center justify-between text-xs font-bold text-slate-500">
           <span>ইঞ্জিনিয়ারিং + ভার্সিটি + মেডিকেল + বিভাগ পরিবর্তন</span>
@@ -1451,32 +1449,32 @@
 
         <!-- 4 Sub-Tabs: [ড্যাশবোর্ড] [পরীক্ষাসমূহ] [ক্যালেন্ডার] [আমার টার্গেট] (Screenshot 1569) -->
         <div class="border-b border-slate-200 dark:border-slate-800 flex items-center gap-6 text-sm font-extrabold pb-1">
-          <button 
-            type="button" 
+          <button
+            type="button"
             @click="admissionSubTab = 'dashboard'"
             :class="admissionSubTab === 'dashboard' ? 'text-emerald-600 border-b-2 border-emerald-600 pb-2.5' : 'text-slate-500 hover:text-slate-900 pb-2.5'"
             class="transition-colors cursor-pointer"
           >
             ড্যাশবোর্ড
           </button>
-          <button 
-            type="button" 
+          <button
+            type="button"
             @click="admissionSubTab = 'exams'"
             :class="admissionSubTab === 'exams' ? 'text-emerald-600 border-b-2 border-emerald-600 pb-2.5' : 'text-slate-500 hover:text-slate-900 pb-2.5'"
             class="transition-colors cursor-pointer"
           >
             পরীক্ষাসমূহ
           </button>
-          <button 
-            type="button" 
+          <button
+            type="button"
             @click="admissionSubTab = 'calendar'"
             :class="admissionSubTab === 'calendar' ? 'text-emerald-600 border-b-2 border-emerald-600 pb-2.5' : 'text-slate-500 hover:text-slate-900 pb-2.5'"
             class="transition-colors cursor-pointer"
           >
             ক্যালেন্ডার
           </button>
-          <button 
-            type="button" 
+          <button
+            type="button"
             @click="admissionSubTab = 'target'"
             :class="admissionSubTab === 'target' ? 'text-emerald-600 border-b-2 border-emerald-600 pb-2.5' : 'text-slate-500 hover:text-slate-900 pb-2.5'"
             class="transition-colors cursor-pointer"
@@ -1493,9 +1491,9 @@
 
             <div class="space-y-3">
               {% for exam_item in today_exams_data %}
-                <div 
+                <div
                   onclick="window.location.href='{% if exam_item.has_attempted %}{{ exam_item.result_url }}{% else %}{{ exam_item.get_absolute_url }}{% endif %}'"
-                  class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3 hover:shadow-lg hover:border-emerald-500/50 hover:-translate-y-0.5 transition-all cursor-pointer group"
+                  class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3 hover:shadow-lg hover:border-emerald-500/50 hover:-translate-y-0.5 transition-all cursor-pointer group"
                 >
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-bold text-slate-400 group-hover:text-emerald-600 transition-colors">{{ exam_item.batch_title }}</span>
@@ -1505,9 +1503,9 @@
                   <h4 class="font-black text-base text-slate-900 dark:text-white group-hover:text-emerald-600 transition-colors">{{ exam_item.title }}</h4>
 
                   <div class="flex items-center gap-4 text-xs font-bold text-slate-500">
-                    <span>⏱️ {{ exam_item.duration_str }}</span>
-                    <span>📝 {{ exam_item.questions_count }} টি প্রশ্ন</span>
-                    <span>🎯 মোট ১০ মার্কস</span>
+                    <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {{ exam_item.duration_str }}</span>
+                    <span> {{ exam_item.questions_count }} টি প্রশ্ন</span>
+                    <span> মোট ১০ মার্কস</span>
                   </div>
 
                   <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -1516,7 +1514,7 @@
                       <span>লাইভ আছে - ১ দিন বাকি</span>
                     </span>
 
-                    <button 
+                    <button
                       type="button"
                       class="px-4 py-2 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all pointer-events-none"
                     >
@@ -1538,9 +1536,9 @@
                 { badge: 'Daily', title: 'week-08 Varsity A chemistry daily exam', top: '১০', dur: '১০ মিনিট', q: '১০ টি প্রশ্ন', url: '{{ today_exams_data.1.get_absolute_url|default:'/exams/Admission-English-Test-01/' }}' },
                 { badge: 'Daily', title: 'Daily-42 (GK MCQ)', top: '১৫', dur: '১৫ মিনিট', q: '২০ টি প্রশ্ন', url: '{{ today_exams_data.2.get_absolute_url|default:'/exams/Admission-English-Test-01/' }}' }
               ]">
-                <div 
+                <div
                   @click="window.location.href = rec.url"
-                  class="p-4 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-2 hover:shadow-lg hover:border-emerald-500/50 hover:-translate-y-0.5 transition-all cursor-pointer group"
+                  class="p-4 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-2 hover:shadow-lg hover:border-emerald-500/50 hover:-translate-y-0.5 transition-all cursor-pointer group"
                 >
                   <div class="flex items-center justify-between text-xs">
                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950" x-text="rec.badge"></span>
@@ -1557,7 +1555,7 @@
         <!-- SUB-TAB 2: EXAMS & WEEKLY SCHEDULE (Screenshots 1570 & 1578) -->
         <div x-show="admissionSubTab === 'exams'" class="space-y-6">
           <!-- Week 1 / Day Filter Pills (Screenshot 1578) -->
-          <div class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
+          <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h4 class="font-black text-base text-slate-900 dark:text-white">১ম সপ্তাহ</h4>
@@ -1580,24 +1578,24 @@
                 { id: 'briho', label: 'বৃহ' },
                 { id: 'shukro', label: 'শুক্র' }
               ]">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="selectedWeekDay = day.id"
                   :class="selectedWeekDay === day.id ? 'bg-[#135439] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
                   class="px-5 py-2 rounded-xl transition-all font-black"
                   x-text="day.label"
-                ></button>
+                 aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
               </template>
             </div>
 
             <!-- Scheduled Exam Card for Selected Day -->
             <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
               <span class="text-xs font-bold text-slate-400 block mb-2">সোমবার</span>
-              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700">Weekly</span>
                   <h5 class="font-black text-sm text-slate-900 dark:text-white mt-1">Medical Weekly 01</h5>
-                  <p class="text-xs text-slate-500 font-medium">⏱️ ১ ঘণ্টা • 📝 ১০০ টি প্রশ্ন • 🎯 মোট ১০০ মার্কস</p>
+                  <p class="text-xs text-slate-500 font-medium"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ১ ঘণ্টা •  ১০০ টি প্রশ্ন •  মোট ১০০ মার্কস</p>
                 </div>
                 <a href="/exams/Admission-English-Test-01/" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">প্র্যাকটিস</a>
               </div>
@@ -1607,7 +1605,7 @@
 
         <!-- SUB-TAB 3: MY TARGET (Screenshot 1573) -->
         <div x-show="admissionSubTab === 'target'" class="space-y-6">
-          <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-6">
+          <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-6">
             <div>
               <h3 class="font-black text-base text-slate-900 dark:text-white">আমার টার্গেট</h3>
               <p class="text-xs text-slate-400 mt-0.5">আপনার কাঙ্ক্ষিত ভর্তি পরীক্ষার স্ট্রিম নির্বাচন করুন</p>
@@ -1615,33 +1613,33 @@
 
             <!-- 4 Target Toggle Cards (Screenshot 1573) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:border-emerald-500 transition-colors">
+              <label class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:border-emerald-500 transition-colors">
                 <div class="flex items-center gap-3">
-                  <span class="text-lg">⚙️</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
                   <span class="font-extrabold text-sm text-slate-800 dark:text-slate-100">ইঞ্জিনিয়ারিং</span>
                 </div>
                 <input type="checkbox" checked class="rounded text-emerald-600 w-5 h-5">
               </label>
 
-              <label class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:border-emerald-500 transition-colors">
+              <label class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:border-emerald-500 transition-colors">
                 <div class="flex items-center gap-3">
-                  <span class="text-lg">🎓</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
                   <span class="font-extrabold text-sm text-slate-800 dark:text-slate-100">ভার্সিটি</span>
                 </div>
                 <input type="checkbox" checked class="rounded text-emerald-600 w-5 h-5">
               </label>
 
-              <label class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:border-emerald-500 transition-colors">
+              <label class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:border-emerald-500 transition-colors">
                 <div class="flex items-center gap-3">
-                  <span class="text-lg">🩺</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
                   <span class="font-extrabold text-sm text-slate-800 dark:text-slate-100">মেডিকেল</span>
                 </div>
                 <input type="checkbox" checked class="rounded text-emerald-600 w-5 h-5">
               </label>
 
-              <label class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:border-emerald-500 transition-colors">
+              <label class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:border-emerald-500 transition-colors">
                 <div class="flex items-center gap-3">
-                  <span class="text-lg">🔄</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
                   <span class="font-extrabold text-sm text-slate-800 dark:text-slate-100">বিভাগ পরিবর্তন</span>
                 </div>
                 <input type="checkbox" checked class="rounded text-emerald-600 w-5 h-5">
@@ -1654,15 +1652,15 @@
               <p class="text-[11px] text-slate-400">যেগুলো বন্ধ করবেন সেগুলো ড্যাশবোর্ড ও পরীক্ষাসমূহে দেখাবে না</p>
 
               <div class="space-y-2">
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <span class="font-bold text-xs text-slate-800 dark:text-slate-200">HSC26 Engineering Exam Batch</span>
                   <input type="checkbox" checked class="rounded text-emerald-600 w-4 h-4">
                 </div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <span class="font-bold text-xs text-slate-800 dark:text-slate-200">Engineering Model Test-2026</span>
                   <input type="checkbox" checked class="rounded text-emerald-600 w-4 h-4">
                 </div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <span class="font-bold text-xs text-slate-800 dark:text-slate-200">HSC26 Varsity - A Exam Batch</span>
                   <input type="checkbox" checked class="rounded text-emerald-600 w-4 h-4">
                 </div>
@@ -1677,20 +1675,20 @@
       <!-- TAB 3: পরীক্ষা (MOCK TEST, RAPID PRACTICE & PRESET EXAMS) -->
       <!-- ============================================================= -->
       <div x-show="activeTab === 'exams'" x-cloak class="space-y-6">
-        
+
         <!-- Top Mode Switcher: [মক পরীক্ষা] vs [দ্রুত প্র্যাকটিস] (Matching Screenshot 1) -->
         <div class="flex justify-center">
-          <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold shadow-2xs">
-            <button 
-              type="button" 
+          <div class="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shadow-2xs">
+            <button
+              type="button"
               @click="examMode = 'mock'; mockStep = 1; selectedSubject = null;"
               :class="examMode === 'mock' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-extrabold' : 'text-slate-600 dark:text-slate-400 font-semibold'"
               class="px-6 py-2.5 rounded-xl transition-all cursor-pointer"
             >
               মক পরীক্ষা
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               @click="examMode = 'practice'; mockStep = 1; selectedSubject = null;"
               :class="examMode === 'practice' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-extrabold' : 'text-slate-600 dark:text-slate-400 font-semibold'"
               class="px-6 py-2.5 rounded-xl transition-all cursor-pointer"
@@ -1704,7 +1702,7 @@
         <!-- VIEW 1: SUBJECT SELECTION LIST (SCREENSHOT 1) -->
         <!-- ========================================================= -->
         <div x-show="!selectedSubject" class="space-y-8 animate-fade-in-up">
-          
+
           <div class="space-y-4">
             <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">
               টপিক সিলেক্ট করো
@@ -1713,10 +1711,10 @@
             <!-- 2-Column Grid of Clean Subject Cards (Matching Screenshot 1) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {% for subj in academic_subjects %}
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="selectedSubject = '{{ subj.slug }}'; mockStep = 1;"
-                  class="p-4 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500/50 hover:shadow-md transition-all flex items-center justify-between text-left cursor-pointer group"
+                  class="p-4 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500/50 hover:shadow-md transition-all flex items-center justify-between text-left cursor-pointer group"
                 >
                   <div class="flex items-center gap-3.5">
                     <span class="w-8 h-8 rounded-xl flex items-center justify-center text-{{ subj.color_code }}-600 bg-{{ subj.color_code }}-50 dark:bg-slate-800 text-base group-hover:scale-110 transition-transform">
@@ -1740,8 +1738,8 @@
 
             <div class="flex flex-wrap gap-2.5">
               {% for preset in preset_exams %}
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="activePresetModal = { name: '{{ preset.name }}', duration: '{{ preset.duration_minutes }}', details: `{{ preset.distribution_details|escapejs }}` }"
                   class="px-4 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all shadow-2xs cursor-pointer"
                 >
@@ -1757,13 +1755,13 @@
         <!-- VIEW 2: 3-STEP EXAM BUILDER (SCREENSHOTS 2, 3 & 4) -->
         <!-- ========================================================= -->
         <div x-show="selectedSubject" x-cloak class="space-y-6">
-          
+
           <!-- Back button & Subject Title Header -->
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <button 
-                type="button" 
-                @click="if(mockStep > 1){ mockStep--; } else { selectedSubject = null; }" 
+              <button
+                type="button"
+                @click="if(mockStep > 1){ mockStep--; } else { selectedSubject = null; }"
                 class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors"
               >
                 <i class="fa-solid fa-arrow-left text-sm"></i>
@@ -1792,9 +1790,9 @@
 
             <!-- 2 Columns: ১ম পত্র & ২য় পত্র -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-              
+
               <!-- Paper 1 (১ম পত্র) -->
-              <div class="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
+              <div class="p-4 sm:p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-300">
                   <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" class="rounded text-emerald-600 w-4 h-4">
@@ -1815,7 +1813,7 @@
                     { name: 'পদার্থের গাঠনিক ধর্ম', count: 1199 },
                     { name: 'পর্যায়বৃত্ত গতি', count: 1005 }
                   ]">
-                    <label class="p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/40 flex items-center justify-between cursor-pointer transition-colors">
+                    <label class="p-2.5 rounded-lg border border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/40 flex items-center justify-between cursor-pointer transition-colors">
                       <div class="flex items-center gap-2.5 min-w-0">
                         <input type="checkbox" :value="ch.name" x-model="selectedChapters" class="rounded text-emerald-600 w-4 h-4">
                         <span x-text="ch.name" class="truncate"></span>
@@ -1827,7 +1825,7 @@
               </div>
 
               <!-- Paper 2 (২য় পত্র) -->
-              <div class="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
+              <div class="p-4 sm:p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-300">
                   <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" class="rounded text-emerald-600 w-4 h-4">
@@ -1848,7 +1846,7 @@
                     { name: 'ভৌত আলোকবিজ্ঞান', count: 1021 },
                     { name: 'আধুনিক পদার্থ বিজ্ঞান', count: 1277 }
                   ]">
-                    <label class="p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/40 flex items-center justify-between cursor-pointer transition-colors">
+                    <label class="p-2.5 rounded-lg border border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/40 flex items-center justify-between cursor-pointer transition-colors">
                       <div class="flex items-center gap-2.5 min-w-0">
                         <input type="checkbox" :value="ch.name" x-model="selectedChapters" class="rounded text-emerald-600 w-4 h-4">
                         <span x-text="ch.name" class="truncate"></span>
@@ -1862,14 +1860,14 @@
             </div>
 
             <!-- Bottom Next Action Bar (Exact from Screenshot 2) -->
-            <div class="p-4 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div class="p-4 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-3">
                 <span class="text-xs font-bold text-slate-500">প্রশ্ন সংখ্যা</span>
-                <input 
-                  type="number" 
-                  x-model="mockQuestionCount" 
-                  min="5" 
-                  max="100" 
+                <input
+                  type="number"
+                  x-model="mockQuestionCount"
+                  min="5"
+                  max="100"
                   class="w-16 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-center font-black text-xs text-slate-900 dark:text-white"
                 >
                 <button type="button" @click="selectedSubject = null" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
@@ -1877,10 +1875,10 @@
                 </button>
               </div>
 
-              <button 
-                type="button" 
+              <button
+                type="button"
                 @click="mockStep = 2"
-                class="px-8 py-3 rounded-2xl bg-[#135439] hover:bg-[#0e3f2b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer"
+                class="px-8 py-3 rounded-lg bg-[#135439] hover:bg-[#0e3f2b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer"
               >
                 এগিয়ে যাও
               </button>
@@ -1893,7 +1891,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <template x-for="std in ['Engineering', 'Varsity', 'Medical', 'Academic', 'Main Book']">
-                <label class="p-4 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500 flex items-center gap-3 cursor-pointer text-xs font-extrabold text-slate-800 dark:text-slate-100 transition-all">
+                <label class="p-4 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500 flex items-center gap-3 cursor-pointer text-xs font-extrabold text-slate-800 dark:text-slate-100 transition-all">
                   <input type="checkbox" :value="std" x-model="selectedStandards" class="rounded text-emerald-600 w-4 h-4">
                   <span x-text="std"></span>
                 </label>
@@ -1901,10 +1899,10 @@
             </div>
 
             <div class="flex justify-end pt-4">
-              <button 
-                type="button" 
+              <button
+                type="button"
                 @click="mockStep = 3"
-                class="px-8 py-3 rounded-2xl bg-[#135439] hover:bg-[#0e3f2b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer"
+                class="px-8 py-3 rounded-lg bg-[#135439] hover:bg-[#0e3f2b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer"
               >
                 পরবর্তী ধাপ
               </button>
@@ -1918,17 +1916,17 @@
             <!-- Question Type Switcher: MCQ / WRITTEN -->
             <div class="space-y-2">
               <span class="text-xs font-bold text-slate-500">প্রশ্নের ধরন</span>
-              <div class="grid grid-cols-2 max-w-sm rounded-2xl overflow-hidden border border-purple-200 dark:border-purple-900 text-xs font-extrabold shadow-2xs">
-                <button 
-                  type="button" 
+              <div class="grid grid-cols-2 max-w-sm rounded-lg overflow-hidden border border-purple-200 dark:border-purple-900 text-xs font-extrabold shadow-2xs">
+                <button
+                  type="button"
                   @click="mockExamType = 'mcq'; mockQuestionCount = 25; mockDuration = 25;"
                   :class="mockExamType === 'mcq' ? 'bg-[#5b21b6] text-white shadow-xs' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50'"
                   class="py-2.5 text-center transition-all cursor-pointer"
                 >
                   MCQ
                 </button>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   @click="mockExamType = 'written'; mockQuestionCount = 5; mockDuration = 45;"
                   :class="mockExamType === 'written' ? 'bg-[#5b21b6] text-white shadow-xs' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50'"
                   class="py-2.5 text-center transition-all cursor-pointer"
@@ -1939,13 +1937,13 @@
             </div>
 
             <!-- Written Exam Specific Notice -->
-            <div x-show="mockExamType === 'written'" x-cloak class="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 text-xs font-bold text-purple-900 dark:text-purple-200 flex items-center gap-2.5">
+            <div x-show="mockExamType === 'written'" x-cloak class="p-3.5 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 text-xs font-bold text-purple-900 dark:text-purple-200 flex items-center gap-2.5">
               <i class="fa-solid fa-pen-nib text-purple-600 text-sm shrink-0"></i>
               <span>লিখিত পরীক্ষা মোড: প্রতিটি প্রশ্নের বিস্তারিত সমাধান খাতায় লিখে ছবি আপলোড অথবা সরাসরি টাইপ করে জমা দিতে পারবেন।</span>
             </div>
 
             <!-- Total Question Count & Selected Topics Box -->
-            <div class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
+            <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 space-y-4">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-700 dark:text-slate-300">মোট প্রশ্ন সংখ্যা</span>
                 <span class="font-mono font-black text-sm text-slate-900 dark:text-white" x-text="mockQuestionCount + ' টি প্রশ্ন'"></span>
@@ -1963,10 +1961,10 @@
             </div>
 
             <!-- Bottom Actions: Negative mark toggle & Start button -->
-            <div class="p-4 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div class="p-4 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-4 text-xs font-bold text-slate-600 dark:text-slate-300">
                 <span>মোট সময়: <strong class="text-slate-900 dark:text-white" x-text="mockDuration + ' মিনিট'"></strong></span>
-                
+
                 <label class="flex items-center gap-2 cursor-pointer">
                   <span>নেগেটিভ</span>
                   <input type="checkbox" x-model="mockNegativeMark" class="rounded text-emerald-600 w-4 h-4">
@@ -1974,9 +1972,9 @@
                 </label>
               </div>
 
-              <a 
+              <a
                 :href="mockExamType === 'written' ? '/exams/buet-written-model-test-01/' : '/exams/Admission-English-Test-01/'"
-                class="px-8 py-3.5 rounded-2xl bg-[#135439] hover:bg-[#0e3f2b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer"
+                class="px-8 py-3.5 rounded-lg bg-[#135439] hover:bg-[#0e3f2b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer"
               >
                 <span x-text="mockExamType === 'written' ? 'লিখিত পরীক্ষা শুরু করো →' : 'পরীক্ষা শুরু করো →'"></span>
               </a>
@@ -1991,38 +1989,38 @@
       <!-- ============================================================= -->
       <!-- PRESET EXAM POPUP MODAL (SCREENSHOT 5) -->
       <!-- ============================================================= -->
-      <div 
-        x-show="activePresetModal" 
-        x-cloak 
-        class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      <div
+        x-show="activePresetModal"
+        x-cloak
+        class="fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-4 overflow-y-auto"
       >
-        <div 
+        <div
           @click.away="activePresetModal = null"
-          class="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5"
+          class="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-lg max-w-sm w-full p-6 shadow-sm space-y-5"
         >
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <h3 class="font-black text-base text-slate-900 dark:text-white" x-text="activePresetModal ? activePresetModal.name : ''"></h3>
-            <button @click="activePresetModal = null" class="text-slate-400 hover:text-slate-600">✕</button>
+            <button @click="activePresetModal = null" class="text-slate-400 hover:text-slate-600" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </div>
 
           <!-- Question Distribution Box -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+          <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
             <div class="flex items-center justify-between text-slate-500 font-extrabold text-[11px]">
               <span>প্রশ্ন বণ্টন</span>
-              <span>ℹ️</span>
+              <span>ℹ</span>
             </div>
             <div class="space-y-1 text-slate-700 dark:text-slate-200 font-bold whitespace-pre-line text-xs" x-text="activePresetModal ? activePresetModal.details : ''"></div>
           </div>
 
           <!-- Duration Box -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
+          <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
             <span class="text-slate-500 font-extrabold text-[11px]">সময়</span>
             <div class="font-black text-slate-900 dark:text-white text-sm" x-text="activePresetModal ? activePresetModal.duration + ' মিনিট' : ''"></div>
           </div>
 
-          <a 
+          <a
             href="/exams/Admission-English-Test-01/"
-            class="w-full block py-3 rounded-2xl bg-[#135439] hover:bg-[#0e3f2b] text-white text-center font-extrabold text-xs shadow-md transition-all cursor-pointer"
+            class="w-full block py-3 rounded-lg bg-[#135439] hover:bg-[#0e3f2b] text-white text-center font-extrabold text-xs shadow-md transition-all cursor-pointer"
           >
             পরীক্ষা শুরু করো
           </a>
@@ -2033,10 +2031,10 @@
       <!-- TAB 4: বিদ্যাঙ্গন AI (AI STUDY TUTOR) -->
       <!-- ============================================================= -->
       <div x-show="activeTab === 'ai_tutor'" x-cloak class="space-y-6">
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center text-2xl">
-              🤖
+            <div class="w-12 h-12 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center text-2xl">
+
             </div>
             <div>
               <h2 class="font-black text-lg text-slate-900 dark:text-white">
@@ -2046,8 +2044,8 @@
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 space-y-2">
-            <p class="font-bold">💡 যেসব বিষয়ে সাহায্য পাবেন:</p>
+          <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 space-y-2">
+            <p class="font-bold"> যেসব বিষয়ে সাহায্য পাবেন:</p>
             <ul class="list-disc pl-5 space-y-1">
               <li>এমসিকিউ প্রশ্নের বিস্তারিত শর্টকাট ট্রিকস ও ব্যাখ্যা</li>
               <li>ভর্তি পরীক্ষার বিষয়ভিত্তিক সাজেস্টিভ গাইডলাইন</li>
@@ -2056,12 +2054,12 @@
           </div>
 
           <div class="flex gap-2">
-            <input 
-              type="text" 
-              placeholder="আপনার প্রশ্নটি এখানে লিখুন..." 
-              class="flex-1 px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white"
+            <input
+              type="text"
+              placeholder="আপনার প্রশ্নটি এখানে লিখুন..."
+              class="flex-1 px-4 py-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white"
             >
-            <button type="button" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md transition-all">
+            <button type="button" class="px-6 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md transition-all">
               পাঠান
             </button>
           </div>
@@ -2078,7 +2076,7 @@
 
         <div class="space-y-3">
           {% for attempt in recent_exam_attempts %}
-            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div class="p-4 sm:p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 class="font-black text-sm sm:text-base text-slate-900 dark:text-white">
                   {{ attempt.exam.title }}
@@ -2096,7 +2094,7 @@
                   <span class="block text-[10px] text-slate-400 font-bold">({{ attempt.percentage }}%)</span>
                 </div>
 
-                <a 
+                <a
                   href="{{ attempt.exam.get_absolute_url }}"
                   class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-bold transition-colors"
                 >
@@ -2105,7 +2103,7 @@
               </div>
             </div>
           {% empty %}
-            <div class="p-8 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 text-center space-y-2">
+            <div class="p-8 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 text-center space-y-2">
               <p class="font-bold text-sm text-slate-600 dark:text-slate-400">
                 আপনি এখনও কোনো পরীক্ষায় অংশগ্রহণ করেননি।
               </p>
@@ -2121,7 +2119,7 @@
       <!-- TAB 6: লিডারবোর্ড (LEADERBOARD) -->
       <!-- ============================================================= -->
       <div x-show="activeTab === 'leaderboard'" x-cloak class="space-y-6">
-        <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <h2 class="font-black text-lg text-slate-900 dark:text-white">
             সামগ্রিক মেধা তালিকা (Academy Leaderboard)
           </h2>
@@ -2131,15 +2129,15 @@
               <div class="py-3.5 flex items-center justify-between text-xs sm:text-sm">
                 <div class="flex items-center gap-3">
                   <div class="relative shrink-0">
-                    <span class="w-8 h-8 rounded-full font-black flex items-center justify-center {% if student.rank == 1 %}bg-gradient-to-tr from-amber-400 via-amber-300 to-yellow-200 text-amber-950 ring-2 ring-amber-400 ring-offset-1{% elif student.rank == 2 %}bg-gradient-to-tr from-slate-200 via-slate-300 to-slate-400 text-slate-900 ring-2 ring-slate-300 ring-offset-1{% elif student.rank == 3 %}bg-gradient-to-tr from-amber-700 via-orange-600 to-amber-500 text-white ring-2 ring-amber-600 ring-offset-1{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300{% endif %}">
+                    <span class="w-8 h-8 rounded-full font-black flex items-center justify-center {% if student.rank == 1 %}    text-amber-950 ring-2 ring-amber-400 ring-offset-1{% elif student.rank == 2 %}    text-slate-900 ring-2 ring-slate-300 ring-offset-1{% elif student.rank == 3 %}    text-white ring-2 ring-amber-600 ring-offset-1{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300{% endif %}">
                       {{ student.initial|default:student.rank }}
                     </span>
                     {% if student.rank == 1 %}
-                      <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm">🥇</span>
+                      <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
                     {% elif student.rank == 2 %}
-                      <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm">🥈</span>
+                      <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
                     {% elif student.rank == 3 %}
-                      <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm">🥉</span>
+                      <span class="absolute -bottom-1 -right-1 text-[11px] leading-none drop-shadow-sm"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
                     {% endif %}
                   </div>
                   <div>
@@ -2154,15 +2152,15 @@
                   </div>
                   <div class="shrink-0">
                     {% if student.rank == 1 %}
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-gradient-to-r from-amber-400 to-yellow-300 text-amber-950 shadow-xs border border-amber-300">
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black    text-amber-950 shadow-xs border border-amber-300">
                         <i class="fa-solid fa-crown text-[10px]"></i> 1st
                       </span>
                     {% elif student.rank == 2 %}
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-gradient-to-r from-slate-200 to-slate-300 text-slate-800 shadow-xs border border-slate-300">
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black    text-slate-800 shadow-xs border border-slate-300">
                         <i class="fa-solid fa-medal text-[10px]"></i> 2nd
                       </span>
                     {% elif student.rank == 3 %}
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-gradient-to-r from-amber-600 to-orange-500 text-white shadow-xs border border-amber-500">
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black    text-white shadow-xs border border-amber-500">
                         <i class="fa-solid fa-award text-[10px]"></i> 3rd
                       </span>
                     {% else %}
@@ -2180,14 +2178,14 @@
       <!-- TAB 7: প্রগ্রেস ও পারফরম্যান্স অ্যানালিটিক্স (REVAMPED PROFESSIONAL) -->
       <!-- ============================================================= -->
       <div x-show="activeTab === 'progress'" x-cloak class="space-y-6">
-        
+
         <!-- Header Banner -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white shadow-lg relative overflow-hidden">
-          <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="p-6 sm:p-8 rounded-lg     text-white shadow-lg relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-emerald-500/10 rounded-full  pointer-events-none"></div>
           <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 inline-block mb-2">
-                📊 পারফরম্যান্স অ্যানালিটিক্স
+                 পারফরম্যান্স অ্যানালিটিক্স
               </span>
               <h2 class="font-black text-xl sm:text-2xl text-white tracking-tight">
                 আপনার পড়ার অগ্রগতি ও দক্ষতা স্তর
@@ -2198,7 +2196,7 @@
             </div>
 
             <!-- Quick Filter Pills -->
-            <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 text-xs font-bold shrink-0">
+            <div class="flex items-center gap-1.5 p-1 rounded-lg bg-white/10  border border-white/10 text-xs font-bold shrink-0">
               <button type="button" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-900 font-black shadow-xs">সামগ্রিক</button>
               <button type="button" class="px-3.5 py-1.5 rounded-xl text-emerald-100 hover:text-white transition-colors">এই মাস</button>
               <button type="button" class="px-3.5 py-1.5 rounded-xl text-emerald-100 hover:text-white transition-colors">এই সপ্তাহ</button>
@@ -2209,7 +2207,7 @@
         <!-- 4 Glowing Stat Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <!-- Card 1 -->
-          <div class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all space-y-2">
+          <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-500 dark:text-slate-400">মোট পরীক্ষা সম্পন্ন</span>
               <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">
@@ -2226,7 +2224,7 @@
           </div>
 
           <!-- Card 2 -->
-          <div class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all space-y-2">
+          <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-500 dark:text-slate-400">গড় নির্ভুলতা (Accuracy)</span>
               <div class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm">
@@ -2242,7 +2240,7 @@
           </div>
 
           <!-- Card 3 -->
-          <div class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all space-y-2">
+          <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-500 dark:text-slate-400">মোট প্র্যাকটিস সময়</span>
               <div class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm">
@@ -2258,7 +2256,7 @@
           </div>
 
           <!-- Card 4 -->
-          <div class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all space-y-2">
+          <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-500 dark:text-slate-400">কোর্স ও ব্যাচ অগ্রগতি</span>
               <div class="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-sm">
@@ -2276,12 +2274,12 @@
 
         <!-- Main Analytics 2-Column Layout -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
+
           <!-- Left Column (8 Cols): Subject Mastery & Weekly Bar Chart -->
           <div class="lg:col-span-8 space-y-6">
-            
+
             <!-- Subject-wise Mastery Card -->
-            <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-5">
+            <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-5">
               <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div>
                   <h3 class="font-black text-base text-slate-900 dark:text-white">বিষয়ভিত্তিক দক্ষতা ও পারফরম্যান্স</h3>
@@ -2365,7 +2363,7 @@
             </div>
 
             <!-- Weekly Practice Activity Visualization -->
-            <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
+            <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
               <div class="flex items-center justify-between">
                 <div>
                   <h3 class="font-black text-base text-slate-900 dark:text-white">সাপ্তাহিক প্র্যাকটিস কার্যকলাপ</h3>
@@ -2420,9 +2418,9 @@
 
           <!-- Right Column (4 Cols): Weak Area Recommendations & Streak Target -->
           <div class="lg:col-span-4 space-y-6">
-            
+
             <!-- Weak Topics & Recommendations -->
-            <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
+            <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
               <div class="flex items-center gap-2">
                 <span class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center text-sm">
                   <i class="fa-solid fa-triangle-exclamation"></i>
@@ -2435,14 +2433,14 @@
 
               <div class="space-y-3 pt-2">
                 <!-- Topic 1 -->
-                <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 space-y-2">
+                <div class="p-3.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 space-y-2">
                   <div class="flex items-center justify-between text-xs font-black text-amber-900 dark:text-amber-200">
                     <span>জ্যামিতিক আলোকবিজ্ঞান</span>
                     <span class="px-2 py-0.5 rounded bg-amber-200 dark:bg-amber-900/60 text-[10px]">ভুল হার ৩৮%</span>
                   </div>
                   <p class="text-[11px] text-slate-600 dark:text-slate-400 font-medium">লেন্স ও প্রিজমের সূত্রে ভুল বেশি হয়েছে।</p>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     @click="activeTab = 'question_bank'"
                     class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
                   >
@@ -2452,14 +2450,14 @@
                 </div>
 
                 <!-- Topic 2 -->
-                <div class="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/40 space-y-2">
+                <div class="p-3.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/40 space-y-2">
                   <div class="flex items-center justify-between text-xs font-black text-rose-900 dark:text-rose-200">
                     <span>রাসায়নিক পরিবর্তন</span>
                     <span class="px-2 py-0.5 rounded bg-rose-200 dark:bg-rose-900/60 text-[10px]">ভুল হার ৩৪%</span>
                   </div>
                   <p class="text-[11px] text-slate-600 dark:text-slate-400 font-medium">বিক্রিয়ার সাম্যাবস্থা ও Kp/Kc সংক্রান্ত প্রশ্ন।</p>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     @click="activeTab = 'question_bank'"
                     class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
                   >
@@ -2471,7 +2469,7 @@
             </div>
 
             <!-- Streak & Target Box -->
-            <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
+            <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-400">দৈনিক প্রস্তুতি লক্ষ্য</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800">৭০% সম্পন্ন</span>
@@ -2487,10 +2485,10 @@
                 </div>
               </div>
 
-              <button 
-                type="button" 
+              <button
+                type="button"
                 @click="activeTab = 'exams'"
-                class="w-full py-3 rounded-2xl bg-[#135439] hover:bg-[#0e3f2b] text-white text-center font-extrabold text-xs shadow-md transition-all cursor-pointer"
+                class="w-full py-3 rounded-lg bg-[#135439] hover:bg-[#0e3f2b] text-white text-center font-extrabold text-xs shadow-md transition-all cursor-pointer"
               >
                 আজকের টার্গেট পূরণ করো →
               </button>
@@ -2512,26 +2510,26 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           {% for item in enrolled_courses_data %}
-            <div class="p-5 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+            <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
               <h3 class="font-black text-base text-slate-900 dark:text-white">
                 {{ item.course.title }}
               </h3>
               <p class="text-xs text-slate-500">{{ item.progress.percent }}% সম্পন্ন • {{ item.progress.completed_count }}/{{ item.progress.total_lessons }} টি লেকচার</p>
-              
+
               <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div class="h-full bg-emerald-500 rounded-full" style="width: {{ item.progress.percent }}%;"></div>
               </div>
 
               <div class="pt-2 flex items-center justify-between">
                 {% if item.resume_lesson %}
-                <a 
+                <a
                   href="{% url 'courses:player' course_slug=item.course.slug lesson_slug=item.resume_lesson.slug %}"
                   class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
                 >
                   ক্লাস শুরু করুন →
                 </a>
                 {% else %}
-                <a 
+                <a
                   href="{% url 'courses:detail' slug=item.course.slug %}"
                   class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
                 >
@@ -2541,7 +2539,7 @@
               </div>
             </div>
           {% empty %}
-            <div class="p-8 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 col-span-2 text-center space-y-2">
+            <div class="p-8 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 col-span-2 text-center space-y-2">
               <p class="text-slate-500 text-xs">আপনার কোনো প্রিমিয়াম কোর্স অ্যাক্টিভ নেই।</p>
               <a href="/courses/" class="inline-block px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">
                 কোর্স ব্রাউজ করুন
@@ -2558,22 +2556,22 @@
       <!-- TAB 10: শিক্ষার্থী প্রোফাইল ও সেটিংস (REVAMPED PROFESSIONAL) -->
       <!-- ============================================================= -->
       <div x-show="activeTab === 'profile'" x-cloak class="space-y-6">
-        
+
         <!-- Profile Hero Header Banner -->
-        <div class="rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden">
+        <div class="rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden">
           <!-- Cover Background -->
-          <div class="h-32 sm:h-44 bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 relative">
+          <div class="h-32 sm:h-44     relative">
             <div class="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10"></div>
           </div>
 
           <!-- Avatar & Primary Info -->
           <div class="px-6 pb-6 pt-0 relative">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-16 sm:-mt-20">
-              
+
               <!-- Avatar & Details -->
               <div class="flex flex-col sm:flex-row sm:items-end gap-4">
                 <div class="relative">
-                  <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white font-black text-3xl sm:text-4xl flex items-center justify-center ring-4 ring-white dark:ring-[#0f172a] shadow-md shrink-0">
+                  <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg    text-white font-black text-3xl sm:text-4xl flex items-center justify-center ring-4 ring-white dark:ring-[#0f172a] shadow-md shrink-0">
                     {{ user.first_name|default:user.email|slice:":1"|upper }}
                   </div>
                   <!-- Camera Edit Pin -->
@@ -2599,9 +2597,9 @@
 
               <!-- Action Buttons -->
               <div class="flex items-center gap-2.5 pt-2 sm:pt-0">
-                <a 
-                  href="{% url 'users:logout' %}" 
-                  class="px-4 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 border border-rose-200 dark:border-rose-900 text-xs font-black hover:bg-rose-100 transition-colors flex items-center gap-1.5"
+                <a
+                  href="{% url 'users:logout' %}"
+                  class="px-4 py-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 border border-rose-200 dark:border-rose-900 text-xs font-black hover:bg-rose-100 transition-colors flex items-center gap-1.5"
                 >
                   <i class="fa-solid fa-arrow-right-from-bracket"></i>
                   <span>লগআউট</span>
@@ -2612,21 +2610,21 @@
 
             <!-- Profile Quick Stats Strip -->
             <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-center">
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-center">
                 <span class="text-xs font-bold text-slate-400 block">স্টাডি স্ট্রাইক</span>
-                <span class="text-base sm:text-lg font-black text-slate-900 dark:text-white">🔥 {{ streak_count|default:5 }} দিন</span>
+                <span class="text-base sm:text-lg font-black text-slate-900 dark:text-white"> {{ streak_count|default:5 }} দিন</span>
               </div>
-              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-center">
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-center">
                 <span class="text-xs font-bold text-slate-400 block">মোট পয়েন্ট</span>
-                <span class="text-base sm:text-lg font-black text-amber-500">⭐ {{ points_count|default:150 }} XP</span>
+                <span class="text-base sm:text-lg font-black text-amber-500"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg> {{ points_count|default:150 }} XP</span>
               </div>
-              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-center">
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-center">
                 <span class="text-xs font-bold text-slate-400 block">সম্পন্ন পরীক্ষা</span>
-                <span class="text-base sm:text-lg font-black text-emerald-600">📝 {{ total_exams_taken|default:12 }} টি</span>
+                <span class="text-base sm:text-lg font-black text-emerald-600"> {{ total_exams_taken|default:12 }} টি</span>
               </div>
-              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-center">
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-center">
                 <span class="text-xs font-bold text-slate-400 block">প্রোফাইল কমপ্লিট</span>
-                <span class="text-base sm:text-lg font-black text-indigo-600">🎯 {{ setup_percent|default:85 }}%</span>
+                <span class="text-base sm:text-lg font-black text-indigo-600"> {{ setup_percent|default:85 }}%</span>
               </div>
             </div>
 
@@ -2635,12 +2633,12 @@
 
         <!-- 2-Column Info Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
+
           <!-- Left Column (8 Cols): Personal & Academic Details Forms -->
           <div class="lg:col-span-8 space-y-6">
-            
+
             <!-- Personal Information Box -->
-            <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-5">
+            <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-5">
               <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2.5">
                   <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center text-sm">
@@ -2654,25 +2652,25 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-bold">
                 <div>
                   <label class="block text-slate-500 dark:text-slate-400 mb-1.5">পূর্ণ নাম</label>
-                  <input type="text" value="{{ user.get_full_name|default:user.first_name|default:'কবির আহমেদ' }}" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                  <input type="text" value="{{ user.get_full_name|default:user.first_name|default:'কবির আহমেদ' }}" class="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
                 <div>
                   <label class="block text-slate-500 dark:text-slate-400 mb-1.5">ইমেইল ঠিকানা</label>
-                  <input type="email" readonly value="{{ user.email }}" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-not-allowed">
+                  <input type="email" readonly value="{{ user.email }}" class="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-not-allowed">
                 </div>
                 <div>
                   <label class="block text-slate-500 dark:text-slate-400 mb-1.5">মোবাইল নম্বর</label>
-                  <input type="text" value="{{ user.phone_number|default:'০১৭০০-০০০০০০' }}" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                  <input type="text" value="{{ user.phone_number|default:'০১৭০০-০০০০০০' }}" class="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
                 <div>
                   <label class="block text-slate-500 dark:text-slate-400 mb-1.5">অভিভাবকের মোবাইল নম্বর</label>
-                  <input type="text" value="{{ user.guardian_phone|default:'০১৮০০-০০০০০০' }}" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                  <input type="text" value="{{ user.guardian_phone|default:'০১৮০০-০০০০০০' }}" class="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
               </div>
             </div>
 
             <!-- Academic Information Box -->
-            <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-5">
+            <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-5">
               <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2.5">
                   <span class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center text-sm">
@@ -2686,24 +2684,24 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-bold">
                 <div>
                   <label class="block text-slate-500 dark:text-slate-400 mb-1.5">বর্তমান কলেজ / শিক্ষাপ্রতিষ্ঠান</label>
-                  <input type="text" value="{{ user.institution_name|default:'নটর ডেম কলেজ, ঢাকা' }}" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                  <input type="text" value="{{ user.institution_name|default:'নটর ডেম কলেজ, ঢাকা' }}" class="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
                 <div>
                   <label class="block text-slate-500 dark:text-slate-400 mb-1.5">টার্গেট ড্রাইভ / স্ট্রিম</label>
-                  <input type="text" value="ইঞ্জিনিয়ারিং + ভার্সিটি ক + মেডিকেল" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                  <input type="text" value="ইঞ্জিনিয়ারিং + ভার্সিটি ক + মেডিকেল" class="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
                 <div>
                   <label class="block text-slate-500 dark:text-slate-400 mb-1.5">HSC পরীক্ষার বছর</label>
-                  <input type="text" value="{{ user.hsc_year|default:'২০২৬' }}" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                  <input type="text" value="{{ user.hsc_year|default:'২০২৬' }}" class="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
                 <div>
                   <label class="block text-slate-500 dark:text-slate-400 mb-1.5">SSC পরীক্ষার বছর</label>
-                  <input type="text" value="{{ user.ssc_year|default:'২০২৪' }}" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                  <input type="text" value="{{ user.ssc_year|default:'২০২৪' }}" class="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
               </div>
 
               <div class="pt-2 flex justify-end">
-                <button type="button" class="px-6 py-2.5 rounded-2xl bg-[#135439] hover:bg-[#0e3f2b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer">
+                <button type="button" class="px-6 py-2.5 rounded-lg bg-[#135439] hover:bg-[#0e3f2b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer">
                   পরিবর্তন সংরক্ষণ করুন
                 </button>
               </div>
@@ -2713,9 +2711,9 @@
 
           <!-- Right Column (4 Cols): Badges, Achievements & Milestones -->
           <div class="lg:col-span-4 space-y-6">
-            
+
             <!-- Badges & Honors Card -->
-            <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
+            <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
               <div class="flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center text-sm">
                   <i class="fa-solid fa-award"></i>
@@ -2725,9 +2723,9 @@
 
               <div class="space-y-3 pt-2">
                 <!-- Badge 1 -->
-                <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-300 text-amber-950 flex items-center justify-center text-lg shadow-xs shrink-0">
-                    🥇
+                <div class="p-3.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg    text-amber-950 flex items-center justify-center text-lg shadow-xs shrink-0">
+
                   </div>
                   <div>
                     <h5 class="font-black text-xs text-amber-950 dark:text-amber-200">Daily Streak Master</h5>
@@ -2736,9 +2734,9 @@
                 </div>
 
                 <!-- Badge 2 -->
-                <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-200/70 dark:border-indigo-800/40 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-400 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
-                    🎯
+                <div class="p-3.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-200/70 dark:border-indigo-800/40 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg    text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+
                   </div>
                   <div>
                     <h5 class="font-black text-xs text-indigo-950 dark:text-indigo-200">Accuracy Pro</h5>
@@ -2747,9 +2745,9 @@
                 </div>
 
                 <!-- Badge 3 -->
-                <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
-                    ⚡
+                <div class="p-3.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg    text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+
                   </div>
                   <div>
                     <h5 class="font-black text-xs text-emerald-950 dark:text-emerald-200">Speed Demon</h5>
@@ -2760,7 +2758,7 @@
             </div>
 
             <!-- Profile Completion Checklist -->
-            <div class="p-6 rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
+            <div class="p-6 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
               <h4 class="font-black text-sm text-slate-900 dark:text-white">প্রোফাইল চেকলিস্ট</h4>
 
               <div class="space-y-2.5 text-xs font-bold text-slate-600 dark:text-slate-300">

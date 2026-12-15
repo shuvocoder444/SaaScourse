@@ -7,19 +7,19 @@
 {% endblock header %}
 
 {% block content %}
-<div 
-  x-data="{ sidebarOpen: false }" 
+<div
+  x-data="{ sidebarOpen: false }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
   class="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors"
 >
 
   <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div 
-    x-show="sidebarOpen" 
-    x-cloak  
-    @click="sidebarOpen = false" 
-    class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
+  <div
+    x-show="sidebarOpen"
+    x-cloak
+    @click="sidebarOpen = false"
+    class="fixed inset-0 z-40 bg-black/70  lg:hidden transition-opacity"
   ></div>
 
   {% include "includes/instructor_sidebar.html" %}
@@ -36,7 +36,7 @@
           <span class="text-slate-900 dark:text-white font-bold">ফ্রি রিসোর্স</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-          <span>🎁</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>ফ্রি রিসোর্স ও নোট ম্যানেজমেন্ট</span>
         </h1>
         <p class="text-xs text-slate-500 mt-1">শিক্ষার্থীদের জন্য ফ্রি মডেল টেস্ট, লেকচার শিট ও সাজেশন আপলোড করুন।</p>
@@ -51,8 +51,8 @@
     {% if messages %}
       <div class="space-y-2">
         {% for message in messages %}
-          <div class="p-4 rounded-2xl border text-xs font-bold flex items-center gap-2 shadow-sm {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
-            <span>{% if message.tags == 'error' %}⚠️{% else %}✓{% endif %}</span>
+          <div class="p-4 rounded-lg border text-xs font-bold flex items-center gap-2 shadow-sm {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
+            <span>{% if message.tags == 'error' %}{% else %}{% endif %}</span>
             <span>{{ message }}</span>
           </div>
         {% endfor %}
@@ -60,9 +60,9 @@
     {% endif %}
 
     <!-- Add New Resource Form -->
-    <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+    <div class="p-6 sm:p-8 rounded-lg bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
       <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-        <span>➕ নতুন রিসোর্স / ফাইল আপলোড</span>
+        <span> নতুন রিসোর্স / ফাইল আপলোড</span>
       </h3>
 
       <form method="POST" enctype="multipart/form-data" class="space-y-4">
@@ -112,13 +112,13 @@
         </div>
 
         <button type="submit" class="px-6 py-3 rounded-xl bg-brand-primary hover:opacity-90 text-white font-bold text-xs shadow-md transition-all">
-          ✓ রিসোর্স আপলোড করুন
+           রিসোর্স আপলোড করুন
         </button>
       </form>
     </div>
 
     <!-- Resources List Table -->
-    <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+    <div class="p-6 sm:p-8 rounded-lg bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
       <h3 class="text-base font-bold text-slate-900 dark:text-white">
         বর্তমান ফ্রি রিসোর্সসমূহ ({{ resources.count }})
       </h3>
@@ -146,14 +146,14 @@
                   </span>
                 </td>
                 <td class="p-3">{{ res.category }}</td>
-                <td class="p-3 font-mono">📥 {{ res.download_count }}</td>
+                <td class="p-3 font-mono"> {{ res.download_count }}</td>
                 <td class="p-3 text-right">
                   <form method="POST" onsubmit="return confirm('আপনি কি এটি ডিলিট করতে চান?');" class="inline">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="resource_id" value="{{ res.id }}">
                     <button type="submit" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors">
-                      মুছুন 🗑️
+                      মুছুন
                     </button>
                   </form>
                 </td>

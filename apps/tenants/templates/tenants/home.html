@@ -1,24 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}webkoders - Next-Gen Multi-Tenant LMS SaaS{% endblock %}
+{% block title %}webkoders - Course and Coaching Management{% endblock %}
 
 {% block content %}
 <div class="relative overflow-hidden py-20 lg:py-28">
-  <!-- Subtle gradient glow -->
-  <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-tr from-indigo-600/20 via-cyan-500/15 to-purple-600/15 blur-3xl opacity-70 pointer-events-none"></div>
- 
+  <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[500px] opacity-30 pointer-events-none"></div>
+
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 mb-6">
-      <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-      🚀 All-in-One Cloud LMS & Academy SaaS Platform
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 mb-6">
+      <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+      Manage students, courses, and academy operations
     </div>
 
     <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white max-w-3xl mx-auto leading-tight">
-      Modern Multi-Tenant <span class="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-cyan-500 to-indigo-400">Course & LMS</span> Platform
+      Manage coaching operations and online courses
     </h1>
-    
+
     <p class="mt-6 text-lg sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-      Shared-database tenant-scoped architecture supporting both subdomains and custom domains with zero data leakage.
+      Set up an academy site, publish courses, and manage student activity from one workspace.
     </p>
 
     <!-- Interactive Tenant Directory -->
@@ -35,7 +34,7 @@
 
       <div class="grid sm:grid-cols-2 gap-6">
         {% for tenant in tenants %}
-          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 shadow-sm backdrop-blur-sm hover:border-slate-300 dark:hover:border-slate-700 transition-all group flex flex-col justify-between">
+          <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 shadow-sm  hover:border-slate-300 dark:hover:border-slate-700 transition-all group flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
@@ -68,8 +67,8 @@
                   Subdomain Scoped
                 {% endif %}
               </span>
-              <a 
-                href="{{ tenant.storefront_url }}" 
+              <a
+                href="{{ tenant.storefront_url }}"
                 target="_blank"
                 class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-cyan-600 dark:text-indigo-400 dark:hover:text-cyan-300 transition-colors"
               >
@@ -81,7 +80,7 @@
             </div>
           </div>
         {% empty %}
-          <div class="sm:col-span-2 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-8 text-center text-slate-500">
+          <div class="sm:col-span-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-800 p-8 text-center text-slate-500">
             No tenants configured yet.
           </div>
         {% endfor %}
@@ -90,20 +89,20 @@
 
     <!-- Technical Architecture Features Grid -->
     <div class="mt-20 grid sm:grid-cols-3 gap-6 max-w-4xl mx-auto text-left">
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/30 p-5 shadow-sm">
-        <div class="text-indigo-600 dark:text-indigo-400 text-lg mb-2">🛡️ Row-Level Isolation</div>
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/30 p-5 shadow-sm">
+        <div class="text-indigo-600 dark:text-indigo-400 text-lg mb-2"> Row-Level Isolation</div>
         <div class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
           Custom <code class="text-indigo-600 dark:text-indigo-300 font-mono">TenantManager</code> automatically filters queries by active tenant context, avoiding data leaks.
         </div>
       </div>
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/30 p-5 shadow-sm">
-        <div class="text-cyan-600 dark:text-cyan-400 text-lg mb-2">🌐 Subdomain + CNAME</div>
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/30 p-5 shadow-sm">
+        <div class="text-cyan-600 dark:text-cyan-400 text-lg mb-2"> Subdomain + CNAME</div>
         <div class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
           Production middleware with caching layer resolves subdomains and custom white-label domains seamlessly.
         </div>
       </div>
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/30 p-5 shadow-sm">
-        <div class="text-purple-600 dark:text-purple-400 text-lg mb-2">⚡ HTMX + Alpine</div>
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/30 p-5 shadow-sm">
+        <div class="text-purple-600 dark:text-purple-400 text-lg mb-2"> HTMX + Alpine</div>
         <div class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
           Dynamic lesson progress toggling and client-side interactions with zero single-page-app bloat.
         </div>

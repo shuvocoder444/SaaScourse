@@ -56,7 +56,7 @@
 <body class="bg-slate-100 text-slate-900 min-h-screen py-6 px-4">
 
   <!-- Floating Sticky Action Bar (Hidden in Print) -->
-  <div class="no-print max-w-5xl mx-auto mb-6 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl flex flex-wrap items-center justify-between gap-4 sticky top-4 z-50">
+  <div class="no-print max-w-5xl mx-auto mb-6 bg-white/90 dark:bg-slate-900/90  p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4 sticky top-4 z-50">
     <div class="flex items-center gap-3">
       <a href="{% url 'courses:exam_builder' exam.id %}" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100 transition-colors flex items-center gap-1.5">
         <span>← প্রশ্নব্যাংক বিল্ডারে ফিরুন</span>
@@ -67,36 +67,36 @@
 
     <div class="flex items-center flex-wrap gap-2">
       <!-- Toggle Answer Key -->
-      <a 
-        href="?answers={% if show_answers %}0{% else %}1{% endif %}" 
+      <a
+        href="?answers={% if show_answers %}0{% else %}1{% endif %}"
         class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 {% if show_answers %}bg-emerald-50 text-emerald-700 border-emerald-300{% else %}bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100{% endif %}"
       >
-        <span>{% if show_answers %}✓ উত্তরমালা সহ দেখাচ্ছে{% else %}👁️ উত্তরমালা দেখুন{% endif %}</span>
+        <span>{% if show_answers %} উত্তরমালা সহ দেখাচ্ছে{% else %} উত্তরমালা দেখুন{% endif %}</span>
       </a>
 
       <!-- Direct Export Dropdown / Buttons -->
       <a href="{% url 'courses:exam_export_txt' exam.id %}" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-1" title="ডাউনলোড .TXT">
-        <span>📝 TXT</span>
+        <span> TXT</span>
       </a>
       <a href="{% url 'courses:exam_export_csv' exam.id %}" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-1" title="ডাউনলোড Excel/CSV">
-        <span>📊 Excel</span>
+        <span> Excel</span>
       </a>
       <a href="{% url 'courses:exam_export_json' exam.id %}" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-1" title="ডাউনলোড JSON">
-        <span>💾 JSON</span>
+        <span> JSON</span>
       </a>
 
       <!-- Print Button -->
-      <button 
-        onclick="window.print()" 
+      <button
+        onclick="window.print()"
         class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2"
       >
-        <span>🖨️ প্রিন্ট / PDF সংরক্ষণ করুন</span>
+        <span> প্রিন্ট / PDF সংরক্ষণ করুন</span>
       </button>
     </div>
   </div>
 
   <!-- Main Question Paper Sheet -->
-  <main class="print-container max-w-5xl mx-auto bg-white p-8 sm:p-12 rounded-3xl border border-slate-200 shadow-2xl space-y-6">
+  <main class="print-container max-w-5xl mx-auto bg-white p-8 sm:p-12 rounded-lg border border-slate-200 shadow-sm space-y-6">
 
     <!-- Exam Header & Meta -->
     <header class="text-center border-b-2 border-slate-900 pb-5 space-y-2">
@@ -146,7 +146,7 @@
     <section class="two-col-layout text-xs leading-relaxed space-y-5 pt-2">
       {% for item in questions %}
         <div class="page-break break-inside-avoid pb-3.5 border-b border-slate-100 last:border-0">
-          
+
           <!-- Question Title -->
           <div class="font-bold text-slate-900 text-xs sm:text-[13px] mb-1.5 flex items-start gap-1.5">
             <span class="font-black text-slate-950 font-mono">{% if item.q.is_english %}{{ forloop.counter }}.{% else %}{{ item.num_bn }}।{% endif %}</span>

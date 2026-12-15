@@ -9,14 +9,14 @@
   <!-- Top Hero Header -->
   <div class="text-center max-w-3xl mx-auto mb-10 space-y-3">
     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-primary/10 text-brand-primary border border-brand-primary/20 text-xs font-bold uppercase tracking-wider">
-      <span>📲</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <span>অফিসিয়াল মোবাইল অ্যাপ সংস্করণ</span>
     </div>
-    
+
     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
-      {{ tenant.name }} এর <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-700">স্মার্ট মোবাইল অ্যাপ</span>
+      {{ tenant.name }} এর <span class="text-slate-700 dark:text-emerald-300">স্মার্ট মোবাইল অ্যাপ</span>
     </h1>
-    
+
     <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
       প্লে-স্টোরের ঝামেলা ছাড়াই সরাসরি আপনার ফোনে ডাউনলোড করে ইনস্টল করে নিন। যেকোনো স্থান থেকে সবচেয়ে দ্রুতগতিতে ক্লাস ও পরীক্ষায় অংশ নিন।
     </p>
@@ -24,62 +24,62 @@
 
   <!-- Main Card Grid (Left: App Details & Install Buttons, Right: Interactive Mockup) -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-5xl mx-auto w-full">
-    
+
     <!-- Left Column: Actions & App Identity (7 cols) -->
     <div class="lg:col-span-7 space-y-6">
-      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-xl space-y-6">
-        
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-sm space-y-6">
+
         <!-- App Info Header -->
         <div class="flex items-center gap-4 border-b border-slate-100 dark:border-slate-800 pb-6">
-          <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-primary to-teal-500 shadow-lg shadow-brand-primary/30 flex items-center justify-center text-white overflow-hidden p-1.5 shrink-0">
+          <div class="w-16 h-16 rounded-lg    shadow-lg shadow-brand-primary/30 flex items-center justify-center text-white overflow-hidden p-1.5 shrink-0">
             {% if tenant.get_logo_url %}
               <img src="{{ tenant.get_logo_url }}" alt="{{ tenant.name }}" class="w-full h-full object-contain">
             {% else %}
               <span class="text-2xl font-black">{{ tenant.name|slice:":1"|upper }}</span>
             {% endif %}
           </div>
-          
+
           <div class="min-w-0">
             <h2 class="text-xl font-extrabold text-slate-900 dark:text-white truncate">{{ tenant.name }}</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">{{ branding.tagline|default:"অনলাইন লার্নিং ও লাইভ ক্লাস প্ল্যাটফর্ম" }}</p>
             <div class="flex items-center gap-3 mt-2 text-xs">
               <span class="text-amber-500 font-bold flex items-center gap-1">
-                <span>⭐</span> 4.9 (৫,০০০+ রেটিং)
+                <span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg></span> 4.9 (৫,০০০+ রেটিং)
               </span>
               <span class="text-slate-300 dark:text-slate-700">•</span>
-              <span class="text-emerald-600 dark:text-emerald-400 font-semibold font-mono">⚡ ফাস্ট মোবাইল অ্যাপ ইঞ্জিন</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-semibold font-mono"> ফাস্ট মোবাইল অ্যাপ ইঞ্জিন</span>
             </div>
           </div>
         </div>
 
         <!-- App Features 4-Grid -->
         <div class="grid grid-cols-2 gap-3 text-xs">
-          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 flex items-start gap-2.5">
-            <span class="text-base">🎥</span>
+          <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 flex items-start gap-2.5">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
             <div>
               <span class="font-bold text-slate-900 dark:text-white block">লাইভ ও ভিডিও ক্লাস</span>
               <span class="text-[10px] text-slate-500 dark:text-slate-400">ফুল-স্ক্রিন মোড</span>
             </div>
           </div>
 
-          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 flex items-start gap-2.5">
-            <span class="text-base">📝</span>
+          <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 flex items-start gap-2.5">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
             <div>
               <span class="font-bold text-slate-900 dark:text-white block">অনলাইন মডেল টেস্ট</span>
-              <span class="text-[10px] text-slate-500 dark:text-slate-400">ইনস্ট্যান্ট রেজাল্ট ও র‍্যাংক</span>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">ইনস্ট্যান্ট রেজাল্ট ও র্যাংক</span>
             </div>
           </div>
 
-          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 flex items-start gap-2.5">
-            <span class="text-base">📥</span>
+          <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 flex items-start gap-2.5">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
             <div>
               <span class="font-bold text-slate-900 dark:text-white block">পিডিএফ শিট ও নোট</span>
               <span class="text-[10px] text-slate-500 dark:text-slate-400">অফলাইন স্টাডি সেভ</span>
             </div>
           </div>
 
-          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 flex items-start gap-2.5">
-            <span class="text-base">🔔</span>
+          <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 flex items-start gap-2.5">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
             <div>
               <span class="font-bold text-slate-900 dark:text-white block">ক্লাস নোটিফিকেশন</span>
               <span class="text-[10px] text-slate-500 dark:text-slate-400">রুটিন ও পরীক্ষার এলার্ট</span>
@@ -89,16 +89,16 @@
 
         <!-- Action Buttons -->
         <div class="space-y-3 pt-2">
-          
+
           {% if has_apk_file and apk_download_url %}
             <!-- Direct Download APK Button -->
-            <a 
-              href="{{ apk_download_url }}" 
+            <a
+              href="{{ apk_download_url }}"
               download
               id="app-download-btn"
-              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:scale-95 text-center cursor-pointer no-underline"
+              class="w-full py-4 px-6 rounded-lg       text-white font-extrabold text-sm shadow-sm shadow-emerald-600/30 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:scale-95 text-center cursor-pointer no-underline"
             >
-              <span class="text-2xl animate-pulse">📥</span>
+              <span class="text-2xl animate-pulse"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
               <div class="text-left leading-tight">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">DIRECT APK DOWNLOAD</div>
                 <div class="text-sm sm:text-base font-black">সরাসরি অ্যাপ ডাউনলোড করুন (.APK)</div>
@@ -106,13 +106,13 @@
             </a>
           {% else %}
             <!-- 1-Tap Instant Native Android / iOS Install Button -->
-            <button 
-              type="button" 
-              onclick="triggerAppInstall()" 
+            <button
+              type="button"
+              onclick="triggerAppInstall()"
               id="app-install-btn"
-              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:scale-95 text-center cursor-pointer"
+              class="w-full py-4 px-6 rounded-lg       text-white font-extrabold text-sm shadow-sm shadow-emerald-600/30 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:scale-95 text-center cursor-pointer"
             >
-              <span class="text-2xl">📱</span>
+              <span class="text-2xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
               <div class="text-left leading-tight">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">1-TAP APP INSTALL</div>
                 <div class="text-sm sm:text-base font-black">সরাসরি অ্যাপ ইনস্টল করুন</div>
@@ -121,9 +121,9 @@
           {% endif %}
 
           {% if is_admin and not has_apk_file %}
-            <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between gap-3">
+            <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between gap-3">
               <div class="flex items-center gap-2">
-                <span>⚠️</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 <span>অ্যাকাডেমির নিজস্ব APK ফাইলটি এখনও আপলোড করা হয়নি।</span>
               </div>
               <a href="/courses/manage/settings/?tab=branding" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow">
@@ -136,7 +136,7 @@
           <div class="pt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
             <span>ইনস্টল করতে সমস্যা হচ্ছে?</span>
             <a href="{{ tenant.whatsapp_url }}" target="_blank" class="text-emerald-600 dark:text-emerald-400 font-bold hover:underline flex items-center gap-1">
-              <span>💬 WhatsApp হেল্পলাইন</span>
+              <span> WhatsApp হেল্পলাইন</span>
             </a>
           </div>
         </div>
@@ -146,7 +146,7 @@
 
     <!-- Right Column: Mobile App Frame Preview (5 cols) -->
     <div class="lg:col-span-5 flex justify-center">
-      <div class="w-72 sm:w-80 rounded-[3rem] border-8 border-slate-800 dark:border-slate-700 bg-slate-950 p-3 shadow-2xl shadow-emerald-950/40 relative">
+      <div class="w-72 sm:w-80 rounded-[3rem] border-8 border-slate-800 dark:border-slate-700 bg-slate-950 p-3 shadow-sm shadow-emerald-950/40 relative">
         <!-- Top Camera Notch -->
         <div class="w-24 h-4 bg-slate-800 rounded-full mx-auto mb-3 flex items-center justify-center gap-2">
           <div class="w-2 h-2 rounded-full bg-slate-900"></div>
@@ -155,13 +155,13 @@
 
         <!-- Phone Screen Simulator -->
         <div class="rounded-[2.2rem] bg-slate-900 border border-slate-800 p-4 space-y-4 text-white overflow-hidden">
-          
+
           <!-- Mock Status Bar -->
           <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
             <span class="font-mono">10:30 PM</span>
             <div class="flex items-center gap-1.5 text-xs">
-              <span>📶</span>
-              <span>🔋 98%</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span> 98%</span>
             </div>
           </div>
 
@@ -177,7 +177,7 @@
           </div>
 
           <!-- Mock Featured Live Banner -->
-          <div class="p-3.5 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-800 space-y-1.5 shadow-lg">
+          <div class="p-3.5 rounded-lg     space-y-1.5 shadow-lg">
             <span class="px-2 py-0.5 rounded-md bg-white/20 text-[9px] font-bold text-white uppercase tracking-wider">আজকের লাইভ ক্লাস</span>
             <h4 class="text-xs font-black leading-snug">ভর্তি পরীক্ষা ও রিভিশন স্পেশাল লাইভ</h4>
             <div class="text-[10px] text-emerald-100 flex items-center gap-1">
@@ -188,19 +188,19 @@
           <!-- Mock Grid Menu -->
           <div class="grid grid-cols-2 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/60">
-              <span class="text-lg">📚</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
               <div class="text-[10px] font-bold text-slate-200 mt-1">আমার কোর্স</div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/60">
-              <span class="text-lg">📝</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
               <div class="text-[10px] font-bold text-slate-200 mt-1">মডেল টেস্ট</div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/60">
-              <span class="text-lg">📥</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
               <div class="text-[10px] font-bold text-slate-200 mt-1">লেকচার শিট</div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/60">
-              <span class="text-lg">💬</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
               <div class="text-[10px] font-bold text-slate-200 mt-1">ডাউট সলভ</div>
             </div>
           </div>
@@ -216,13 +216,13 @@
 
   <!-- Step-by-Step Installation Guide in Bangla -->
   <div class="mt-16 max-w-4xl mx-auto w-full">
-    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 p-6 sm:p-8 backdrop-blur-md">
+    <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 p-6 sm:p-8 ">
       <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6 text-center">
-        💡 ফোনে যেভাবে সরাসরি অ্যাপটি ইনস্টল করবেন (৩টি সহজ ধাপ)
+         ফোনে যেভাবে সরাসরি অ্যাপটি ইনস্টল করবেন (৩টি সহজ ধাপ)
       </h3>
 
       <div class="grid sm:grid-cols-3 gap-6 text-xs">
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+        <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
           <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center justify-center text-sm">
             ১
           </div>
@@ -232,7 +232,7 @@
           </p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+        <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
           <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center justify-center text-sm">
             ২
           </div>
@@ -242,7 +242,7 @@
           </p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+        <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
           <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center justify-center text-sm">
             ৩
           </div>
@@ -258,29 +258,27 @@
 </div>
 
 <!-- Modern In-Page Install / Info Modal (No ugly 3-dot alert popups!) -->
-<div id="install-guide-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
-  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
+<div id="install-guide-modal" class="fixed inset-0 z-50 bg-slate-950/70  hidden items-center justify-center p-4">
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-md w-full p-6 shadow-sm space-y-5 animate-in fade-in zoom-in-95 duration-200">
     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
-          📱
+
         </div>
         <div>
           <h4 class="text-sm font-black text-slate-900 dark:text-white">মোবাইল অ্যাপ ইনস্টল</h4>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ tenant.name }}</p>
         </div>
       </div>
-      <button type="button" onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-sm font-bold">
-        ✕
-      </button>
+      <button type="button" onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-sm font-bold" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
 
     {% if is_admin and not has_apk_file %}
       <!-- Admin APK Upload Prompt -->
       <div class="space-y-4 text-xs">
-        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-200 space-y-1.5">
+        <div class="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-200 space-y-1.5">
           <div class="font-bold flex items-center gap-1.5">
-            <span>⚙️</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span>অ্যাকাডেমির নিজস্ব APK যুক্ত করুন</span>
           </div>
           <p class="text-[11px] leading-relaxed">
@@ -288,11 +286,11 @@
           </p>
         </div>
 
-        <a 
-          href="/courses/manage/settings/?tab=branding" 
+        <a
+          href="/courses/manage/settings/?tab=branding"
           class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs text-center block shadow-lg shadow-emerald-600/20 transition-all"
         >
-          ⚙️ অ্যাকাডেমি সেটিংসে গিয়ে APK ফাইল আপলোড করুন
+           অ্যাকাডেমি সেটিংসে গিয়ে APK ফাইল আপলোড করুন
         </a>
       </div>
     {% else %}
@@ -303,16 +301,16 @@
         </p>
 
         <div class="space-y-2">
-          <a 
-            href="{{ tenant.whatsapp_url }}" 
+          <a
+            href="{{ tenant.whatsapp_url }}"
             target="_blank"
             class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20"
           >
-            <span>💬</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span>WhatsApp হেল্পলাইনে সরাসরি APK চান</span>
           </a>
-          <button 
-            type="button" 
+          <button
+            type="button"
             onclick="closeInstallModal()"
             class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs"
           >

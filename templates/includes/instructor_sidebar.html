@@ -1,13 +1,13 @@
 <!-- Left Sidebar (Slide Bar Menu - Fixed Viewport Height & User Profile) -->
-<aside 
+<aside
   :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-  class="fixed lg:sticky lg:top-14 sm:lg:top-16 inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-950 border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between transition-all duration-300 ease-in-out h-screen lg:h-[calc(100vh-3.5rem)] sm:lg:h-[calc(100vh-4rem)] max-h-screen overflow-hidden shadow-2xl lg:shadow-none shrink-0 select-none"
+  class="fixed lg:sticky lg:top-14 sm:lg:top-16 inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-950 border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between transition-all duration-300 ease-in-out h-screen lg:h-[calc(100vh-3.5rem)] sm:lg:h-[calc(100vh-4rem)] max-h-screen overflow-hidden shadow-sm lg:shadow-none shrink-0 select-none"
 >
   <!-- Top User Profile & Scrollable Navigation -->
   <div class="p-4 space-y-5 overflow-y-auto flex-1 custom-scrollbar">
-    
+
     <!-- User Profile Header (Studio Context) -->
-    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+    <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-brand-primary flex items-center justify-center font-black text-white text-sm shadow-md shrink-0">
           {{ user.first_name|default:user.email|slice:":1"|upper }}
@@ -22,9 +22,11 @@
               {% if user.is_superuser %}সুপার অ্যাডমিন{% elif current_tenant and current_tenant.owner == user %}একাডেমি ক্রিয়েটর{% else %}মেন্টর প্রোফাইল{% endif %}
             </span>
           </div>
-        </div> 
+        </div>
       </div>
-      <button @click="sidebarOpen = false" class="lg:hidden p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white">✕</button>
+      <button @click="sidebarOpen = false" class="lg:hidden p-1 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white" aria-label="Close menu">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.75"><path d="m5 5 10 10M15 5 5 15" stroke-linecap="round"/></svg>
+      </button>
     </div>
 
     <!-- Categorized Main Menus & Submenus (Multi-Open Smart Accordion) -->
@@ -39,7 +41,7 @@
       init() {
         const path = window.location.pathname;
         const tab = new URLSearchParams(window.location.search).get('tab') || '';
-        
+
         if (path.includes('/exams/') || path.includes('/written-exams/') || path.includes('/curriculum/') || path.includes('/courses/manage/courses/') || tab === 'courses' || tab === 'live') {
           this.openGroups.courses = true;
         } else if (path.includes('/books/') || path.includes('/resources/') || path.includes('/blog/')) {
@@ -62,24 +64,24 @@
       <!-- ============================================== -->
       <div class="space-y-1">
         <!-- Main Group Button -->
-        <button 
-          type="button" 
-          @click="toggle('analytics')" 
-          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:hover:border-slate-800"
+        <button
+          type="button"
+          @click="toggle('analytics')"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:hover:border-slate-800"
           :class="openGroups['analytics'] ? 'bg-slate-100/90 dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-brand-primary dark:text-emerald-400 shadow-sm' : ''"
         >
           <span class="flex items-center gap-2.5">
             <i class="fa-solid fa-chart-pie w-4 text-center"></i>
             <span class="tracking-tight">ড্যাশবোর্ড ও রিপোর্ট</span>
           </span>
-          <span class="text-xs font-bold text-slate-400 dark:text-slate-400 transition-transform duration-200" x-text="openGroups['analytics'] ? '▲' : '▼'"></span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" class="transition-transform duration-200" :class="openGroups['analytics'] ? 'rotate-180' : ''"><path d="m5 7 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
         <!-- Submenu Links -->
         <div x-show="openGroups['analytics']" x-collapse class="space-y-1 pl-3 ml-3 border-l-2 border-slate-200 dark:border-slate-800 py-1">
           <!-- 1.1 Overview -->
-          <a 
-            href="/dashboard/?tab=overview" 
+          <a
+            href="/dashboard/?tab=overview"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'overview' or not request.GET.tab and '/exams/' not in request.path and '/books/' not in request.path and '/resources/' not in request.path and '/blog/' not in request.path and '/tenants/settings/' not in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-chart-line w-4 text-center"></i>
@@ -87,8 +89,8 @@
           </a>
 
           <!-- 1.2 Income, Expense & Ledger -->
-          <a 
-            href="/dashboard/?tab=finance" 
+          <a
+            href="/dashboard/?tab=finance"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'finance' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-wallet w-4 text-center"></i>
@@ -97,8 +99,8 @@
           </a>
 
           <!-- 1.3 Students & Enrollments -->
-          <a 
-            href="/dashboard/?tab=students" 
+          <a
+            href="/dashboard/?tab=students"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'students' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-user-graduate w-4 text-center"></i>
@@ -117,24 +119,24 @@
       <!-- ============================================== -->
       <div class="space-y-1">
         <!-- Main Group Button -->
-        <button 
-          type="button" 
-          @click="toggle('courses')" 
-          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:hover:border-slate-800"
+        <button
+          type="button"
+          @click="toggle('courses')"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:hover:border-slate-800"
           :class="openGroups['courses'] ? 'bg-slate-100/90 dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-brand-primary dark:text-emerald-400 shadow-sm' : ''"
         >
           <span class="flex items-center gap-2.5">
             <i class="fa-solid fa-graduation-cap w-4 text-center"></i>
             <span class="tracking-tight">কোর্স ও লাইভ ক্লাস</span>
           </span>
-          <span class="text-xs font-bold text-slate-400 dark:text-slate-400 transition-transform duration-200" x-text="openGroups['courses'] ? '▲' : '▼'"></span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" class="transition-transform duration-200" :class="openGroups['courses'] ? 'rotate-180' : ''"><path d="m5 7 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
         <!-- Submenu Links -->
         <div x-show="openGroups['courses']" x-collapse class="space-y-1 pl-3 ml-3 border-l-2 border-slate-200 dark:border-slate-800 py-1">
           <!-- 2.1 All Courses -->
-          <a 
-            href="/dashboard/?tab=courses" 
+          <a
+            href="/dashboard/?tab=courses"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'courses' or '/courses/manage/courses/' in request.path or '/curriculum/' in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-layer-group w-4 text-center"></i>
@@ -147,8 +149,8 @@
           </a>
 
           <!-- 2.2 Live Classes Studio -->
-          <a 
-            href="/dashboard/?tab=live" 
+          <a
+            href="/dashboard/?tab=live"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'live' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-video w-4 text-center text-rose-500"></i>
@@ -157,8 +159,8 @@
           </a>
 
           <!-- 2.3 MCQ & Online Exams -->
-          <a 
-            href="{% url 'courses:manage_exams' %}" 
+          <a
+            href="{% url 'courses:manage_exams' %}"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if '/courses/manage/exams/' in request.path or '/courses/manage/exam/' in request.path and '/written-exams/' not in request.path or '/exams/' in request.path and '/written-exams/' not in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-file-pen w-4 text-center"></i>
@@ -166,8 +168,8 @@
           </a>
 
           <!-- 2.4 Writing Exam / লিখিত পরীক্ষা -->
-          <a 
-            href="{% url 'courses:manage_written_exams' %}" 
+          <a
+            href="{% url 'courses:manage_written_exams' %}"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if '/courses/manage/written-exams/' in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-pen-nib w-4 text-center"></i>
@@ -182,24 +184,24 @@
       <!-- ============================================== -->
       <div class="space-y-1">
         <!-- Main Group Button -->
-        <button 
-          type="button" 
-          @click="toggle('content')" 
-          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:border-slate-800"
+        <button
+          type="button"
+          @click="toggle('content')"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:border-slate-800"
           :class="openGroups['content'] ? 'bg-slate-100/90 dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-brand-primary dark:text-emerald-400 shadow-sm' : ''"
         >
           <span class="flex items-center gap-2.5">
             <i class="fa-solid fa-book-open w-4 text-center"></i>
             <span class="tracking-tight">কনটেন্ট ও রিসোর্স</span>
           </span>
-          <span class="text-xs font-bold text-slate-400 dark:text-slate-400 transition-transform duration-200" x-text="openGroups['content'] ? '▲' : '▼'"></span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" class="transition-transform duration-200" :class="openGroups['content'] ? 'rotate-180' : ''"><path d="m5 7 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
         <!-- Submenu Links -->
         <div x-show="openGroups['content']" x-collapse class="space-y-1 pl-3 ml-3 border-l-2 border-slate-200 dark:border-slate-800 py-1">
           <!-- 3.1 Books -->
-          <a 
-            href="{% url 'courses:manage_books' %}" 
+          <a
+            href="{% url 'courses:manage_books' %}"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if '/courses/manage/books/' in request.path or '/books/' in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-book w-4 text-center"></i>
@@ -207,8 +209,8 @@
           </a>
 
           <!-- 3.2 Free Resources -->
-          <a 
-            href="{% url 'courses:manage_resources' %}" 
+          <a
+            href="{% url 'courses:manage_resources' %}"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if '/courses/manage/resources/' in request.path or '/resources/' in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-folder-open w-4 text-center"></i>
@@ -216,8 +218,8 @@
           </a>
 
           <!-- 3.3 Blog Posts -->
-          <a 
-            href="{% url 'courses:manage_blog' %}" 
+          <a
+            href="{% url 'courses:manage_blog' %}"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if '/courses/manage/blog/' in request.path or '/blog/' in request.path %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-newspaper w-4 text-center"></i>
@@ -231,24 +233,24 @@
       <!-- ============================================== -->
       <div class="space-y-1">
         <!-- Main Group Button -->
-        <button 
-          type="button" 
-          @click="toggle('design')" 
-          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:border-slate-800"
+        <button
+          type="button"
+          @click="toggle('design')"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:border-slate-800"
           :class="openGroups['design'] ? 'bg-slate-100/90 dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-brand-primary dark:text-emerald-400 shadow-sm' : ''"
         >
           <span class="flex items-center gap-2.5">
             <i class="fa-solid fa-palette w-4 text-center"></i>
             <span class="tracking-tight">ডিজাইন ও স্টোরফ্রন্ট</span>
           </span>
-          <span class="text-xs font-bold text-slate-400 dark:text-slate-400 transition-transform duration-200" x-text="openGroups['design'] ? '▲' : '▼'"></span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" class="transition-transform duration-200" :class="openGroups['design'] ? 'rotate-180' : ''"><path d="m5 7 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
         <!-- Submenu Links -->
         <div x-show="openGroups['design']" x-collapse class="space-y-1 pl-3 ml-3 border-l-2 border-slate-200 dark:border-slate-800 py-1">
           <!-- 4.1 Landing Templates -->
-          <a 
-            href="/tenants/settings/?tab=template" 
+          <a
+            href="/tenants/settings/?tab=template"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'template' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-image w-4 text-center"></i>
@@ -257,8 +259,8 @@
           </a>
 
           <!-- 4.2 Header & Footer -->
-          <a 
-            href="/tenants/settings/?tab=header_footer" 
+          <a
+            href="/tenants/settings/?tab=header_footer"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'header_footer' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-table-columns w-4 text-center"></i>
@@ -266,8 +268,8 @@
           </a>
 
           <!-- 4.3 Navigation Menu Builder -->
-          <a 
-            href="/tenants/settings/?tab=navigation" 
+          <a
+            href="/tenants/settings/?tab=navigation"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'navigation' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-compass w-4 text-center"></i>
@@ -275,8 +277,8 @@
           </a>
 
           <!-- 4.4 Storefront Branding -->
-          <a 
-            href="/tenants/settings/?tab=branding" 
+          <a
+            href="/tenants/settings/?tab=branding"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'branding' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-tags w-4 text-center"></i>
@@ -290,24 +292,24 @@
       <!-- ============================================== -->
       <div class="space-y-1">
         <!-- Main Group Button -->
-        <button 
-          type="button" 
-          @click="toggle('settings')" 
-          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:border-slate-800"
+        <button
+          type="button"
+          @click="toggle('settings')"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-extrabold transition-all duration-200 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:border-slate-800"
           :class="openGroups['settings'] ? 'bg-slate-100/90 dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-brand-primary dark:text-emerald-400 shadow-sm' : ''"
         >
           <span class="flex items-center gap-2.5">
             <i class="fa-solid fa-gear w-4 text-center"></i>
             <span class="tracking-tight">সেটিংস ও বিলিং</span>
           </span>
-          <span class="text-xs font-bold text-slate-400 dark:text-slate-400 transition-transform duration-200" x-text="openGroups['settings'] ? '▲' : '▼'"></span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" class="transition-transform duration-200" :class="openGroups['settings'] ? 'rotate-180' : ''"><path d="m5 7 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
         <!-- Submenu Links -->
         <div x-show="openGroups['settings']" x-collapse class="space-y-1 pl-3 ml-3 border-l-2 border-slate-200 dark:border-slate-800 py-1">
           <!-- 5.1 Domain Settings -->
-          <a 
-            href="/tenants/settings/?tab=domain" 
+          <a
+            href="/tenants/settings/?tab=domain"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'domain' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-globe w-4 text-center"></i>
@@ -315,8 +317,8 @@
           </a>
 
           <!-- 5.2 SMS Gateway Settings -->
-          <a 
-            href="/tenants/settings/?tab=sms" 
+          <a
+            href="/tenants/settings/?tab=sms"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'sms' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-comment-sms w-4 text-center"></i>
@@ -324,8 +326,8 @@
           </a>
 
           <!-- 5.3 Payment Gateway Settings -->
-          <a 
-            href="/tenants/settings/?tab=payment" 
+          <a
+            href="/tenants/settings/?tab=payment"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'payment' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-money-bill-transfer w-4 text-center"></i>
@@ -334,8 +336,8 @@
           </a>
 
           <!-- 5.3 Plan & Subscription -->
-          <a 
-            href="/tenants/settings/?tab=subscription" 
+          <a
+            href="/tenants/settings/?tab=subscription"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'subscription' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-credit-card w-4 text-center"></i>
@@ -343,8 +345,8 @@
           </a>
 
           <!-- 5.4 Academy Data Backup & Restore -->
-          <a 
-            href="/tenants/settings/?tab=backup" 
+          <a
+            href="/tenants/settings/?tab=backup"
             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-150 {% if request.GET.tab == 'backup' or request.GET.tab == 'payment' %}bg-brand-primary text-white shadow-md shadow-brand-primary/25 font-black{% else %}font-bold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-900{% endif %}"
           >
             <i class="fa-solid fa-database w-4 text-center"></i>
@@ -360,9 +362,9 @@
 
   <!-- Bottom Actions: View Live Academy / Logout -->
   <div class="p-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2 bg-slate-50/70 dark:bg-slate-950/80">
-    <a 
-      href="/" 
-      target="_blank" 
+    <a
+      href="/"
+      target="_blank"
       class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-800 hover:shadow-md transition-all"
     >
       <span class="flex items-center gap-2">
@@ -370,8 +372,8 @@
       </span>
       <i class="fa-solid fa-arrow-up-right-from-square text-emerald-500 text-[10px]"></i>
     </a>
-    <a 
-      href="{% url 'users:logout' %}" 
+    <a
+      href="{% url 'users:logout' %}"
       class="flex items-center justify-center w-full px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors text-center"
     >
       লগআউট

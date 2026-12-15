@@ -38,7 +38,7 @@
 {% endblock %}
 
 {% block content %}
-<div 
+<div
   x-data="{
     copied: false,
     copyCourseUrl() {
@@ -50,7 +50,7 @@
       window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), '_blank', 'width=600,height=400');
     },
     shareToWhatsApp() {
-      window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent('🎓 {{ course.title|escapejs }} কোর্সে ভর্তি চলছে! বিস্তারিত দেখুন: ' + window.location.href), '_blank');
+      window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(' {{ course.title|escapejs }} কোর্সে ভর্তি চলছে! বিস্তারিত দেখুন: ' + window.location.href), '_blank');
     },
     shareToTelegram() {
       window.open('https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent('{{ course.title|escapejs }}'), '_blank');
@@ -59,7 +59,7 @@
   class="min-h-screen bg-slate-50/60 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors py-8 lg:py-12"
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    
+
     <!-- Top Breadcrumb & Share Trigger -->
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
       <nav class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -71,43 +71,43 @@
       </nav>
 
       <div class="flex items-center gap-2">
-        <button 
-          type="button" 
-          @click="copyCourseUrl()" 
+        <button
+          type="button"
+          @click="copyCourseUrl()"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-brand-primary text-xs font-bold shadow-sm transition-all"
         >
-          <span x-show="!copied">🔗 লিঙ্ক কপি করুন</span>
-          <span x-show="copied" x-cloak class="text-emerald-600 font-bold">✓ কপি হয়েছে!</span>
+          <span x-show="!copied"> লিঙ্ক কপি করুন</span>
+          <span x-show="copied" x-cloak class="text-emerald-600 font-bold"> কপি হয়েছে!</span>
         </button>
       </div>
     </div>
 
     <!-- Main Grid: 8 Cols (Content) + 4 Cols (Sticky Action Sidebar) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      
+
       <!-- ========================================== -->
       <!-- LEFT COLUMN: COURSE CONTENT (8 Cols)       -->
       <!-- ========================================== -->
       <div class="lg:col-span-8 space-y-8">
-        
+
         <!-- 1. Course Hero Card -->
-        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5">
           <div class="flex flex-wrap items-center gap-2.5">
             {% if course.is_free %}
               <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                🎁 ১০০% সম্পূর্ণ ফ্রি কোর্স
+                 ১০০% সম্পূর্ণ ফ্রি কোর্স
               </span>
             {% else %}
               <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                ⭐ প্রিমিয়াম সার্টিফিকেট কোর্স
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg> প্রিমিয়াম সার্টিফিকেট কোর্স
               </span>
             {% endif %}
 
             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              🎓 {{ course.modules.count }}টি মডিউল
+               {{ course.modules.count }}টি মডিউল
             </span>
             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              🎥 {{ total_lessons_count }}টি ক্লাস
+               {{ total_lessons_count }}টি ক্লাস
             </span>
           </div>
 
@@ -151,10 +151,10 @@
 
         <!-- 2. Course Preview / Intro Video Player -->
         {% if course.intro_video_url %}
-          <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-4">
+          <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="text-lg">🎬</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
                 <h3 class="text-base font-extrabold text-slate-900 dark:text-white">কোর্স প্রিভিউ ও ওরিয়েন্টেশন ক্লাস</h3>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
@@ -162,42 +162,42 @@
               </span>
             </div>
 
-            <div 
+            <div
               id="intro-video-player-container"
-              class="aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-xl border border-slate-200 dark:border-slate-800 relative select-none group touch-pan-y"
+              class="aspect-video w-full rounded-lg overflow-hidden bg-black shadow-sm border border-slate-200 dark:border-slate-800 relative select-none group touch-pan-y"
               oncontextmenu="return false;"
-              x-data="{ 
-                isFullscreen: false, 
-                toggleFullscreen() { 
-                  let el = document.getElementById('intro-video-player-container'); 
-                  if (!document.fullscreenElement && !document.webkitFullscreenElement) { 
+              x-data="{
+                isFullscreen: false,
+                toggleFullscreen() {
+                  let el = document.getElementById('intro-video-player-container');
+                  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
                     if (el.requestFullscreen) { el.requestFullscreen(); }
                     else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
                     else if (el.msRequestFullscreen) { el.msRequestFullscreen(); }
-                    this.isFullscreen = true; 
-                  } else { 
+                    this.isFullscreen = true;
+                  } else {
                     if (document.exitFullscreen) { document.exitFullscreen(); }
                     else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
                     else if (document.msExitFullscreen) { document.msExitFullscreen(); }
-                    this.isFullscreen = false; 
-                  } 
-                } 
+                    this.isFullscreen = false;
+                  }
+                }
               }"
               @fullscreenchange.window="isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement)"
             >
               <div class="absolute inset-0 overflow-hidden w-full h-full">
-                <iframe 
-                  src="{{ course.embed_intro_video_url }}" 
-                  class="w-[108%] h-[126%] -top-[13%] -left-[4%] absolute pointer-events-auto" 
-                  frameborder="0" 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                <iframe
+                  src="{{ course.embed_intro_video_url }}"
+                  class="w-[108%] h-[126%] -top-[13%] -left-[4%] absolute pointer-events-auto"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   referrerpolicy="strict-origin-when-cross-origin"
                   allowfullscreen>
                 </iframe>
               </div>
 
               <!-- Top Click Shield & Branding Bar -->
-              <div class="absolute top-0 left-0 right-0 z-20 px-4 py-3 bg-gradient-to-b from-black/80 via-black/40 to-transparent flex items-center justify-between pointer-events-none">
+              <div class="absolute top-0 left-0 right-0 z-20 px-4 py-3     flex items-center justify-between pointer-events-none">
                 <div class="flex items-center gap-2">
                   <div class="w-7 h-7 rounded-lg bg-brand-primary text-white flex items-center justify-center font-bold text-xs shadow">
                     {{ current_tenant.name|slice:":1"|upper|default:"A" }}
@@ -205,12 +205,12 @@
                   <span class="text-xs font-bold text-white drop-shadow truncate max-w-[200px] sm:max-w-md">{{ course.title }}</span>
                 </div>
                 <div class="pointer-events-auto flex items-center gap-2">
-                  <button 
-                    type="button" 
-                    @click="toggleFullscreen()" 
-                    class="px-2 py-1 rounded-md text-[10px] font-mono font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md flex items-center gap-1 transition-all"
+                  <button
+                    type="button"
+                    @click="toggleFullscreen()"
+                    class="px-2 py-1 rounded-md text-[10px] font-mono font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20  flex items-center gap-1 transition-all"
                   >
-                    <span x-text="isFullscreen ? '🗗' : '⛶'"></span>
+                    <span x-text="isFullscreen ? '' : ''"></span>
                     <span x-text="isFullscreen ? 'স্বাভাবিক' : 'ফুলস্ক্রিন'"></span>
                   </button>
                 </div>
@@ -218,7 +218,7 @@
               <!-- Transparent Click Shields -->
               <div class="absolute top-0 left-0 right-0 h-14 z-20 pointer-events-auto bg-transparent"></div>
               <div class="absolute bottom-0 right-0 w-36 h-12 z-20 pointer-events-auto flex items-end justify-end pr-2 pb-2">
-                <div class="px-2 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/10 text-[9px] font-mono font-bold text-white/70 select-none pointer-events-none">
+                <div class="px-2 py-0.5 rounded bg-black/75  border border-white/10 text-[9px] font-mono font-bold text-white/70 select-none pointer-events-none">
                   {{ current_tenant.name|default:"EduPlatform" }}
                 </div>
               </div>
@@ -227,33 +227,33 @@
         {% endif %}
 
         <!-- 3. What You Will Learn (Features & Highlights) -->
-        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5">
           <div class="flex items-center gap-2">
-            <span class="text-xl">✨</span>
+            <span class="text-xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
             <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">এই কোর্স থেকে আপনি কী কী শিখবেন?</h3>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-3.5 pt-1">
-            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
-              <span class="text-emerald-500 font-bold text-base mt-0.5">✓</span>
+            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
+              <span class="text-emerald-500 font-bold text-base mt-0.5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
               <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                 বেসিক থেকে অ্যাডভান্সড লেভেলের সম্পূর্ণ কনসেপ্ট ও রিয়েল-লাইফ প্রজেক্ট।
               </span>
             </div>
-            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
-              <span class="text-emerald-500 font-bold text-base mt-0.5">✓</span>
+            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
+              <span class="text-emerald-500 font-bold text-base mt-0.5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
               <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                 প্রতিটি লেকচারের সাথে সোর্স কোড, নোট ও প্র্যাকটিস ফাইল ডাউনলোড সুবিধা।
               </span>
             </div>
-            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
-              <span class="text-emerald-500 font-bold text-base mt-0.5">✓</span>
+            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
+              <span class="text-emerald-500 font-bold text-base mt-0.5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
               <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                 অনলাইন MCQ পরীক্ষা ও কুইজের মাধ্যমে নিজের অগ্রগতি যাচাইয়ের সুযোগ।
               </span>
             </div>
-            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
-              <span class="text-emerald-500 font-bold text-base mt-0.5">✓</span>
+            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
+              <span class="text-emerald-500 font-bold text-base mt-0.5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
               <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                 কোর্স সম্পন্ন করার পর ভেরিফায়েড অফিসিয়াল সার্টিফিকেট অর্জন।
               </span>
@@ -262,11 +262,11 @@
         </div>
 
         <!-- 4. Curriculum & Modules Accordion (With Clear Lock/Unlock Badges) -->
-        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
               <h3 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <span>📚</span> কোর্স কারিকুলাম ও মডিউল তালিকা
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> কোর্স কারিকুলাম ও মডিউল তালিকা
               </h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 মোট {{ course.modules.count }}টি মডিউল • {{ total_lessons_count }}টি লেকচার • {{ total_duration_hours }} ঘণ্টা
@@ -275,11 +275,11 @@
 
             {% if not is_enrolled %}
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold border border-amber-500/20">
-                <span>🔒 ক্লাস আনলক করতে এনরোল করুন</span>
+                <span> ক্লাস আনলক করতে এনরোল করুন</span>
               </div>
             {% else %}
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-500/20">
-                <span>🔓 সব ক্লাস আপনার জন্য আনলকড</span>
+                <span> সব ক্লাস আপনার জন্য আনলকড</span>
               </div>
             {% endif %}
           </div>
@@ -287,14 +287,14 @@
           <!-- Modules List -->
           <div class="space-y-4">
             {% for module in course.modules.all %}
-              <div 
-                class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 overflow-hidden transition-all" 
+              <div
+                class="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 overflow-hidden transition-all"
                 x-data="{ open: true }"
               >
                 <!-- Module Header Accordion Trigger -->
-                <button 
+                <button
                   type="button"
-                  @click="open = !open" 
+                  @click="open = !open"
                   class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-100/70 dark:hover:bg-slate-900 transition-colors"
                 >
                   <div class="flex items-center gap-3">
@@ -325,7 +325,7 @@
                 <div x-show="open" x-collapse class="border-t border-slate-200 dark:border-slate-800 divide-y divide-slate-200/80 dark:divide-slate-800/60 bg-white dark:bg-slate-900">
                   {% for lesson in module.lessons.all %}
                     <div class="px-5 py-3.5 flex items-center justify-between text-xs sm:text-sm hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors gap-3">
-                      
+
                       <!-- Lesson Title & Order -->
                       <div class="flex items-center gap-3 min-w-0">
                         <span class="text-slate-400 font-mono text-xs font-bold">
@@ -334,11 +334,11 @@
 
                         <!-- Lock / Unlock / Preview Icon -->
                         {% if is_enrolled %}
-                          <span class="text-emerald-500 text-sm font-bold" title="আনলক করা">🔓</span>
+                          <span class="text-emerald-500 text-sm font-bold" title="আনলক করা"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
                         {% elif lesson.is_preview %}
-                          <span class="text-cyan-500 text-sm font-bold" title="ফ্রি প্রিভিউ ক্লাস">🎁</span>
+                          <span class="text-cyan-500 text-sm font-bold" title="ফ্রি প্রিভিউ ক্লাস"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
                         {% else %}
-                          <span class="text-amber-500 text-sm font-bold" title="লক করা">🔒</span>
+                          <span class="text-amber-500 text-sm font-bold" title="লক করা"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                         {% endif %}
 
                         <span class="font-bold text-slate-800 dark:text-slate-200 truncate">
@@ -360,28 +360,28 @@
 
                         {% if is_enrolled %}
                           <!-- Enrolled: Direct Start Lesson Button -->
-                          <a 
-                            href="{% url 'courses:player' course.slug lesson.slug %}" 
+                          <a
+                            href="{% url 'courses:player' course.slug lesson.slug %}"
                             class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
                           >
                             <span>▶ ক্লাস দেখুন</span>
                           </a>
                         {% elif lesson.is_preview %}
                           <!-- Not Enrolled but Free Preview: Start Preview Button -->
-                          <a 
-                            href="{% url 'courses:player' course.slug lesson.slug %}" 
+                          <a
+                            href="{% url 'courses:player' course.slug lesson.slug %}"
                             class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
                           >
                             <span>▶ প্রিভিউ দেখুন</span>
                           </a>
                         {% else %}
                           <!-- Locked: Prompts Checkout -->
-                          <a 
-                            href="{% url 'courses:checkout' course.slug %}" 
+                          <a
+                            href="{% url 'courses:checkout' course.slug %}"
                             class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brand-primary text-slate-600 dark:text-slate-300 hover:text-white text-xs font-bold transition-all flex items-center gap-1"
                             title="কোর্সে ভর্তি হয়ে ক্লাসটি আনলক করুন"
                           >
-                            <span>🔒 লক করা</span>
+                            <span> লক করা</span>
                           </a>
                         {% endif %}
                       </div>
@@ -393,7 +393,7 @@
                 </div>
               </div>
             {% empty %}
-              <div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-8 text-center text-slate-500 text-sm">
+              <div class="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 p-8 text-center text-slate-500 text-sm">
                 কোর্স কারিকুলাম প্রস্তুত করা হচ্ছে।
               </div>
             {% endfor %}
@@ -401,14 +401,14 @@
         </div>
 
         <!-- 5. Instructor Profile Bio Card -->
-        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-4">
+        <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-4">
           <div class="flex items-center gap-2">
-            <span class="text-xl">👨‍🏫</span>
+            <span class="text-xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
             <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">ইন্সট্রাক্টর পরিচিতি</h3>
           </div>
 
           <div class="flex items-center gap-4 pt-2">
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-primary to-emerald-400 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-brand-primary/20 shrink-0">
+            <div class="w-16 h-16 rounded-lg    flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-brand-primary/20 shrink-0">
               {{ course.instructor.first_name|default:course.instructor.email|slice:":1"|upper }}
             </div>
             <div>
@@ -431,17 +431,17 @@
       <!-- RIGHT COLUMN: STICKY ENROLLMENT CARD (4 Cols)-->
       <!-- ========================================== -->
       <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-6">
-        
+
         <!-- Main Action Card -->
-        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xl space-y-6">
-          
+        <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-6">
+
           <!-- Course Thumbnail / Visual -->
-          <div class="h-44 rounded-2xl bg-gradient-to-tr from-brand-primary/20 via-slate-800 to-slate-900 overflow-hidden relative flex items-center justify-center border border-slate-200 dark:border-slate-800">
+          <div class="h-44 rounded-lg     overflow-hidden relative flex items-center justify-center border border-slate-200 dark:border-slate-800">
             {% if course.thumbnail %}
               <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover">
             {% else %}
               <div class="text-center p-4">
-                <div class="text-4xl mb-2">🎓</div>
+                <div class="text-4xl mb-2"></div>
                 <div class="text-xs font-bold text-white uppercase tracking-wider">{{ current_tenant.name }}</div>
               </div>
             {% endif %}
@@ -480,9 +480,9 @@
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400">
               {% if course.is_free %}
-                ✓ কোনো হিডেন চার্জ নেই, আজীবন ফ্রি অ্যাক্সেস
+                 কোনো হিডেন চার্জ নেই, আজীবন ফ্রি অ্যাক্সেস
               {% else %}
-                ✓ এককালীন পেমেন্ট, আজীবন সম্পূর্ণ অ্যাক্সেস
+                 এককালীন পেমেন্ট, আজীবন সম্পূর্ণ অ্যাক্সেস
               {% endif %}
             </p>
           </div>
@@ -491,14 +491,14 @@
           <div class="space-y-3 pt-2">
             {% if is_enrolled %}
               <!-- ALREADY ENROLLED -->
-              <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-2">
+              <div class="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-center space-y-2">
                 <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center justify-center gap-1.5">
-                  <span>✓</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                   <span>আপনি এই কোর্সে সফলভাবে ভর্তি আছেন</span>
                 </div>
                 {% if first_lesson %}
-                  <a 
-                    href="{% url 'courses:player' course.slug first_lesson.slug %}" 
+                  <a
+                    href="{% url 'courses:player' course.slug first_lesson.slug %}"
                     class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2"
                   >
                     <span>▶ ক্লাসে প্রবেশ করুন</span>
@@ -508,22 +508,22 @@
               </div>
             {% else %}
               <!-- COURSE ENROLLMENT (BOTH FREE & PAID GO TO CHECKOUT) -->
-              <a 
-                href="{% url 'courses:checkout' course.slug %}" 
-                class="w-full py-4 px-6 rounded-2xl {% if course.is_free %}bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-emerald-500/25{% else %}bg-gradient-to-r from-brand-primary to-cyan-500 hover:opacity-95 shadow-brand-primary/25{% endif %} text-white font-black text-sm shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-center"
+              <a
+                href="{% url 'courses:checkout' course.slug %}"
+                class="w-full py-4 px-6 rounded-lg {% if course.is_free %}     shadow-emerald-500/25{% else %}   hover:opacity-95 shadow-brand-primary/25{% endif %} text-white font-black text-sm shadow-sm transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-center"
               >
-                <span>🛒</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 <span>{% if course.is_free %}ফ্রিতে ভর্তি হোন (চেকআউট) →{% else %}এখনই ভর্তি হোন (৳{{ course.price }}) →{% endif %}</span>
               </a>
             {% endif %}
 
             <!-- WhatsApp Direct Consultation Button -->
-            <a 
-              href="https://wa.me/{{ current_tenant.branding.whatsapp_number|default:current_tenant.branding.contact_phone|default:'8801800000000'|cut:' '|cut:'-'|cut:'+' }}?text=Hello%2C%20I%20want%20to%20know%20more%20about%20{{ course.title|urlencode }}" 
-              target="_blank" 
-              class="w-full py-3 px-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm"
+            <a
+              href="https://wa.me/{{ current_tenant.branding.whatsapp_number|default:current_tenant.branding.contact_phone|default:'8801800000000'|cut:' '|cut:'-'|cut:'+' }}?text=Hello%2C%20I%20want%20to%20know%20more%20about%20{{ course.title|urlencode }}"
+              target="_blank"
+              class="w-full py-3 px-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm"
             >
-              <span class="text-base">💬</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
               <span>হোয়াটসঅ্যাপে পরামর্শ নিন</span>
             </a>
           </div>
@@ -531,40 +531,40 @@
           <!-- Social Share Bar ("শেয়ার করুন") -->
           <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
             <span class="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-              📢 বন্ধুদের সাথে শেয়ার করুন:
+               বন্ধুদের সাথে শেয়ার করুন:
             </span>
             <div class="grid grid-cols-4 gap-2">
-              <button 
-                type="button" 
-                @click="shareToFacebook()" 
+              <button
+                type="button"
+                @click="shareToFacebook()"
                 class="p-2.5 rounded-xl bg-blue-600/10 hover:bg-blue-600 text-blue-600 hover:text-white border border-blue-600/20 text-xs font-bold transition-all flex items-center justify-center"
                 title="ফেসবুকে শেয়ার করুন"
               >
                 <span>Facebook</span>
               </button>
-              <button 
-                type="button" 
-                @click="shareToWhatsApp()" 
+              <button
+                type="button"
+                @click="shareToWhatsApp()"
                 class="p-2.5 rounded-xl bg-emerald-600/10 hover:bg-emerald-600 text-emerald-600 hover:text-white border border-emerald-600/20 text-xs font-bold transition-all flex items-center justify-center"
                 title="হোয়াটসঅ্যাপে শেয়ার করুন"
               >
                 <span>WhatsApp</span>
               </button>
-              <button 
-                type="button" 
-                @click="shareToTelegram()" 
+              <button
+                type="button"
+                @click="shareToTelegram()"
                 class="p-2.5 rounded-xl bg-sky-600/10 hover:bg-sky-600 text-sky-600 hover:text-white border border-sky-600/20 text-xs font-bold transition-all flex items-center justify-center"
                 title="টেলিগ্রামে শেয়ার করুন"
               >
                 <span>Telegram</span>
               </button>
-              <button 
-                type="button" 
-                @click="copyCourseUrl()" 
+              <button
+                type="button"
+                @click="copyCourseUrl()"
                 class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brand-primary text-slate-700 dark:text-slate-200 hover:text-white text-xs font-bold transition-all flex items-center justify-center"
                 title="লিঙ্ক কপি করুন"
               >
-                <span x-text="copied ? '✓' : 'Copy'"></span>
+                <span x-text="copied ? '' : 'Copy'"></span>
               </button>
             </div>
           </div>
@@ -576,27 +576,27 @@
             </span>
             <ul class="space-y-2.5 text-slate-600 dark:text-slate-300">
               <li class="flex items-center gap-2.5">
-                <span class="text-emerald-500 font-bold">✓</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg>
                 <span>মোট মডিউল: <strong class="text-slate-800 dark:text-slate-200">{{ course.modules.count }}টি</strong></span>
               </li>
               <li class="flex items-center gap-2.5">
-                <span class="text-emerald-500 font-bold">✓</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg>
                 <span>মোট লেকচার: <strong class="text-slate-800 dark:text-slate-200">{{ total_lessons_count }}টি ক্লাস</strong></span>
               </li>
               <li class="flex items-center gap-2.5">
-                <span class="text-emerald-500 font-bold">✓</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg>
                 <span>কোর্স ডিউরেশন: <strong class="text-slate-800 dark:text-slate-200">{{ total_duration_hours }} ঘণ্টা</strong></span>
               </li>
               <li class="flex items-center gap-2.5">
-                <span class="text-emerald-500 font-bold">✓</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg>
                 <span>মোবাইল ও কম্পিউটার ফ্রেন্ডলি লার্নিং</span>
               </li>
               <li class="flex items-center gap-2.5">
-                <span class="text-emerald-500 font-bold">✓</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg>
                 <span>আজীবন অ্যাক্সেস (Lifetime Access)</span>
               </li>
               <li class="flex items-center gap-2.5">
-                <span class="text-emerald-500 font-bold">✓</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg>
                 <span>কোর্স সমাপ্তির অফিসিয়াল সার্টিফিকেট</span>
               </li>
             </ul>
@@ -605,9 +605,9 @@
         </div>
 
         <!-- 100% Security Guarantee Badge -->
-        <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-1">
+        <div class="p-4 rounded-lg bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-1">
           <div class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-1.5">
-            <span>🛡️</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span>১০০% নিরাপদ ও ভেরিফায়েড প্ল্যাটফর্ম</span>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
@@ -620,7 +620,7 @@
     </div>
 
     <!-- Sticky Mobile Course Action Bar (Native App Style - Visible only on Mobile/Tablet) -->
-    <div class="fixed bottom-14 inset-x-0 z-30 lg:hidden p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 shadow-2xl flex items-center justify-between gap-3">
+    <div class="fixed bottom-14 inset-x-0 z-30 lg:hidden p-3 bg-white/95 dark:bg-slate-900/95  border-t border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
       <div>
         <div class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">কোর্স ফি</div>
         <div class="text-base font-black text-slate-900 dark:text-white leading-tight">
@@ -638,16 +638,16 @@
       <div class="flex items-center gap-2">
         {% if is_enrolled %}
           {% if first_lesson %}
-            <a 
-              href="{% url 'courses:player' course.slug first_lesson.slug %}" 
+            <a
+              href="{% url 'courses:player' course.slug first_lesson.slug %}"
               class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md app-tap"
             >
               ▶ ক্লাসে প্রবেশ করুন
             </a>
           {% endif %}
         {% else %}
-          <a 
-            href="{% url 'courses:checkout' course.slug %}" 
+          <a
+            href="{% url 'courses:checkout' course.slug %}"
             class="px-6 py-2.5 rounded-xl {% if course.is_free %}bg-emerald-600 hover:bg-emerald-500{% else %}bg-brand-primary hover:opacity-95{% endif %} text-white font-black text-xs shadow-md shadow-brand-primary/25 app-tap"
           >
             {% if course.is_free %}ফ্রিতে ভর্তি হোন →{% else %}ভর্তি হোন →{% endif %}

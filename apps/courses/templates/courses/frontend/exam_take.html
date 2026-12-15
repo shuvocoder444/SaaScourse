@@ -17,7 +17,7 @@
   }
 </style>
 
-<div 
+<div
   x-data="{
     timeLeft: {{ exam.duration_minutes|default:10 }} * 60,
     timeTaken: 0,
@@ -47,7 +47,7 @@
       const inputs = form.querySelectorAll('input[type=radio]:checked');
       this.answeredCount = inputs.length;
     }
-  }" 
+  }"
   class="min-h-screen bg-[#f8fafc] dark:bg-[#090d16] text-slate-800 dark:text-slate-100 pb-28"
 >
 
@@ -88,7 +88,7 @@
       <input type="hidden" name="time_taken" :value="timeTaken">
 
       {% if exam.exam_type == 'written' %}
-        <div class="p-4 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/40 flex items-center gap-3 text-xs text-purple-900 dark:text-purple-200 font-bold shadow-2xs">
+        <div class="p-4 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/40 flex items-center gap-3 text-xs text-purple-900 dark:text-purple-200 font-bold shadow-2xs">
           <div class="w-8 h-8 rounded-xl bg-purple-500 text-white flex items-center justify-center text-sm shrink-0">
             <i class="fa-solid fa-pen-fancy"></i>
           </div>
@@ -101,8 +101,8 @@
 
       <!-- Questions List (Screenshot 1577) -->
       {% for q in questions %}
-        <div class="p-5 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-2xs space-y-4">
-          
+        <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-2xs space-y-4">
+
           <!-- Question Header Row -->
           <div class="flex items-start justify-between gap-4">
             <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-relaxed">
@@ -121,7 +121,7 @@
 
           <!-- Optional Question Image (Uploaded File or URL) -->
           {% if q.get_image_url or q.image_url %}
-            <div class="my-3 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 max-w-xl shadow-xs bg-slate-50 dark:bg-slate-900/60 p-2">
+            <div class="my-3 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 max-w-xl shadow-xs bg-slate-50 dark:bg-slate-900/60 p-2">
               <img src="{{ q.get_image_url|default:q.image_url }}" alt="Question illustration" class="w-full max-h-96 object-contain rounded-xl">
             </div>
           {% endif %}
@@ -140,11 +140,11 @@
               </div>
 
               <!-- Textarea for written answer -->
-              <textarea 
-                name="written_q_{{ q.id }}" 
-                rows="4" 
-                placeholder="এখানে আপনার উত্তর বা ব্যাখ্যা লিখুন (ফর্মুলা / সমাধান)..." 
-                class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40"
+              <textarea
+                name="written_q_{{ q.id }}"
+                rows="4"
+                placeholder="এখানে আপনার উত্তর বা ব্যাখ্যা লিখুন (ফর্মুলা / সমাধান)..."
+                class="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40"
                 @input="updateAnswered()"
               ></textarea>
 
@@ -161,14 +161,14 @@
           {% else %}
             <!-- 4 Clean Options (Screenshot 1577 Layout) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold">
-              
+
               <!-- Option ক -->
               <label class="p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 hover:border-emerald-600 flex items-center gap-3 cursor-pointer transition-colors has-[:checked]:bg-[#135439] has-[:checked]:text-white has-[:checked]:border-[#135439]">
-                <input 
-                  type="radio" 
-                  name="q_{{ q.id }}" 
-                  value="A" 
-                  @change="updateAnswered()" 
+                <input
+                  type="radio"
+                  name="q_{{ q.id }}"
+                  value="A"
+                  @change="updateAnswered()"
                   class="hidden"
                 >
                 <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs font-black shrink-0">
@@ -179,11 +179,11 @@
 
               <!-- Option খ -->
               <label class="p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 hover:border-emerald-600 flex items-center gap-3 cursor-pointer transition-colors has-[:checked]:bg-[#135439] has-[:checked]:text-white has-[:checked]:border-[#135439]">
-                <input 
-                  type="radio" 
-                  name="q_{{ q.id }}" 
-                  value="B" 
-                  @change="updateAnswered()" 
+                <input
+                  type="radio"
+                  name="q_{{ q.id }}"
+                  value="B"
+                  @change="updateAnswered()"
                   class="hidden"
                 >
                 <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs font-black shrink-0">
@@ -194,11 +194,11 @@
 
               <!-- Option গ -->
               <label class="p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 hover:border-emerald-600 flex items-center gap-3 cursor-pointer transition-colors has-[:checked]:bg-[#135439] has-[:checked]:text-white has-[:checked]:border-[#135439]">
-                <input 
-                  type="radio" 
-                  name="q_{{ q.id }}" 
-                  value="C" 
-                  @change="updateAnswered()" 
+                <input
+                  type="radio"
+                  name="q_{{ q.id }}"
+                  value="C"
+                  @change="updateAnswered()"
                   class="hidden"
                 >
                 <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs font-black shrink-0">
@@ -209,11 +209,11 @@
 
               <!-- Option ঘ -->
               <label class="p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 hover:border-emerald-600 flex items-center gap-3 cursor-pointer transition-colors has-[:checked]:bg-[#135439] has-[:checked]:text-white has-[:checked]:border-[#135439]">
-                <input 
-                  type="radio" 
-                  name="q_{{ q.id }}" 
-                  value="D" 
-                  @change="updateAnswered()" 
+                <input
+                  type="radio"
+                  name="q_{{ q.id }}"
+                  value="D"
+                  @change="updateAnswered()"
                   class="hidden"
                 >
                 <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs font-black shrink-0">
@@ -233,13 +233,13 @@
   </main>
 
   <!-- Sticky Bottom Green Submit Dock (Screenshot 1577 Layout) -->
-  <div class="fixed bottom-0 inset-x-0 z-50 bg-[#135439] text-white px-4 sm:px-8 py-3.5 shadow-2xl flex items-center justify-between">
+  <div class="fixed bottom-0 inset-x-0 z-50 bg-[#135439] text-white px-4 sm:px-8 py-3.5 shadow-sm flex items-center justify-between">
     <!-- Countdown Timer (Left) -->
     <div class="font-mono font-black text-sm sm:text-base tracking-wider" x-text="formatTime(timeLeft)"></div>
 
     <!-- Center Big Submit Button -->
-    <button 
-      type="button" 
+    <button
+      type="button"
       onclick="if(confirm('আপনি কি নিশ্চিত যে উত্তরপত্র সাবমিট করতে চান?')){ document.getElementById('exam-submit-form').submit(); }"
       class="px-8 sm:px-12 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-sm sm:text-base tracking-tight transition-all cursor-pointer"
     >
@@ -249,8 +249,8 @@
     <!-- Right Answered Count & Palette Trigger -->
     <div class="flex items-center gap-2 font-mono font-black text-xs sm:text-sm">
       <span x-text="answeredCount + '/' + totalQuestions"></span>
-      <button 
-        type="button" 
+      <button
+        type="button"
         @click="paletteOpen = !paletteOpen"
         class="hidden sm:flex items-center gap-1 text-[11px] font-sans px-2.5 py-1 rounded-lg bg-white/15 text-white"
       >

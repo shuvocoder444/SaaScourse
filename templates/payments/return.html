@@ -11,18 +11,18 @@
 {% block content %}
 <div class="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950 transition-colors">
   <div class="max-w-md w-full">
-    
-    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-6 sm:p-8 text-center space-y-6">
-      
+
+    <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6 sm:p-8 text-center space-y-6">
+
       {% if is_paid %}
         <!-- SUCCESS STATE -->
-        <div class="w-20 h-20 mx-auto rounded-3xl bg-emerald-500/10 border-2 border-emerald-500/30 flex items-center justify-center text-4xl shadow-inner animate-bounce">
-          🎉
+        <div class="w-20 h-20 mx-auto rounded-lg bg-emerald-500/10 border-2 border-emerald-500/30 flex items-center justify-center text-4xl shadow-inner animate-bounce">
+
         </div>
 
         <div class="space-y-2">
           <span class="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-            ✓ পেমেন্ট সফল হয়েছে
+             পেমেন্ট সফল হয়েছে
           </span>
           <h2 class="text-2xl font-black text-slate-900 dark:text-white mt-1">
             অভিনন্দন! আপনার ভর্তি সম্পন্ন হয়েছে
@@ -34,7 +34,7 @@
 
         {% if order %}
           <!-- Receipt Card -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-left space-y-2 text-xs">
+          <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-left space-y-2 text-xs">
             <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
               <span>অর্ডার নম্বর:</span>
               <span class="font-mono font-bold text-slate-900 dark:text-white">{{ order.order_no }}</span>
@@ -64,7 +64,7 @@
         {% endif %}
 
         <div class="pt-2 space-y-3">
-          <a href="{{ next_url }}" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-sm shadow-xl shadow-emerald-500/25 transition-all flex items-center justify-center gap-2">
+          <a href="{{ next_url }}" class="w-full py-3.5 px-6 rounded-lg      text-white font-black text-sm shadow-sm shadow-emerald-500/25 transition-all flex items-center justify-center gap-2">
             <span>কোর্স / পরীক্ষায় প্রবেশ করুন</span>
             <span>→</span>
           </a>
@@ -75,8 +75,8 @@
 
       {% else %}
         <!-- PENDING OR PROCESSING STATE -->
-        <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-500/10 border-2 border-amber-500/30 flex items-center justify-center text-4xl shadow-inner">
-          ⏳
+        <div class="w-20 h-20 mx-auto rounded-lg bg-amber-500/10 border-2 border-amber-500/30 flex items-center justify-center text-4xl shadow-inner">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M6 2h12M6 22h12M8 2v5l4 5 4-5V2M8 22v-5l4-5 4 5v5"/></svg>
         </div>
 
         <div class="space-y-2">
@@ -92,7 +92,7 @@
         </div>
 
         {% if order %}
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-left space-y-2 text-xs">
+          <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-left space-y-2 text-xs">
             <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
               <span>অর্ডার নম্বর:</span>
               <span class="font-mono font-bold text-slate-900 dark:text-white">{{ order.order_no }}</span>
@@ -105,8 +105,8 @@
         {% endif %}
 
         <div class="pt-3 space-y-3">
-          <button onclick="window.location.reload();" class="w-full py-3 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow transition-all flex items-center justify-center gap-2">
-            <span>🔄 স্ট্যাটাস পুনরায় চেক করুন</span>
+          <button onclick="window.location.reload();" class="w-full py-3 px-6 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow transition-all flex items-center justify-center gap-2">
+            <span> স্ট্যাটাস পুনরায় চেক করুন</span>
           </button>
           <a href="/dashboard/" class="block text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white py-1">
             পরে ড্যাশবোর্ড থেকে চেক করুন

@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -11,7 +12,7 @@
   <meta name="keywords" content="{% block meta_keywords %}{% if current_tenant %}{{ current_tenant.meta_keywords }}{% endif %}{% endblock %}">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{% block canonical_url %}{{ clean_canonical_url|default:request.build_absolute_uri }}{% endblock %}">
- 
+
   <!-- Open Graph / Facebook / WhatsApp Preview -->
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:site_name" content="{% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders{% endif %}">
@@ -64,7 +65,7 @@
   {% if current_tenant and current_tenant.get_favicon_url %}
     <link rel="icon" href="{{ current_tenant.get_favicon_url }}">
   {% else %}
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230f172a'/%3E%3Cpath d='M25 30h50M25 50h50M25 70h34' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
   {% endif %}
 
   <!-- Dynamic PWA Manifest & Multi-Tenant Mobile Web App Support -->
@@ -75,27 +76,22 @@
   <meta name="apple-touch-fullscreen" content="yes">
   <meta name="apple-mobile-web-app-title" content="{% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders{% endif %}">
   <link rel="apple-touch-icon" href="{% if current_tenant and current_tenant.get_logo_url %}{{ current_tenant.get_logo_url }}{% else %}/pwa-icon.svg{% endif %}">
-  <meta name="theme-color" content="{% if current_tenant %}{{ current_tenant.branding.primary_color|default:'#16a34a' }}{% else %}#16a34a{% endif %}">
+  <meta name="theme-color" content="#0f172a">
 
-  <!-- Google Fonts: Plus Jakarta Sans & Hind Siliguri for Bengali -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-  <!-- Font Awesome 6 Icons (Locally Downloaded with CDN Fallback) -->
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- Locally hosted icon font fallback for legacy icon classes -->
+  <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Hind Siliguri"', '"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['Kalpurush', 'AdorshoLipi', 'Inter', 'sans-serif'],
+            mono: ['Inter', 'ui-monospace', 'monospace'],
           },
           colors: {
             brand: {
@@ -116,10 +112,6 @@
   <!-- Dynamic Tenant Brand Tokens & Mobile App Polish -->
   <style>
     [x-cloak] { display: none !important; }
-    :root {
-      --brand-primary: {% if current_tenant %}{{ current_tenant.branding.primary_color|default:"#16a34a" }}{% else %}#16a34a{% endif %};
-      --brand-accent: {% if current_tenant %}{{ current_tenant.branding.accent_color|default:"#f59e0b" }}{% else %}#f59e0b{% endif %};
-    }
     html {
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
@@ -138,7 +130,7 @@
     .ring-brand-primary { --tw-ring-color: var(--brand-primary); }
     .hover\:bg-brand-primary:hover { background-color: var(--brand-primary); }
     .hover\:text-brand-primary:hover { color: var(--brand-primary); }
-    
+
     /* Native App Tap Feedback */
     .app-tap {
       transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s ease;
@@ -148,35 +140,24 @@
       opacity: 0.9;
     }
 
-    /* High-Contrast Dark Mode Header & Navigation Visibility Fix */
-    html.dark header,
-    html.dark .header-nav-container {
-      background-color: #0f172a !important;
-      border-color: #1e293b !important;
-    }
-    html.dark header nav a {
-      color: #f1f5f9 !important;
-    }
-    html.dark header nav a:hover {
-      color: #34d399 !important;
-      background-color: #1e293b !important;
-    }
   </style>
 
   <!-- Theme Initialization: Default is Light / White unless user selected dark -->
   <script>
     if (localStorage.theme === 'dark') {
       document.documentElement.classList.add('dark');
+      document.documentElement.dataset.theme = 'dark';
     } else {
       document.documentElement.classList.remove('dark');
+      document.documentElement.dataset.theme = 'light';
     }
   </script>
 
   {% block extra_head %}{% endblock %}
 </head>
-<body 
+<body
   x-data="{ isDark: document.documentElement.classList.contains('dark'), mobileMenuOpen: false, sidebarOpen: false }"
-  class="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col font-sans antialiased transition-colors duration-200 selection:bg-brand-primary selection:text-white" 
+  class="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col font-sans antialiased transition-colors duration-200 selection:bg-brand-primary selection:text-white"
   hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
 >
 
@@ -236,9 +217,9 @@
     {% include 'includes/whatsapp_widget.html' %}
 
     <!-- App Smart Install Floating Banner (Shown on mobile browsers) -->
-    <div 
-      id="pwa-floating-banner" 
-      class="fixed bottom-20 sm:bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-96 z-50 rounded-2xl bg-slate-900/95 dark:bg-slate-950/95 text-white p-3.5 shadow-2xl border border-slate-700/80 backdrop-blur-xl flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-32 opacity-0"
+    <div
+      id="pwa-floating-banner"
+      class="fixed bottom-20 sm:bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-96 z-50 rounded-lg bg-slate-900/95 dark:bg-slate-950/95 text-white p-3.5 shadow-sm border border-slate-700/80  flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-32 opacity-0"
       style="display: none;"
     >
       <div class="flex items-center gap-3 min-w-0">
@@ -256,21 +237,19 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button 
-          type="button" 
-          onclick="installPWAApp()" 
+        <button
+          type="button"
+          onclick="installPWAApp()"
           class="px-3.5 py-1.5 rounded-xl bg-brand-primary hover:opacity-90 text-white font-extrabold text-xs shadow-md transition-all"
         >
           ইনস্টল
         </button>
-        <button 
-          type="button" 
-          onclick="dismissPWABanner()" 
+        <button
+          type="button"
+          onclick="dismissPWABanner()"
           class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-xs"
           title="বন্ধ করুন"
-        >
-          ✕
-        </button>
+         aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
     </div>
   {% endblock footer %}
@@ -329,6 +308,71 @@
       }
       localStorage.setItem('pwa_banner_dismissed', Date.now().toString());
     };
+  </script>
+
+  <!-- Remove emoji from tenant supplied or HTMX swapped UI copy and use a local SVG mark. -->
+  <script>
+    (function () {
+      const emojiPattern = /\p{Emoji_Presentation}|\p{Extended_Pictographic}/gu;
+      const iconPath = 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5';
+
+      function sanitizeNode(node) {
+        if (node.nodeType === Node.TEXT_NODE && emojiPattern.test(node.nodeValue || '')) {
+          emojiPattern.lastIndex = 0;
+          const fragment = document.createDocumentFragment();
+          const parts = (node.nodeValue || '').split(emojiPattern);
+          const marks = (node.nodeValue || '').match(emojiPattern) || [];
+          parts.forEach(function (part, index) {
+            if (part) fragment.appendChild(document.createTextNode(part));
+            if (index < marks.length) {
+              const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+              icon.setAttribute('aria-hidden', 'true');
+              icon.setAttribute('viewBox', '0 0 24 24');
+              icon.setAttribute('width', '18');
+              icon.setAttribute('height', '18');
+              icon.setAttribute('fill', 'none');
+              icon.setAttribute('stroke', 'currentColor');
+              icon.setAttribute('stroke-width', '1.75');
+              icon.setAttribute('stroke-linecap', 'round');
+              icon.setAttribute('stroke-linejoin', 'round');
+              icon.classList.add('inline-block', 'shrink-0', 'align-middle');
+              const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              path.setAttribute('d', iconPath);
+              icon.appendChild(path);
+              fragment.appendChild(icon);
+            }
+          });
+          node.parentNode.replaceChild(fragment, node);
+          return;
+        }
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+          ['placeholder', 'title', 'aria-label', 'alt'].forEach(function (attribute) {
+            if (node.hasAttribute(attribute)) {
+              const currentValue = node.getAttribute(attribute);
+              const safeValue = currentValue.replace(emojiPattern, '');
+              emojiPattern.lastIndex = 0;
+              if (safeValue !== currentValue) node.setAttribute(attribute, safeValue);
+            }
+          });
+        }
+        if (node.childNodes) Array.from(node.childNodes).forEach(sanitizeNode);
+      }
+
+      function sanitize(root) { if (root) sanitizeNode(root); }
+      sanitize(document.body);
+      document.addEventListener('htmx:afterSwap', function (event) { sanitize(event.target); });
+      new MutationObserver(function () {
+        document.documentElement.dataset.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          if (record.type === 'characterData') sanitize(record.target);
+          else record.addedNodes.forEach(sanitize);
+          if (record.type === 'attributes') sanitize(record.target);
+        });
+      }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'] });
+    })();
   </script>
 
   {% block extra_scripts %}{% endblock %}

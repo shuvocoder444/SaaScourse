@@ -15,11 +15,11 @@
       </div>
       <div class="flex items-center gap-2">
         <a href="{% url 'courses:exam_merit_list' exam.slug %}" class="px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold transition-all flex items-center gap-1.5">
-          <span>🏆</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>মেধা তালিকা</span>
         </a>
         <a href="/exams/{{ exam.slug }}/" class="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition-all">
-          পুনরায় পরীক্ষা দিন 🔄
+          পুনরায় পরীক্ষা দিন
         </a>
       </div>
     </div>
@@ -28,8 +28,8 @@
     {% if messages %}
       <div class="space-y-2">
         {% for message in messages %}
-          <div class="p-4 rounded-2xl border text-xs font-bold flex items-center gap-2 shadow-sm {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
-            <span>{% if message.tags == 'error' %}⚠️{% else %}✓{% endif %}</span>
+          <div class="p-4 rounded-lg border text-xs font-bold flex items-center gap-2 shadow-sm {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
+            <span>{% if message.tags == 'error' %}{% else %}{% endif %}</span>
             <span>{{ message }}</span>
           </div>
         {% endfor %}
@@ -37,8 +37,8 @@
     {% endif %}
 
     <!-- Scorecard Master Header Card -->
-    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xl p-6 sm:p-8 space-y-6">
-      
+    <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm p-6 sm:p-8 space-y-6">
+
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-6">
         <div>
           <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-600 dark:text-cyan-400 font-bold block mb-1">
@@ -51,17 +51,17 @@
         <div>
           {% if exam.should_display_pass_mark %}
             {% if attempt.is_passed %}
-              <div class="px-5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-black text-base text-center shadow-lg shadow-emerald-500/10">
-                🎉 PASSED / উত্তীর্ণ
+              <div class="px-5 py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-black text-base text-center shadow-lg shadow-emerald-500/10">
+                 PASSED / উত্তীর্ণ
               </div>
             {% else %}
-              <div class="px-5 py-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 font-black text-base text-center shadow-lg shadow-rose-500/10">
-                ⚠️ FAILED / অনুত্তীর্ণ
+              <div class="px-5 py-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 font-black text-base text-center shadow-lg shadow-rose-500/10">
+                 FAILED / অনুত্তীর্ণ
               </div>
             {% endif %}
           {% else %}
-            <div class="px-5 py-2.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-black text-base text-center shadow-lg shadow-indigo-500/10">
-              ✅ COMPLETED / সমাপ্ত
+            <div class="px-5 py-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-black text-base text-center shadow-lg shadow-indigo-500/10">
+               COMPLETED / সমাপ্ত
             </div>
           {% endif %}
         </div>
@@ -69,8 +69,8 @@
 
       <!-- Performance Metrics 4-Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-        
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
+
+        <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
           <span class="text-[10px] font-mono uppercase text-slate-400 block mb-1">প্রাপ্ত নম্বর</span>
           <div class="text-2xl sm:text-3xl font-black text-brand-primary">
             {{ attempt.score|floatformat:"-2" }}
@@ -78,7 +78,7 @@
           <span class="text-[10px] font-mono text-slate-400">মোট: {{ attempt.total_marks|floatformat:"-2" }}</span>
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
+        <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
           <span class="text-[10px] font-mono uppercase text-slate-400 block mb-1">সঠিক উত্তর</span>
           <div class="text-2xl sm:text-3xl font-black text-emerald-500">
             {{ attempt.correct_count }}
@@ -86,7 +86,7 @@
           <span class="text-[10px] font-mono text-slate-400">প্রশ্ন</span>
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
+        <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
           <span class="text-[10px] font-mono uppercase text-slate-400 block mb-1">ভুল উত্তর</span>
           <div class="text-2xl sm:text-3xl font-black text-rose-500">
             {{ attempt.wrong_count }}
@@ -98,7 +98,7 @@
           {% endif %}
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
+        <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
           <span class="text-[10px] font-mono uppercase text-slate-400 block mb-1">সঠিকতার হার</span>
           <div class="text-2xl sm:text-3xl font-black text-amber-500">
             {{ attempt.percentage }}%
@@ -114,9 +114,9 @@
 
       <!-- Student Merit Position Highlight Banner -->
       {% if my_rank %}
-        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="p-4 sm:p-5 rounded-lg     border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-black text-2xl flex items-center justify-center shrink-0 shadow-inner">
+            <div class="w-12 h-12 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-black text-2xl flex items-center justify-center shrink-0 shadow-inner">
               {{ my_rank.badge }}
             </div>
             <div>
@@ -130,7 +130,7 @@
             </div>
           </div>
           <a href="{% url 'courses:exam_merit_list' exam.slug %}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 shrink-0">
-            <span>🏆 সম্পূর্ণ মেধা তালিকা দেখুন</span>
+            <span> সম্পূর্ণ মেধা তালিকা দেখুন</span>
             <span>→</span>
           </a>
         </div>
@@ -140,13 +140,13 @@
 
     <!-- Live Leaderboard Preview Card -->
     {% if merit_list %}
-      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xl p-5 sm:p-6 space-y-4">
+      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-xl">🏆</span>
+            <span class="text-xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
             <div>
               <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">মেধা তালিকা শীর্ষস্থান (Leaderboard)</h2>
-              <p class="text-xs text-slate-500">শীর্ষ পরীক্ষার্থীদের র‍্যাঙ্কিং ও ফলাফল</p>
+              <p class="text-xs text-slate-500">শীর্ষ পরীক্ষার্থীদের র্যাঙ্কিং ও ফলাফল</p>
             </div>
           </div>
           <a href="{% url 'courses:exam_merit_list' exam.slug %}" class="text-xs font-bold text-brand-primary hover:underline flex items-center gap-1">
@@ -155,7 +155,7 @@
           </a>
         </div>
 
-        <div class="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
+        <div class="overflow-x-auto rounded-lg border border-slate-100 dark:border-slate-800">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 dark:bg-slate-950/60 text-slate-500 uppercase font-mono text-[10px] border-b border-slate-100 dark:border-slate-800">
               <tr>
@@ -184,7 +184,7 @@
                       </div>
                       {% if item.institution or item.batch %}
                         <div class="text-[10px] text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
-                          {% if item.institution %}<span>🏫 {{ item.institution }}</span>{% endif %}
+                          {% if item.institution %}<span> {{ item.institution }}</span>{% endif %}
                           {% if item.batch %}<span class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[9px]">{{ item.batch }}</span>{% endif %}
                         </div>
                       {% endif %}
@@ -211,7 +211,7 @@
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <span>📖</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>প্রশ্নভিত্তিক সমাধান ও বিশদ ব্যাখ্যা</span>
         </h2>
         <span class="text-xs font-mono text-slate-400">{{ question_reviews|length }}টি প্রশ্ন</span>
@@ -219,8 +219,8 @@
 
       <div class="space-y-4">
         {% for item in question_reviews %}
-          <div class="p-5 rounded-3xl bg-white dark:bg-slate-900/90 border {% if item.is_correct %}border-emerald-500/30{% elif item.is_wrong %}border-rose-500/30{% else %}border-slate-200 dark:border-slate-800{% endif %} shadow-sm space-y-4">
-            
+          <div class="p-5 rounded-lg bg-white dark:bg-slate-900/90 border {% if item.is_correct %}border-emerald-500/30{% elif item.is_wrong %}border-rose-500/30{% else %}border-slate-200 dark:border-slate-800{% endif %} shadow-sm space-y-4">
+
             <div class="flex items-start justify-between gap-4">
               <div class="flex items-start gap-3">
                 <span class="w-7 h-7 rounded-xl flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 {% if item.is_correct %}bg-emerald-500/20 text-emerald-500 border border-emerald-500/30{% elif item.is_wrong %}bg-rose-500/20 text-rose-500 border border-rose-500/30{% else %}bg-slate-100 dark:bg-slate-800 text-slate-500{% endif %}">
@@ -239,15 +239,15 @@
               <div>
                 {% if item.is_correct %}
                   <span class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-500 text-xs font-bold border border-emerald-500/20">
-                    ✓ সঠিক (+{{ item.question.marks }})
+                     সঠিক (+{{ item.question.marks }})
                   </span>
                 {% elif item.is_wrong %}
                   <span class="px-2.5 py-1 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-bold border border-rose-500/20">
-                    ✗ ভুল {% if exam.should_display_negative_mark %}(-{{ exam.negative_mark_per_question }}){% else %}(০){% endif %}
+                     ভুল {% if exam.should_display_negative_mark %}(-{{ exam.negative_mark_per_question }}){% else %}(০){% endif %}
                   </span>
                 {% else %}
                   <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 text-xs font-bold">
-                    ⚪ উত্তরহীন (০)
+                     উত্তরহীন (০)
                   </span>
                 {% endif %}
               </div>
@@ -255,36 +255,36 @@
 
             <!-- Options Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              
+
               <!-- Option A -->
-              <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if item.question.correct_option == 'A' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'A' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+              <div class="p-3 rounded-lg border flex items-center gap-2.5 {% if item.question.correct_option == 'A' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'A' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
                 <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if item.question.correct_option == 'A' %}bg-emerald-500 text-white{% elif item.user_choice == 'A' and item.is_wrong %}bg-rose-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-500{% endif %}">A</span>
                 <span>{{ item.question.opt_a_label }}) {{ item.question.option_a|safe }}</span>
-                {% if item.question.correct_option == 'A' %}<span class="ml-auto text-emerald-500 font-bold">✓ সঠিক উত্তর</span>{% endif %}
+                {% if item.question.correct_option == 'A' %}<span class="ml-auto text-emerald-500 font-bold"> সঠিক উত্তর</span>{% endif %}
                 {% if item.user_choice == 'A' and item.is_wrong %}<span class="ml-auto text-rose-500 font-bold">আপনার উত্তর</span>{% endif %}
               </div>
 
               <!-- Option B -->
-              <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if item.question.correct_option == 'B' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'B' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+              <div class="p-3 rounded-lg border flex items-center gap-2.5 {% if item.question.correct_option == 'B' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'B' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
                 <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if item.question.correct_option == 'B' %}bg-emerald-500 text-white{% elif item.user_choice == 'B' and item.is_wrong %}bg-rose-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-500{% endif %}">B</span>
                 <span>{{ item.question.opt_b_label }}) {{ item.question.option_b|safe }}</span>
-                {% if item.question.correct_option == 'B' %}<span class="ml-auto text-emerald-500 font-bold">✓ সঠিক উত্তর</span>{% endif %}
+                {% if item.question.correct_option == 'B' %}<span class="ml-auto text-emerald-500 font-bold"> সঠিক উত্তর</span>{% endif %}
                 {% if item.user_choice == 'B' and item.is_wrong %}<span class="ml-auto text-rose-500 font-bold">আপনার উত্তর</span>{% endif %}
               </div>
 
               <!-- Option C -->
-              <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if item.question.correct_option == 'C' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'C' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+              <div class="p-3 rounded-lg border flex items-center gap-2.5 {% if item.question.correct_option == 'C' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'C' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
                 <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if item.question.correct_option == 'C' %}bg-emerald-500 text-white{% elif item.user_choice == 'C' and item.is_wrong %}bg-rose-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-500{% endif %}">C</span>
                 <span>{{ item.question.opt_c_label }}) {{ item.question.option_c|safe }}</span>
-                {% if item.question.correct_option == 'C' %}<span class="ml-auto text-emerald-500 font-bold">✓ সঠিক উত্তর</span>{% endif %}
+                {% if item.question.correct_option == 'C' %}<span class="ml-auto text-emerald-500 font-bold"> সঠিক উত্তর</span>{% endif %}
                 {% if item.user_choice == 'C' and item.is_wrong %}<span class="ml-auto text-rose-500 font-bold">আপনার উত্তর</span>{% endif %}
               </div>
 
               <!-- Option D -->
-              <div class="p-3 rounded-2xl border flex items-center gap-2.5 {% if item.question.correct_option == 'D' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'D' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+              <div class="p-3 rounded-lg border flex items-center gap-2.5 {% if item.question.correct_option == 'D' %}bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold{% elif item.user_choice == 'D' and item.is_wrong %}bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold{% else %}bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
                 <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] {% if item.question.correct_option == 'D' %}bg-emerald-500 text-white{% elif item.user_choice == 'D' and item.is_wrong %}bg-rose-500 text-white{% else %}bg-slate-200 dark:bg-slate-800 text-slate-500{% endif %}">D</span>
                 <span>{{ item.question.opt_d_label }}) {{ item.question.option_d|safe }}</span>
-                {% if item.question.correct_option == 'D' %}<span class="ml-auto text-emerald-500 font-bold">✓ সঠিক উত্তর</span>{% endif %}
+                {% if item.question.correct_option == 'D' %}<span class="ml-auto text-emerald-500 font-bold"> সঠিক উত্তর</span>{% endif %}
                 {% if item.user_choice == 'D' and item.is_wrong %}<span class="ml-auto text-rose-500 font-bold">আপনার উত্তর</span>{% endif %}
               </div>
 
@@ -292,8 +292,8 @@
 
             <!-- Explanation -->
             {% if item.question.explanation %}
-              <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30 text-xs text-indigo-900 dark:text-indigo-300 flex items-start gap-2">
-                <span>💡</span>
+              <div class="p-3.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30 text-xs text-indigo-900 dark:text-indigo-300 flex items-start gap-2">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 <div>
                   <span class="font-bold">ব্যাখ্যা ও সমাধান:</span>
                   <span>{{ item.question.explanation|safe }}</span>

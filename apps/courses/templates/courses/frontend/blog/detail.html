@@ -35,14 +35,14 @@
         </div>
       </div>
       <div class="font-mono">
-        👁️ {{ post.views_count }} ভিউ
+         {{ post.views_count }} ভিউ
       </div>
     </div>
   </div>
 
   <!-- Featured Cover Image -->
   {% if post.get_cover_url %}
-    <div class="rounded-3xl overflow-hidden max-h-96 shadow-lg">
+    <div class="rounded-lg overflow-hidden max-h-96 shadow-lg">
       <img src="{{ post.get_cover_url }}" alt="{{ post.title }}" class="w-full h-full object-cover">
     </div>
   {% endif %}
@@ -58,7 +58,7 @@
       ← ব্লগে ফিরে যান
     </a>
     <a href="#courses" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all">
-      আমাদের কোর্সসমূহ দেখুন 🎓
+      আমাদের কোর্সসমূহ দেখুন
     </a>
   </div>
 
@@ -68,7 +68,7 @@
       <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6">অন্যান্য সাম্প্রতিক পোস্ট</h3>
       <div class="grid sm:grid-cols-3 gap-6">
         {% for r_post in recent_posts %}
-          <a href="{% url 'blog_detail' r_post.slug %}" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 hover:border-emerald-500 transition-all block group">
+          <a href="{% url 'blog_detail' r_post.slug %}" class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 hover:border-emerald-500 transition-all block group">
             <div class="text-[10px] text-slate-400 font-mono mb-1">{{ r_post.created_at|date:"d M, Y" }}</div>
             <h4 class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-emerald-500 line-clamp-2">{{ r_post.title }}</h4>
           </a>
