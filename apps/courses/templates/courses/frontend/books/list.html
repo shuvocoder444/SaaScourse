@@ -41,7 +41,7 @@
       <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 p-3 sm:p-4 hover:border-emerald-500/50 hover:shadow-sm transition-all duration-300 flex flex-col justify-between group">
         <div>
           <!-- Book Cover (Full Tall Portrait Image Display) -->
-          <div class="w-full aspect-[3/4] rounded-lg    dark: dark: overflow-hidden relative mb-3 shadow-inner flex items-center justify-center p-2">
+          <div class="w-full aspect-[3/4] rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden relative mb-3 shadow-inner flex items-center justify-center p-2">
             {% if book.get_cover_url %}
               <img src="{{ book.get_cover_url }}" alt="{{ book.title }}" class="max-w-full max-h-full w-auto h-auto object-contain rounded-xl drop-shadow-md group-hover:scale-105 transition-transform duration-300">
             {% else %}

@@ -3,7 +3,7 @@
 
   <!-- 1. Top Announcement & Hotline Bar -->
   {% if current_tenant and current_tenant.branding.show_header_notice != False %}
-    <div class="   text-white text-xs py-1.5 px-4 sm:px-6 lg:px-8 shadow-inner">
+    <div class="bg-emerald-700 dark:bg-slate-900 text-white text-xs py-1.5 px-4 sm:px-6 lg:px-8 shadow-inner">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
 
         <!-- Left: Dynamic Notice / Announcement -->
@@ -17,7 +17,7 @@
         </div>
 
         <!-- Right: Support Hotline & Quick Links -->
-        <div class="flex items-center gap-4 text-[11px] sm:text-xs text-emerald-100 flex-shrink-0">
+        <div class="flex items-center gap-4 text-xs text-white font-semibold flex-shrink-0">
           {% if current_tenant.branding.contact_phone %}
             <a href="tel:{{ current_tenant.branding.contact_phone }}" class="flex items-center gap-1 hover:text-white font-bold transition-colors">
               <span> হেল্পলাইন:</span>
@@ -50,7 +50,7 @@
               class="h-10 sm:h-11 max-w-[170px] object-contain bg-transparent group-hover:scale-105 transition-transform"
             >
           {% else %}
-            <div class="w-10 h-10 rounded-xl    flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+            <div class="w-10 h-10 rounded-xl bg-brand-primary flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
               {% if current_tenant %}
                 {{ current_tenant.name|slice:":1"|upper }}
               {% else %}
@@ -81,6 +81,24 @@
               {{ item.title }}
             </a>
           {% endfor %}
+        </nav>
+      {% else %}
+        <nav class="hidden lg:flex items-center gap-1.5">
+          <a href="{% url 'home' %}" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+            হোম
+          </a>
+          <a href="/#features" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+            ফিচারসমূহ
+          </a>
+          <a href="/#pricing" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+            প্রাইসিং
+          </a>
+          <a href="/#showcase" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+            কোচিং ডেমো
+          </a>
+          <a href="{% url 'signup' %}" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+            ফ্রি ট্রায়াল
+          </a>
         </nav>
       {% endif %}
 
@@ -185,7 +203,7 @@
           </a>
           <a
             href="{% if current_tenant %}{{ current_tenant.branding.header_cta_link|default:'/courses/' }}{% else %}/courses/{% endif %}"
-            class="hidden sm:inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl    hover:opacity-90 text-white text-xs font-bold shadow-md shadow-brand-primary/20 transition-all"
+            class="hidden sm:inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-brand-primary hover:opacity-90 text-white text-xs font-bold shadow-md shadow-brand-primary/20 transition-all"
           >
             <span>{% if current_tenant %}{{ current_tenant.branding.header_cta_text|default:'ভর্তি আবেদন' }}{% else %}ভর্তি আবেদন{% endif %}</span>
             <span>→</span>
@@ -309,13 +327,37 @@
           <a
             href="{% if current_tenant %}{{ current_tenant.branding.header_cta_link|default:'/courses/' }}{% else %}/courses/{% endif %}"
             @click="mobileMenuOpen = false"
-            class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-bold    text-white shadow-md transition-all"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-bold bg-brand-primary text-white shadow-md transition-all"
           >
             <span>{% if current_tenant %}{{ current_tenant.branding.header_cta_text|default:'ভর্তি আবেদন' }}{% else %}ভর্তি আবেদন{% endif %}</span>
             <span>→</span>
           </a>
         {% endif %}
       </div>
+    {% else %}
+      <div class="flex items-center justify-between px-2 pb-1 border-b border-slate-100 dark:border-slate-800 mb-1">
+        <span class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">মেনু</span>
+        <button type="button" @click="mobileMenuOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <a href="{% url 'home' %}" @click="mobileMenuOpen = false" class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors">
+        <span>হোম</span><span>→</span>
+      </a>
+      <a href="/#features" @click="mobileMenuOpen = false" class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors">
+        <span>ফিচারসমূহ</span><span>→</span>
+      </a>
+      <a href="/#pricing" @click="mobileMenuOpen = false" class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors">
+        <span>প্রাইসিং</span><span>→</span>
+      </a>
+      <a href="/#showcase" @click="mobileMenuOpen = false" class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors">
+        <span>কোচিং ডেমো</span><span>→</span>
+      </a>
+      {% if not user.is_authenticated %}
+        <div class="border-t border-slate-100 dark:border-slate-800 pt-3 mt-2">
+          <a href="{% url 'signup' %}" @click="mobileMenuOpen = false" class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-bold bg-brand-primary text-white shadow-md transition-all">
+            <span>১৪ দিনের ফ্রি ট্রায়াল</span><span>→</span>
+          </a>
+        </div>
+      {% endif %}
     {% endif %}
   </div>
 

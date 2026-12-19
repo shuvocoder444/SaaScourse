@@ -960,6 +960,18 @@ class Exam(TenantAwareModel):
         default=True, help_text="MCQ পরীক্ষায় নেগেটিভ মার্কিং প্রদর্শন করবেন কিনা"
     )
     is_published = models.BooleanField(default=True)
+    is_free = models.BooleanField(
+        default=True, help_text="বিনামূল্যে সবার জন্য উন্মুক্ত কিনা"
+    )
+    price = models.DecimalField(
+        max_digits=8, decimal_places=2, default=0.00, help_text="পরীক্ষার ফি (৳)"
+    )
+    show_on_frontend = models.BooleanField(
+        default=True, help_text="ফ্রন্টএন্ড ওয়েবসাইটে দেখাবে কিনা"
+    )
+    show_on_student_dashboard = models.BooleanField(
+        default=True, help_text="স্টুডেন্ট ড্যাশবোর্ডে দেখাবে কিনা"
+    )
     start_time = models.DateTimeField(
         null=True, blank=True, help_text="পরীক্ষা শুরুর তারিখ ও সময় (শিডিউল অনুযায়ী প্রকাশ)"
     )
@@ -1090,6 +1102,12 @@ class ExamGroup(TenantAwareModel):
         "Exam", related_name="groups", blank=True, help_text="গ্রুপের অন্তর্ভুক্ত পরীক্ষাসমূহ"
     )
     is_published = models.BooleanField(default=True)
+    show_on_frontend = models.BooleanField(
+        default=True, help_text="ফ্রন্টএন্ড ওয়েবসাইটে দেখাবে কিনা"
+    )
+    show_on_student_dashboard = models.BooleanField(
+        default=True, help_text="স্টুডেন্ট ড্যাশবোর্ডে দেখাবে কিনা"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1177,6 +1195,37 @@ class ExamGroupEnrollment(TenantAwareModel):
 
     def __str__(self):
         return f"{self.user.email} -> Group: {self.group.title} ({'Paid' if self.is_paid else 'Pending'})"
+
+
+class ExamEnrollment(TenantAwareModel):
+    """Student registration and access record for an individual paid/free Exam."""
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="exam_enrollments",
+    )
+    exam = models.ForeignKey(
+        Exam,
+        on_delete=models.CASCADE,
+        related_name="enrollments",
+    )
+    is_paid = models.BooleanField(default=True)
+    paid_amount = models.DecimalField(max_digits=8, decimal_places=2, default=0.00)
+    payment_method = models.CharField(max_length=50, default="Free")
+    transaction_id = models.CharField(max_length=100, blank=True, default="")
+    enrolled_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant", "user", "exam"],
+                name="unique_user_exam_enrollment",
+            )
+        ]
+        ordering = ["-enrolled_at"]
+
+    def __str__(self):
+        return f"{self.user.email} -> Exam: {self.exam.title} ({'Paid' if self.is_paid else 'Pending'})"
 
 
 class ExamQuestion(TenantAwareModel):

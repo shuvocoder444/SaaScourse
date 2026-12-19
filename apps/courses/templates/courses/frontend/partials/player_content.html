@@ -56,7 +56,7 @@
   {% if course_completed %}
     <!-- Course Completion Celebration View -->
     <div class="rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/20 p-8 sm:p-12 text-center shadow-lg transition-colors">
-      <div class="w-20 h-20 rounded-lg    text-white flex items-center justify-center text-4xl mx-auto mb-6 shadow-sm shadow-emerald-500/20">
+      <div class="w-20 h-20 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-4xl mx-auto mb-6 shadow-sm shadow-emerald-500/20">
 
       </div>
       <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
@@ -123,9 +123,9 @@
           </div>
 
           <!-- Custom LMS Video Header: Displays Course Title & Lesson Title over video (replaces YouTube author/title) -->
-          <div class="absolute top-0 left-0 right-0 z-20 px-4 py-3 sm:px-6 sm:py-3.5     flex items-center justify-between pointer-events-none">
+          <div class="absolute top-0 left-0 right-0 z-20 px-4 py-3 sm:px-6 sm:py-3.5 bg-slate-900/75 flex items-center justify-between pointer-events-none">
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-xl    text-white flex items-center justify-center font-black text-xs shadow-md">
+              <div class="w-8 h-8 rounded-xl bg-brand-primary text-white flex items-center justify-center font-black text-xs shadow-md">
                 {{ current_tenant.name|slice:":1"|upper|default:"A" }}
               </div>
               <div>
@@ -416,7 +416,7 @@
               hx-post="{% url 'courses:complete_and_next' lesson.id %}"
               hx-target="#player-main-content"
               hx-swap="innerHTML"
-              class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold text-white    hover:opacity-90 shadow-lg shadow-brand-primary/25 transition-all transform hover:-translate-y-0.5"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold text-white bg-brand-primary hover:opacity-90 shadow-lg shadow-brand-primary/25 transition-all transform hover:-translate-y-0.5"
             >
               <span>{% if next_lesson %}সম্পন্ন করুন ও পরবর্তী লেকচার →{% else %}সম্পন্ন করুন ও সমাপ্ত করুন {% endif %}</span>
             </button>
@@ -443,7 +443,7 @@
   </div>
   <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
     <div
-      class="   h-2 rounded-full transition-all duration-500"
+      class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
       style="width: {{ progress_data.percent }}%"
     ></div>
   </div>

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{% if exam %}পরীক্ষা এডিট: {{ exam.title }}{% else %}নতুন একক MCQ পরীক্ষা তৈরি{% endif %} - Studio{% endblock %}
+{% block header %}{% include 'includes/dashboard_header.html' %}{% endblock header %}
+{% block footer %}{% include 'includes/dashboard_bottom_nav.html' %}{% endblock footer %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col lg:flex-row font-sans">
+  {% include 'includes/instructor_sidebar.html' %}
+
+  <main class="flex-1 p-5 sm:p-8 lg:p-10 max-w-4xl mx-auto w-full space-y-6">
+    <div class="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div>
+        <a href="{% url 'courses:manage_exams' %}" class="text-xs font-bold text-slate-500 hover:text-brand-primary transition-colors">← সকল পরীক্ষায় ফিরে যান</a>
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white mt-1">
+          {% if exam %}একক MCQ পরীক্ষা এডিট করুন{% else %}নতুন একক MCQ পরীক্ষা তৈরি করুন{% endif %}
+        </h1>
+      </div>
+    </div>
+
+    <form method="POST" action="{% url 'courses:manage_exams' %}" enctype="multipart/form-data" class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5 text-xs" x-data="{ examFree: {% if exam %}{{ exam.is_free|yesno:'true,false' }}{% else %}true{% endif %} }">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="{% if exam %}update_exam{% else %}create_exam{% endif %}">
+      {% if exam %}<input type="hidden" name="exam_id" value="{{ exam.id }}">{% endif %}
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">পরীক্ষার শিরোনাম *</label>
+          <input type="text" name="title" value="{{ exam.title|default:'' }}" required placeholder="যেমন: ভেক্টর সাপ্তাহিক মডেল টেস্ট" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">কাস্টম লিংক স্লাগ (ঐচ্ছিক)</label>
+          <input type="text" name="slug" value="{{ exam.slug|default:'' }}" placeholder="vector-test (ফাঁকা রাখলে অটো তৈরি হবে)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">সংশ্লিষ্ট কোর্স (ঐচ্ছিক)</label>
+          <select name="course_id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+            <option value="">-- স্বতন্ত্র পরীক্ষা (Standalone) --</option>
+            {% for course in courses %}
+              <option value="{{ course.id }}" {% if exam and exam.course_id == course.id %}selected{% endif %}>{{ course.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">সময় (মিনিট)</label>
+            <input type="number" name="duration_minutes" value="{{ exam.duration_minutes|default:30 }}" min="1" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">পাস মার্ক (%)</label>
+            <input type="number" step="0.5" name="pass_mark" value="{{ exam.pass_mark|default:40 }}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">নেগেটিভ মার্ক</label>
+            <input type="number" step="0.05" name="negative_mark_per_question" value="{{ exam.negative_mark_per_question|default:0.25 }}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">থাম্বনেইল ছবি আপলোড</label>
+          <input type="file" name="thumbnail" accept="image/*" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">অথবা ইমেজ URL</label>
+          <input type="url" name="thumbnail_url" value="{{ exam.thumbnail_url|default:'' }}" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">সিলেবাস / নির্দেশিকা</label>
+        <textarea name="description" rows="3" placeholder="পরীক্ষার নিয়মাবলী ও সিলেবাস..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">{{ exam.description|default:'' }}</textarea>
+      </div>
+
+      <!-- Pricing -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 items-center">
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input type="checkbox" name="is_free" value="on" x-model="examFree" {% if not exam or exam.is_free %}checked{% endif %} class="rounded text-emerald-600">
+          <span class="font-bold text-slate-700 dark:text-slate-200">সম্পূর্ণ ফ্রি পরীক্ষা (বিনামূল্যে)</span>
+        </label>
+        <div x-show="!examFree">
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">পরীক্ষার ফি (৳)</label>
+          <input type="number" step="0.01" name="price" value="{{ exam.price|default:0 }}" class="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+        </div>
+      </div>
+
+      <!-- Visibility & Options -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="show_on_frontend" value="on" {% if not exam or exam.show_on_frontend %}checked{% endif %} class="rounded text-emerald-600">
+          <span class="font-bold text-slate-700 dark:text-slate-200">ফ্রন্টএন্ডে দেখাবে</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="show_on_student_dashboard" value="on" {% if not exam or exam.show_on_student_dashboard %}checked{% endif %} class="rounded text-emerald-600">
+          <span class="font-bold text-slate-700 dark:text-slate-200">স্টুডেন্ট ড্যাশবোর্ডে দেখাবে</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="is_published" value="on" {% if not exam or exam.is_published %}checked{% endif %} class="rounded text-brand-primary">
+          <span class="font-bold text-slate-700 dark:text-slate-200">সরাসরি লাইভ প্রকাশ করুন</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="show_pass_mark" value="on" {% if not exam or exam.show_pass_mark %}checked{% endif %} class="rounded text-brand-primary">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">পাস মার্ক প্রদর্শন</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="show_negative_mark" value="on" {% if not exam or exam.show_negative_mark %}checked{% endif %} class="rounded text-brand-primary">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">নেগেটিভ মার্ক প্রদর্শন</span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <a href="{% url 'courses:manage_exams' %}" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold hover:bg-slate-100 dark:hover:bg-slate-800">বাতিল</a>
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-primary text-white font-black hover:opacity-90 shadow-md cursor-pointer">
+          {% if exam %}আপডেট সংরক্ষণ করুন{% else %}পরীক্ষা তৈরি করুন ও প্রশ্ন যোগ করুন →{% endif %}
+        </button>
+      </div>
+    </form>
+  </main>
+</div>
+{% endblock %}

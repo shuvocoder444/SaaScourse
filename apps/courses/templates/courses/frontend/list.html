@@ -7,14 +7,14 @@
   <!-- Academy Header -->
   <div class="mb-12 border-b border-slate-200 dark:border-slate-800 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 transition-colors">
     <div>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-brand-primary/10 text-brand-primary border border-brand-primary/20 mb-3">
-        Official Academy Portal
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-3">
+        {% if current_tenant %}Official Academy Portal{% else %}SaaS Coaching Marketplace{% endif %}
       </div>
       <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        {{ current_tenant.name }}
+        {% if current_tenant %}{{ current_tenant.name }}{% else %}সকল কোচিং সেন্টার ও জনপ্রিয় কোর্সসমূহ{% endif %}
       </h1>
       <p class="mt-3 text-slate-600 dark:text-slate-400 max-w-2xl text-base">
-        {{ current_tenant.branding.tagline|default:"Explore our curated courses designed for practical mastery." }}
+        {% if current_tenant %}{{ current_tenant.branding.tagline|default:"Explore our curated courses designed for practical mastery." }}{% else %}আমাদের প্ল্যাটফর্ম ব্যবহারকারী কোচিং সেন্টার ও একাডেমিগুলোর টপ কোর্সগুলো দেখুন এবং সরাসরি তাদের ওয়েবসাইটে ভিজিট করুন।{% endif %}
       </p>
     </div>
 
@@ -30,17 +30,46 @@
     {% endif %}
   </div>
 
+  {% if not current_tenant and showcase_academies %}
+    <!-- Active Coaching Centers / Academy Accounts -->
+    <div class="mb-12">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">আমাদের প্ল্যাটফর্মে পরিচালিত কোচিং সেন্টারসমূহ</h2>
+        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">{{ showcase_academies|length }}টি একাডেমি</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {% for ac in showcase_academies %}
+          <a
+            href="{{ ac.external_url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 hover:border-emerald-500/50 hover:shadow-md transition-all flex items-center gap-3 group"
+          >
+            <div class="w-11 h-11 rounded-lg bg-emerald-600 text-white font-black text-base flex items-center justify-center shrink-0">
+              {{ ac.name|slice:":1"|upper }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate">{{ ac.name }}</div>
+              <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">{{ ac.subdomain_host }}</div>
+              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{{ ac.course_count }}টি কোর্স • ভিজিট করুন →</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
   <!-- Course Grid -->
   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
     {% for course in courses %}
       <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col group shadow-sm hover:shadow-md">
         <!-- Thumbnail / Banner -->
-        <div class="h-48    dark: dark: relative overflow-hidden flex items-center justify-center">
+        <div class="h-48 bg-emerald-50/70 dark:bg-slate-800 relative overflow-hidden flex items-center justify-center border-b border-slate-100 dark:border-slate-800">
           {% if course.thumbnail %}
             <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
           {% else %}
-            <div class="w-16 h-16 rounded-lg bg-brand-primary/20 flex items-center justify-center text-brand-primary text-2xl font-bold">
-
+            <div class="w-16 h-16 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             </div>
           {% endif %}
           <div class="absolute top-3 right-3">
@@ -59,11 +88,24 @@
         <!-- Content -->
         <div class="p-6 flex-1 flex flex-col justify-between">
           <div>
+            {% if not current_tenant and course.tenant %}
+              <div class="mb-2">
+                <a
+                  href="{{ course.external_academy_url }}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-slate-700 transition-colors"
+                >
+                  <span>{{ course.tenant.name }}</span>
+                  <span class="text-[10px]">↗</span>
+                </a>
+              </div>
+            {% endif %}
             <div class="text-xs font-mono text-slate-500 mb-1">
               Instructor: {{ course.instructor.get_full_name|default:course.instructor.email }}
             </div>
             <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-brand-primary transition-colors line-clamp-1 mb-2">
-              <a href="{% url 'courses:detail' course.slug %}">
+              <a href="{% if not current_tenant and course.external_course_url %}{{ course.external_course_url }}{% else %}{% url 'courses:detail' course.slug %}{% endif %}" {% if not current_tenant and course.external_course_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
                 {{ course.title }}
               </a>
             </h2>
@@ -85,10 +127,11 @@
               </a>
             {% else %}
               <a
-                href="{% url 'courses:detail' course.slug %}"
+                href="{% if not current_tenant and course.external_course_url %}{{ course.external_course_url }}{% else %}{% url 'courses:detail' course.slug %}{% endif %}"
+                {% if not current_tenant and course.external_course_url %}target="_blank" rel="noopener noreferrer"{% endif %}
                 class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:opacity-80 transition-colors"
               >
-                Explore Course →
+                {% if not current_tenant %}একাডেমিতে দেখুন →{% else %}Explore Course →{% endif %}
               </a>
             {% endif %}
           </div>
@@ -101,5 +144,43 @@
       </div>
     {% endfor %}
   </div>
+
+  {% if page_obj.has_other_pages %}
+    <!-- Pagination (9 courses per page) -->
+    <nav aria-label="Course pagination" class="mt-12 flex flex-wrap items-center justify-center gap-2">
+      {% if page_obj.has_previous %}
+        <a
+          href="?page={{ page_obj.previous_page_number }}"
+          class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition-colors"
+        >
+          ← পূর্ববর্তী
+        </a>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+          <span class="px-3.5 py-2 rounded-lg bg-brand-primary text-white text-xs font-black shadow-sm">
+            {{ num }}
+          </span>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+          <a
+            href="?page={{ num }}"
+            class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition-colors"
+          >
+            {{ num }}
+          </a>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <a
+          href="?page={{ page_obj.next_page_number }}"
+          class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition-colors"
+        >
+          পরবর্তী →
+        </a>
+      {% endif %}
+    </nav>
+  {% endif %}
 </div>
 {% endblock %}

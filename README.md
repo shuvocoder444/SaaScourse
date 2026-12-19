@@ -6,6 +6,9 @@ python manage.py createsuperuser
 - Email: shuvo@example.com
 - Password: shuvo123
 
+  ইমেইল: uttara.admin@example.com
+পাসওয়ার্ড: Uttara@1234
+
 
 # Multi-Tenant Course/LMS SaaS Platform
 

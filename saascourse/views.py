@@ -1,7 +1,15 @@
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 
-from apps.courses.models import BlogPost, Book, Course, FreeResource, GalleryImage
+from apps.courses.models import (
+    BlogPost,
+    Book,
+    Course,
+    Exam,
+    ExamGroup,
+    FreeResource,
+    GalleryImage,
+)
 from apps.tenants.views import platform_landing_view
 
 
@@ -27,6 +35,18 @@ def root_home_view(request):
             :6
         ]
         gallery_images = GalleryImage.objects.all().order_by("order", "-created_at")[:8]
+        frontend_exam_groups = (
+            ExamGroup.objects.filter(
+                is_published=True, show_on_frontend=True, parent__isnull=True
+            )
+            .prefetch_related("exams")
+            .order_by("-created_at")[:8]
+        )
+        frontend_single_exams = (
+            Exam.objects.filter(is_published=True, show_on_frontend=True)
+            .prefetch_related("questions")
+            .order_by("-created_at")[:8]
+        )
 
         # Select template based on tenant configuration
         template_name = getattr(tenant, "landing_template", "edtech_bangla")
@@ -59,6 +79,8 @@ def root_home_view(request):
             "resources": resources,
             "blog_posts": blog_posts,
             "gallery_images": gallery_images,
+            "frontend_exam_groups": frontend_exam_groups,
+            "frontend_single_exams": frontend_single_exams,
             "enrolled_course_ids": enrolled_course_ids,
         }
 

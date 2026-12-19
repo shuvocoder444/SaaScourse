@@ -1,16 +1,30 @@
-/* Self-hosted Bengali fonts; the page remains readable without network access. */
+ /* Self-hosted Hind Siliguri Bengali + Latin UI fonts; readable without network access. */
 @font-face {
-  font-family: "Kalpurush";
-  src: url("../fonts/Kalpurush.ttf") format("truetype");
+  font-family: "Hind Siliguri";
+  src: url("../fonts/HindSiliguri-Regular.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "AdorshoLipi";
-  src: url("../fonts/AdorshoLipi.ttf") format("truetype");
+  font-family: "Hind Siliguri";
+  src: url("../fonts/HindSiliguri-Medium.ttf") format("truetype");
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hind Siliguri";
+  src: url("../fonts/HindSiliguri-SemiBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hind Siliguri";
+  src: url("../fonts/HindSiliguri-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
   font-display: swap;
 }
 
@@ -49,11 +63,11 @@ html { background: var(--bg-page); }
 body {
   background: var(--bg-page) !important;
   color: var(--text-primary) !important;
-  font-family: "Kalpurush", "AdorshoLipi", "Inter", sans-serif;
+  font-family: "Hind Siliguri", "Inter", sans-serif;
   letter-spacing: normal;
 }
-body, button, input, select, textarea { font-family: "Kalpurush", "AdorshoLipi", "Inter", sans-serif; }
-h1, h2, h3, h4, [data-heading] { font-family: "AdorshoLipi", "Kalpurush", "Inter", sans-serif; letter-spacing: -0.025em; line-height: 1.25; }
+body, button, input, select, textarea { font-family: "Hind Siliguri", "Inter", sans-serif; }
+h1, h2, h3, h4, [data-heading] { font-family: "Hind Siliguri", "Inter", sans-serif; letter-spacing: normal; line-height: 1.25; }
 td, th, input[type="number"], .tabular-nums, .font-mono { font-variant-numeric: tabular-nums; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
@@ -62,42 +76,36 @@ html:not(.dark):not([data-theme="dark"]) .platform-marketing {
   background-color: var(--bg-page) !important;
   color: var(--text-primary) !important;
 }
-html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="bg-slate-950"],
-html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="bg-slate-900"] {
+html:not(.dark):not([data-theme="dark"]) .platform-marketing :is([class~="bg-slate-950"], [class~="bg-slate-900"], [class*="bg-slate-900/"], [class*="bg-slate-950/"]):not(.marketing-cta):not(.marketing-cta *) {
   background-color: var(--bg-surface) !important;
 }
-html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="border-slate-800"] {
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class~="border-slate-800"] {
   border-color: var(--border-color) !important;
 }
-html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(h1, h2, h3, h4, p, span, li, div):not(a):not(button)[class*="text-white"],
-html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(h1, h2, h3, h4, p, span, li, div):not(a):not(button)[class*="text-slate-100"],
-html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(h1, h2, h3, h4, p, span, li, div):not(a):not(button)[class*="text-slate-200"] {
+html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(h1, h2, h3, h4, p, span, li, div):not(a):not(button):not(.marketing-cta):not(.marketing-cta *):not([style*="background-color"]):is([class~="text-white"], [class~="text-slate-100"], [class~="text-slate-200"]) {
   color: var(--text-primary) !important;
 }
-html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(p, span, li, div):not(a):not(button)[class*="text-slate-300"],
-html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(p, span, li, div):not(a):not(button)[class*="text-slate-400"] {
+html:not(.dark):not([data-theme="dark"]) .platform-marketing :is(p, span, li, div):not(a):not(button):not(.marketing-cta):not(.marketing-cta *):not([style*="background-color"]):is([class~="text-slate-300"], [class~="text-slate-400"]) {
   color: var(--text-secondary) !important;
 }
-html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="bg-slate-800"] {
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class~="bg-slate-800"]:not(.marketing-cta *) {
   background-color: var(--bg-subtle) !important;
   color: var(--text-primary) !important;
 }
-html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="bg-slate-800"]:is(a, button) {
+html:not(.dark):not([data-theme="dark"]) .platform-marketing [class~="bg-slate-800"]:is(a, button) {
   color: var(--text-primary) !important;
 }
 
 /* Older dashboard and auth layouts still mark dark surfaces with slate-900/950 utilities. */
-html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="bg-slate-950"]) {
+html:not(.dark):not([data-theme="dark"]) :is([class~="bg-slate-900"], [class~="bg-slate-950"], [class*="bg-slate-900/"], [class*="bg-slate-950/"]):not([class*="dark:bg-slate-9"]):not(.marketing-cta):not(button):not(a):not(.keep-dark) {
   background-color: var(--bg-surface) !important;
   border-color: var(--border-color) !important;
-}
-html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="bg-slate-950"]):not(:has(.bg-brand-primary, [class*="bg-emerald-600"])) {
   color: var(--text-primary) !important;
 }
-html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="bg-slate-950"]):not(:has(.bg-brand-primary, [class*="bg-emerald-600"])) :is([class*="text-white"], [class*="text-slate-100"], [class*="text-slate-200"]) {
+html:not(.dark):not([data-theme="dark"]) :is([class~="bg-slate-900"], [class~="bg-slate-950"], [class*="bg-slate-900/"], [class*="bg-slate-950/"]):not([class*="dark:bg-slate-9"]):not(.marketing-cta):not(button):not(a):not(.keep-dark) :is([class~="text-white"], [class~="text-slate-100"], [class~="text-slate-200"]):not(a):not(button):not(.bg-brand-primary):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-indigo-"]):not([class*="bg-blue-"]):not([style*="background-color"]) {
   color: var(--text-primary) !important;
 }
-html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="bg-slate-950"]):not(:has(.bg-brand-primary, [class*="bg-emerald-600"])) :is([class*="text-slate-300"], [class*="text-slate-400"]) {
+html:not(.dark):not([data-theme="dark"]) :is([class~="bg-slate-900"], [class~="bg-slate-950"], [class*="bg-slate-900/"], [class*="bg-slate-950/"]):not([class*="dark:bg-slate-9"]):not(.marketing-cta):not(button):not(a):not(.keep-dark) :is([class~="text-slate-300"], [class~="text-slate-400"]):not(a):not(button):not(.bg-brand-primary):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-indigo-"]):not([class*="bg-blue-"]) {
   color: var(--text-secondary) !important;
 }
 
@@ -106,7 +114,16 @@ html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="b
   background-color: #f8fafc;
 }
 .platform-marketing > section:first-of-type {
-  background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 76%);
+  background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 38%, #e0f2fe 75%, #f8fafc 100%);
+}
+.platform-marketing .hero-bg-photo {
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+}
+.platform-marketing .hero-bg-gradient {
+  background: radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.18), transparent 50%),
+              radial-gradient(circle at 80% 30%, rgba(14, 165, 233, 0.16), transparent 50%),
+              linear-gradient(180deg, rgba(236, 253, 245, 0.35) 0%, rgba(248, 250, 252, 0.88) 100%);
 }
 .platform-marketing #features,
 .platform-marketing > section:nth-of-type(4) {
@@ -114,9 +131,6 @@ html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-900"], [class*="b
 }
 .platform-marketing #pricing {
   background-color: #ffffff;
-}
-.platform-marketing > section:first-of-type > .absolute:first-child {
-  opacity: 0.12;
 }
 .platform-marketing .marketing-cta {
   background-color: #0f172a;
@@ -136,11 +150,24 @@ html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="text-blue-
   border-color: #dbe4ee !important;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 }
+.tenant-hero-gradient {
+  background: linear-gradient(135deg, #064e3b 0%, #0f172a 52%, #0c4a6e 100%) !important;
+  color: #ffffff !important;
+}
 html:is(.dark, [data-theme="dark"]) .platform-marketing {
   background-color: #0b1220;
 }
 html:is(.dark, [data-theme="dark"]) .platform-marketing > section:first-of-type {
-  background: linear-gradient(180deg, #102a2b 0%, #0b1220 76%);
+  background: linear-gradient(135deg, #064e3b 0%, #0f172a 48%, #0c4a6e 85%, #0b1220 100%);
+}
+html:is(.dark, [data-theme="dark"]) .platform-marketing .hero-bg-photo {
+  opacity: 0.18;
+  mix-blend-mode: luminosity;
+}
+html:is(.dark, [data-theme="dark"]) .platform-marketing .hero-bg-gradient {
+  background: radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.22), transparent 50%),
+              radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.18), transparent 50%),
+              linear-gradient(180deg, rgba(11, 18, 32, 0.35) 0%, rgba(11, 18, 32, 0.88) 100%);
 }
 html:is(.dark, [data-theme="dark"]) .platform-marketing #features,
 html:is(.dark, [data-theme="dark"]) .platform-marketing > section:nth-of-type(4) {
@@ -175,7 +202,13 @@ html:is(.dark, [data-theme="dark"]) .platform-marketing .marketing-cta {
 .site-footer a:hover { color: #047857; }
 .site-footer .footer-brand-mark {
   background: #0f172a;
-  color: #ffffff;
+  color: #ffffff !important;
+}
+.site-footer [class~="text-slate-300"] {
+  color: #334155 !important;
+}
+.site-footer [class~="text-emerald-400"] {
+  color: #047857 !important;
 }
 .site-footer .footer-social-link {
   color: #334155;
@@ -205,6 +238,12 @@ html:is(.dark, [data-theme="dark"]) .site-footer {
   background: #0f172a;
   color: #cbd5e1;
   border-color: #263449;
+}
+html:is(.dark, [data-theme="dark"]) .site-footer [class~="text-slate-300"] {
+  color: #cbd5e1 !important;
+}
+html:is(.dark, [data-theme="dark"]) .site-footer [class~="text-emerald-400"] {
+  color: #6ee7b7 !important;
 }
 html:is(.dark, [data-theme="dark"]) .site-footer h4 {
   color: #f8fafc !important;
@@ -241,17 +280,21 @@ header[class*="bg-white/"], nav[class*="bg-white/"], aside[class*="bg-white/"] {
 html:is(.dark, [data-theme="dark"]) [class*="dark:bg-slate-"],
 html:is(.dark, [data-theme="dark"]) [class*="dark:bg-white"] { background-color: var(--bg-surface) !important; }
 html:is(.dark, [data-theme="dark"]) [class*="dark:border-slate-"] { border-color: var(--border-color) !important; }
-[class*="text-slate-900"], [class*="text-slate-800"], [class*="text-slate-700"] { color: var(--text-primary) !important; }
-[class*="text-slate-600"], [class*="text-slate-500"], [class*="text-slate-400"] { color: var(--text-secondary) !important; }
+[class~="text-slate-900"], [class~="text-slate-800"], [class~="text-slate-700"] { color: var(--text-primary) !important; }
+[class~="text-slate-600"], [class~="text-slate-500"], [class~="text-slate-400"] { color: var(--text-secondary) !important; }
 html:is(.dark, [data-theme="dark"]) [class*="dark:text-white"],
 html:is(.dark, [data-theme="dark"]) [class*="dark:text-slate-100"],
 html:is(.dark, [data-theme="dark"]) [class*="dark:text-slate-200"] { color: var(--text-primary) !important; }
 html:is(.dark, [data-theme="dark"]) [class*="dark:text-slate-300"],
 html:is(.dark, [data-theme="dark"]) [class*="dark:text-slate-400"] { color: var(--text-secondary) !important; }
-[class*="bg-indigo-"], [class*="bg-purple-"], [class*="bg-violet-"], [class*="bg-blue-"], [class*="bg-cyan-"] { background-color: var(--bg-subtle) !important; color: var(--text-primary) !important; }
+[class*="bg-indigo-"]:not(button):not(a), [class*="bg-purple-"]:not(button):not(a), [class*="bg-violet-"]:not(button):not(a), [class*="bg-blue-"]:not(button):not(a), [class*="bg-cyan-"]:not(button):not(a) { background-color: var(--bg-subtle) !important; color: var(--text-primary) !important; }
 [class*="hover:bg-indigo-"]:hover, [class*="hover:bg-purple-"]:hover,
 [class*="hover:bg-violet-"]:hover, [class*="hover:bg-blue-"]:hover, [class*="hover:bg-cyan-"]:hover { background-color: var(--bg-subtle) !important; }
-[class*="text-indigo-"], [class*="text-purple-"], [class*="text-violet-"], [class*="text-blue-"], [class*="text-cyan-"] { color: var(--text-secondary) !important; }
+[class~="text-indigo-400"], [class~="text-indigo-500"], [class~="text-indigo-600"],
+[class~="text-purple-400"], [class~="text-purple-500"], [class~="text-purple-600"],
+[class~="text-violet-400"], [class~="text-violet-500"], [class~="text-violet-600"],
+[class~="text-blue-400"], [class~="text-blue-500"], [class~="text-blue-600"],
+[class~="text-cyan-400"], [class~="text-cyan-500"], [class~="text-cyan-600"] { color: var(--text-secondary) !important; }
 html:is(.dark, [data-theme="dark"]) [class*="dark:bg-indigo-"],
 html:is(.dark, [data-theme="dark"]) [class*="dark:bg-purple-"],
 html:is(.dark, [data-theme="dark"]) [class*="dark:bg-violet-"] { background-color: var(--bg-subtle) !important; }
@@ -262,9 +305,9 @@ html:is(.dark, [data-theme="dark"]) [class*="dark:bg-blue-"],
 html:is(.dark, [data-theme="dark"]) [class*="dark:bg-cyan-"] { color: var(--text-primary) !important; }
 
 /* A single high-contrast primary button treatment and clear outlined controls. */
-[class*="bg-brand-primary"] { background-color: var(--btn-primary-bg) !important; color: var(--btn-primary-text) !important; }
+[class~="bg-brand-primary"] { background-color: var(--btn-primary-bg) !important; color: var(--btn-primary-text) !important; }
 button[class*="bg-emerald-600"], a[class*="bg-emerald-600"] { background-color: var(--btn-primary-bg) !important; color: var(--btn-primary-text) !important; }
-html:is(.dark, [data-theme="dark"]) [class*="bg-brand-primary"],
+html:is(.dark, [data-theme="dark"]) [class~="bg-brand-primary"],
 html:is(.dark, [data-theme="dark"]) button[class*="bg-emerald-600"],
 html:is(.dark, [data-theme="dark"]) a[class*="bg-emerald-600"] { color: var(--btn-primary-text) !important; }
 button[class*="shadow-brand-primary/"], a[class*="shadow-brand-primary/"],
@@ -283,7 +326,7 @@ a[class*="text-white"][class*="shadow-"]:not([class*="bg-"]) {
   background-color: var(--btn-primary-bg) !important;
   color: var(--btn-primary-text) !important;
 }
-div[class*="text-white"][class*="shadow-"]:not([class*="bg-"]) {
+div[class*="text-white"][class*="shadow-"]:not([class*="bg-"]):not([style*="background"]) {
   background-color: var(--btn-primary-bg) !important;
   color: var(--btn-primary-text) !important;
 }

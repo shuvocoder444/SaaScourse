@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}{% if group %}এক্সাম গ্রুপ এডিট: {{ group.title }}{% else %}নতুন এক্সাম গ্রুপ / মডেল টেস্ট সিরিজ{% endif %} - Studio{% endblock %}
+{% block header %}{% include 'includes/dashboard_header.html' %}{% endblock header %}
+{% block footer %}{% include 'includes/dashboard_bottom_nav.html' %}{% endblock footer %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col lg:flex-row font-sans">
+  {% include 'includes/instructor_sidebar.html' %}
+
+  <main class="flex-1 p-5 sm:p-8 lg:p-10 max-w-4xl mx-auto w-full space-y-6">
+    <div class="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div>
+        <a href="{% url 'courses:manage_exams' %}" class="text-xs font-bold text-slate-500 hover:text-brand-primary transition-colors">← সকল পরীক্ষায় ফিরে যান</a>
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white mt-1">
+          {% if group %}এক্সাম গ্রুপ এডিট করুন{% else %}নতুন এক্সাম গ্রুপ / মডেল টেস্ট সিরিজ তৈরি করুন{% endif %}
+        </h1>
+      </div>
+    </div>
+
+    <form method="POST" action="{% url 'courses:manage_exams' %}" enctype="multipart/form-data" class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5 text-xs" x-data="{ groupFree: {% if group %}{{ group.is_free|yesno:'true,false' }}{% else %}true{% endif %} }">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="{% if group %}update_exam_group{% else %}create_exam_group{% endif %}">
+      {% if group %}<input type="hidden" name="group_id" value="{{ group.id }}">{% endif %}
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">গ্রুপ / সিরিজের নাম *</label>
+          <input type="text" name="title" value="{{ group.title|default:'' }}" required placeholder="যেমন: এইচএসসি ২০২৬ কম্বাইন্ড মডেল টেস্ট" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">কাস্টম লিংক স্লাগ (ঐচ্ছিক)</label>
+          <input type="text" name="slug" value="{{ group.slug|default:'' }}" placeholder="hsc-model-test-2026" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">মূল গ্রুপ (ঐচ্ছিক)</label>
+          <select name="parent_id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+            <option value="">-- এটি একটি মূল গ্রুপ --</option>
+            {% for pg in exam_groups %}
+              {% if not group or pg.id != group.id %}
+                <option value="{{ pg.id }}" {% if group and group.parent_id == pg.id %}selected{% endif %}>{{ pg.title }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">প্রশ্নব্যাংক ক্যাটাগরি</label>
+          <select name="category_id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+            <option value="">-- ক্যাটাগরি নির্বাচন করুন --</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if group and group.category_id == cat.id %}selected{% endif %}>{{ cat.name }} ({{ cat.get_category_type_display }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">টার্গেট স্ট্রিম</label>
+          <select name="stream_target" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+            <option value="varsity" {% if group.stream_target == 'varsity' %}selected{% endif %}>ভার্সিটি (Varsity)</option>
+            <option value="medical" {% if group.stream_target == 'medical' %}selected{% endif %}>মেডিকেল (Medical)</option>
+            <option value="engineering" {% if group.stream_target == 'engineering' %}selected{% endif %}>ইঞ্জিনিয়ারিং (Engineering)</option>
+            <option value="hsc" {% if group.stream_target == 'hsc' %}selected{% endif %}>HSC / একাডেমিক</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">থাম্বনেইল ব্যানার আপলোড</label>
+          <input type="file" name="thumbnail" accept="image/*" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">অথবা ইমেজ URL</label>
+          <input type="url" name="thumbnail_url" value="{{ group.thumbnail_url|default:'' }}" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+        </div>
+      </div>
+
+      <!-- Pricing -->
+      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800 dark:text-slate-200">মূল্য নির্ধারণ (Pricing)</span>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" name="is_free" value="on" x-model="groupFree" {% if not group or group.is_free %}checked{% endif %} class="rounded text-emerald-600">
+            <span class="font-bold text-emerald-700 dark:text-emerald-400">সম্পূর্ণ ফ্রি (বিনামূল্যে)</span>
+          </label>
+        </div>
+        <div x-show="!groupFree" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">রেগুলার ফি (৳)</label>
+            <input type="number" step="0.01" name="price" value="{{ group.price|default:0 }}" class="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">ডিসকাউন্ট অফার ফি (৳)</label>
+            <input type="number" step="0.01" name="discount_price" value="{{ group.discount_price|default:'' }}" placeholder="ঐচ্ছিক" class="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
+          </div>
+        </div>
+      </div>
+
+      <!-- Select Included Exams -->
+      <div>
+        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">গ্রুপের অন্তর্ভুক্ত পরীক্ষাগুলো নির্বাচন করুন</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          {% for ex in exams %}
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-emerald-500">
+              <input type="checkbox" name="exam_ids" value="{{ ex.id }}" {% if ex.id in selected_exam_ids %}checked{% endif %} class="rounded text-emerald-600">
+              <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">{{ ex.title }}</span>
+            </label>
+          {% empty %}
+            <p class="text-slate-400 col-span-2 text-center py-3">কোনো একক পরীক্ষা পাওয়া যায়নি।</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">গ্রুপের বিবরণ ও সিলেবাস</label>
+        <textarea name="description" rows="3" placeholder="বিস্তারিত বিবরণ লিখুন..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">{{ group.description|default:'' }}</textarea>
+      </div>
+
+      <!-- Visibility Checkboxes -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="show_on_frontend" value="on" {% if not group or group.show_on_frontend %}checked{% endif %} class="rounded text-emerald-600">
+          <span class="font-bold text-slate-700 dark:text-slate-200">ফ্রন্টএন্ডে দেখাবে</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="show_on_student_dashboard" value="on" {% if not group or group.show_on_student_dashboard %}checked{% endif %} class="rounded text-emerald-600">
+          <span class="font-bold text-slate-700 dark:text-slate-200">স্টুডেন্ট ড্যাশবোর্ডে দেখাবে</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="is_published" value="on" {% if not group or group.is_published %}checked{% endif %} class="rounded text-emerald-600">
+          <span class="font-bold text-slate-700 dark:text-slate-200">সরাসরি লাইভ প্রকাশ করুন</span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <a href="{% url 'courses:manage_exams' %}" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold hover:bg-slate-100 dark:hover:bg-slate-800">বাতিল</a>
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-md cursor-pointer">
+          {% if group %}গ্রুপ আপডেট সংরক্ষণ করুন{% else %}এক্সাম গ্রুপ তৈরি করুন →{% endif %}
+        </button>
+      </div>
+    </form>
+  </main>
+</div>
+{% endblock %}

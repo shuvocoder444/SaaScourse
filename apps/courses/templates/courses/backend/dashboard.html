@@ -82,7 +82,7 @@
 
     <!-- Subscription Expiration Warning Alert Banner (If Expired) -->
     {% if is_subscription_expired %}
-      <div class="mb-8 p-5 rounded-lg     border-2 border-rose-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg animate-fade-in-up">
+      <div class="mb-8 p-5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border-2 border-rose-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg animate-fade-in-up">
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-lg bg-rose-500 text-white flex items-center justify-center text-2xl shadow-md shadow-rose-500/30 shrink-0">
 
@@ -96,7 +96,7 @@
         <button
           type="button"
           @click="subscriptionExpiredModalOpen = true"
-          class="px-5 py-2.5 rounded-lg      text-white text-xs font-black shadow-lg shadow-rose-600/30 transition-all shrink-0 hover:scale-105"
+          class="px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-lg shadow-rose-600/30 transition-all shrink-0 hover:scale-105"
         >
            এখনই সাবস্ক্রিপশন রিনিউ করুন →
         </button>
@@ -109,7 +109,7 @@
     <div x-show="activeTab === 'overview'" x-cloak class="space-y-8 animate-fade-in-up">
 
       <!-- Studio Hero Header Banner -->
-      <div class="relative overflow-hidden rounded-lg bg-slate-900 text-white p-6 sm:p-8 shadow-sm border border-slate-800/80">
+      <div class="relative overflow-hidden rounded-lg bg-slate-900 keep-dark text-white p-6 sm:p-8 shadow-sm border border-slate-800/80">
         <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-brand-primary/15  pointer-events-none"></div>
         <div class="absolute -left-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/10  pointer-events-none"></div>
 
@@ -246,7 +246,7 @@
       <!-- Live Class Notification Bar (If any live session exists) -->
       {% if live_sessions %}
         {% with next_session=live_sessions.first %}
-          <div class="p-5 rounded-lg     border border-rose-500/20 dark:border-rose-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="p-5 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-500/20 dark:border-rose-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
               <div class="w-10 h-10 rounded-lg bg-rose-500 text-white flex items-center justify-center text-lg shadow-md shadow-rose-500/30 shrink-0">
 
@@ -262,7 +262,7 @@
             <a
               href="{{ next_session.meeting_url }}"
               target="_blank"
-              class="px-5 py-2.5 rounded-xl      text-white text-xs font-black shadow-lg shadow-rose-600/25 transition-all shrink-0 hover:scale-105"
+              class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-lg shadow-rose-600/25 transition-all shrink-0 hover:scale-105"
             >
               ▶ ক্লাসে জয়েন করুন ↗
             </a>
@@ -498,7 +498,7 @@
                   </td>
                   <td class="p-4">
                     <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 rounded-xl    flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
+                      <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
                         {{ s.name|slice:":1"|upper }}
                       </div>
                       <div>
@@ -636,7 +636,7 @@
                   </td>
                   <td class="p-4">
                     <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 rounded-xl    flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
+                      <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
                         {{ enr.user.first_name|default:enr.user.email|slice:":1"|upper }}
                       </div>
                       <div>
@@ -995,7 +995,7 @@
               <a
                 href="{{ session.meeting_url }}"
                 target="_blank"
-                class="flex-1 text-center py-2.5 rounded-xl      text-white text-xs font-black shadow-md shadow-rose-600/20 transition-all hover:scale-[1.02]"
+                class="flex-1 text-center py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-md shadow-rose-600/20 transition-all hover:scale-[1.02]"
               >
                 ▶ লাইভ ক্লাসে যুক্ত হোন ↗
               </a>
@@ -1485,7 +1485,7 @@
       </div>
 
       <!-- Current Active Tier Status Card -->
-      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80     dark: dark: dark: p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="space-y-2">
           <span class="text-xs font-mono uppercase text-slate-500 block">বর্তমান সক্রিয় প্যাকেজ (Active Plan)</span>
           <div class="flex items-center gap-3">
@@ -1529,14 +1529,14 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           {% for plan in plans %}
-            <div class="rounded-lg p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative border {% if plan.is_popular %}bg-white dark:bg-slate-900 border-2 border-brand-primary shadow-sm shadow-brand-primary/10 scale-105 z-10{% elif plan.price_monthly == 1500 %}   text-white border-slate-800 shadow-sm{% else %}bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg{% endif %}">
+            <div class="rounded-lg p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative border {% if plan.is_popular %}bg-white dark:bg-slate-900 border-2 border-brand-primary shadow-sm shadow-brand-primary/10 scale-105 z-10{% elif plan.price_monthly == 1500 %}bg-slate-900 keep-dark text-white border-slate-800 shadow-sm{% else %}bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg{% endif %}">
 
               {% if plan.is_popular %}
                 <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-brand-primary text-white text-[10px] font-black tracking-wider uppercase shadow-md">
                    সর্বাধিক জনপ্রিয়
                 </div>
               {% elif plan.price_monthly == 1500 %}
-                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full    text-slate-950 text-[10px] font-black tracking-wider uppercase shadow-md">
+                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black tracking-wider uppercase shadow-md">
                    সেরা ভ্যালু (Unlimited)
                 </div>
               {% endif %}
@@ -1564,7 +1564,7 @@
                 <button
                   type="button"
                   @click="selectedRenewPlan = { id: {{ plan.id }}, name: '{{ plan.name|escapejs }}', price: '{{ plan.price_monthly|floatformat:0 }}' }; renewModalOpen = true"
-                  class="w-full py-3 rounded-lg text-xs font-black text-center transition-all shadow-md {% if plan.is_popular %}bg-brand-primary hover:opacity-90 text-white shadow-brand-primary/25 hover:scale-[1.02]{% elif plan.price_monthly == 1500 %}   hover:opacity-90 text-slate-950 font-black shadow-amber-500/20 hover:scale-[1.02]{% else %}bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white{% endif %}"
+                  class="w-full py-3 rounded-lg text-xs font-black text-center transition-all shadow-md {% if plan.is_popular %}bg-brand-primary hover:opacity-90 text-white shadow-brand-primary/25 hover:scale-[1.02]{% elif plan.price_monthly == 1500 %}bg-amber-400 hover:opacity-90 text-slate-950 font-black shadow-amber-500/20 hover:scale-[1.02]{% else %}bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white{% endif %}"
                 >
                   {% if subscription.plan.id == plan.id and not is_subscription_expired %}
                      বর্তমান প্ল্যান (রিনিউ করুন)
@@ -1595,7 +1595,7 @@
     >
       <!-- Modal Header -->
       <div class="text-center space-y-2 border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div class="w-16 h-16 rounded-lg    text-white flex items-center justify-center text-3xl mx-auto shadow-lg shadow-rose-500/30">
+        <div class="w-16 h-16 rounded-lg bg-rose-600 text-white flex items-center justify-center text-3xl mx-auto shadow-lg shadow-rose-500/30">
 
         </div>
         <span class="inline-block px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
@@ -1708,7 +1708,7 @@
 
           <button
             type="submit"
-            class="w-full sm:w-auto px-6 py-3 rounded-lg      text-white text-xs font-black shadow-lg shadow-emerald-600/25 transition-all shrink-0 hover:scale-105"
+            class="w-full sm:w-auto px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg shadow-emerald-600/25 transition-all shrink-0 hover:scale-105"
           >
              সাবস্ক্রিপশন সম্পন্ন করুন (৩০ দিন মেয়াদ) →
           </button>
@@ -2306,7 +2306,7 @@
       <!-- Student Card -->
       <template x-if="selectedEnrollStudent">
         <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl    flex items-center justify-center font-black text-white text-sm shadow-sm shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-brand-primary flex items-center justify-center font-black text-white text-sm shadow-sm shrink-0">
 
           </div>
           <div>

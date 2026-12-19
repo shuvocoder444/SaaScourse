@@ -87,7 +87,7 @@
       <!-- Platform Header Card -->
       <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800/80">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl    flex items-center justify-center font-extrabold text-white text-base shadow-lg shadow-amber-500/20 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center font-extrabold text-white text-base shadow-lg shadow-amber-500/20 shrink-0">
             {{ user.first_name|default:user.email|slice:":1"|upper }}
           </div>
           <div class="truncate max-w-[145px]">
@@ -225,7 +225,7 @@
         <a href="/admin/" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-sm transition-all">
           <span> Django Admin</span>
         </a>
-        <a href="{% url 'signup' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl    hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-brand-primary/25 transition-all">
+        <a href="{% url 'signup' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-primary hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-brand-primary/25 transition-all">
           <span>+ Provision Academy</span>
         </a>
       </div>
@@ -446,7 +446,7 @@
         <button
           type="button"
           @click="createPlan()"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-extrabold text-xs text-slate-950      shadow-lg shadow-emerald-500/20 transition-all shrink-0 cursor-pointer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-extrabold text-xs text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-500/20 transition-all shrink-0 cursor-pointer"
         >
           <span> নতুন সাবস্ক্রিপশন প্ল্যান যোগ করুন</span>
         </button>
@@ -461,7 +461,7 @@
               <!-- Badge & Status Row -->
               <div class="flex items-center justify-between gap-2">
                 {% if item.plan.is_popular or item.plan.badge_text %}
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold    text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                     <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>{{ item.plan.badge_text|default:"সর্বাধিক জনপ্রিয় (Recommended)" }}
                   </span>
                 {% else %}
@@ -739,7 +739,7 @@
           <!-- Active Editing Banner -->
           <div class="p-4 rounded-lg bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60 flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl    flex items-center justify-center font-bold text-white text-sm shadow-md">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow-md">
                 {{ selected_tenant.name|slice:":1"|upper }}
               </div>
               <div>
@@ -1241,7 +1241,7 @@
             </button>
             <button
               type="submit"
-              class="px-6 py-2.5 rounded-xl text-xs font-bold text-white      shadow-lg shadow-emerald-500/25 transition-all"
+              class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-500/25 transition-all"
             >
                সংরক্ষণ করুন (Save Plan)
             </button>

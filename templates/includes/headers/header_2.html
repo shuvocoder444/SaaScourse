@@ -12,7 +12,7 @@
             class="h-9 sm:h-10 max-w-[160px] object-contain bg-transparent group-hover:scale-105 transition-transform"
           >
         {% else %}
-          <div class="w-9 h-9 rounded-xl     flex items-center justify-center font-extrabold text-white text-base shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-white text-base shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
             {% if current_tenant %}
               {{ current_tenant.name|slice:":1"|upper }}
             {% else %}
@@ -124,7 +124,7 @@
         </a>
         <a
           href="{{ current_tenant.branding.header_cta_link|default:'/courses/' }}"
-          class="px-4 py-2 rounded-xl      text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all"
+          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all"
         >
           {{ current_tenant.branding.header_cta_text|default:"কোর্স এক্সপ্লোর" }} →
         </a>
@@ -211,7 +211,7 @@
           <a
             href="{{ current_tenant.branding.header_cta_link|default:'/courses/' }}"
             @click="mobileMenuOpen = false"
-            class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-bold    text-white shadow-md transition-all"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-md transition-all"
           >
             <span>{{ current_tenant.branding.header_cta_text|default:"কোর্স এক্সপ্লোর" }}</span>
             <span>→</span>

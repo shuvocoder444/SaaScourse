@@ -141,7 +141,7 @@
         {% if tenant and tenant.get_logo_url %}
           <img src="{{ tenant.get_logo_url }}" alt="{{ tenant.name }}" class="h-8 max-h-8 object-contain">
         {% else %}
-          <div class="w-8 h-8 rounded-xl    flex items-center justify-center text-white font-black text-sm shadow-sm">
+          <div class="w-8 h-8 rounded-xl bg-brand-primary flex items-center justify-center text-white font-black text-sm shadow-sm">
             {{ tenant.name|default:"বি"|slice:":1"|upper }}
           </div>
           <span class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white truncate">
@@ -298,7 +298,7 @@
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0 cursor-pointer" @click="switchTab('profile')">
           <!-- Avatar with Birthday/Cake Hat or Initial -->
-          <div class="relative w-10 h-10 rounded-full     p-0.5 shrink-0 shadow-sm">
+          <div class="relative w-10 h-10 rounded-full bg-brand-primary p-0.5 shrink-0 shadow-sm">
             <div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-xs font-black text-slate-800 dark:text-white">
               {{ user.first_name|default:user.email|slice:":1"|upper }}
             </div>
@@ -774,7 +774,7 @@
                   <span class="text-amber-600 dark:text-amber-400">{{ setup_percent }}% সম্পন্ন — চালিয়ে যাও!</span>
                 </div>
                 <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div class="h-full    rounded-full transition-all duration-500" style="width: {{ setup_percent }}%;"></div>
+                  <div class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: {{ setup_percent }}%;"></div>
                 </div>
               </div>
 
@@ -897,7 +897,7 @@
                       <!-- Uploaded Thumbnail Image Banner -->
                       <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-0">
                       <!-- Dark Gradient Overlay for Maximum Readability -->
-                      <div class="absolute inset-0     z-0"></div>
+                      <div class="absolute inset-0 bg-slate-950/55 z-0"></div>
                     {% endif %}
 
                     <div class="flex items-center justify-between z-10 relative">
@@ -1192,7 +1192,7 @@
                       <!-- Avatar & Name -->
                       <div class="flex items-center gap-3 min-w-0">
                         <div class="relative shrink-0">
-                          <div class="w-8 h-8 rounded-full font-black text-xs flex items-center justify-center shadow-xs {% if forloop.counter == 1 %}    text-amber-950 ring-2 ring-amber-400 ring-offset-1{% elif forloop.counter == 2 %}    text-slate-900 ring-2 ring-slate-300 ring-offset-1{% elif forloop.counter == 3 %}    text-white ring-2 ring-amber-600 ring-offset-1{% else %}bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200{% endif %}">
+                          <div class="w-8 h-8 rounded-full font-black text-xs flex items-center justify-center shadow-xs {% if forloop.counter == 1 %}bg-amber-400 text-amber-950 ring-2 ring-amber-400 ring-offset-1{% elif forloop.counter == 2 %}bg-slate-200 text-slate-900 ring-2 ring-slate-300 ring-offset-1{% elif forloop.counter == 3 %}bg-amber-600 text-white ring-2 ring-amber-600 ring-offset-1{% else %}bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200{% endif %}">
                             {{ student.initial }}
                           </div>
                           {% if forloop.counter == 1 %}
@@ -1214,17 +1214,17 @@
                       <!-- 1st, 2nd, 3rd Rank Badges -->
                       <div class="shrink-0">
                         {% if forloop.counter == 1 %}
-                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black    text-amber-950 shadow-xs border border-amber-300/80">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-300 text-amber-950 shadow-xs border border-amber-300/80">
                             <i class="fa-solid fa-crown text-[10px]"></i>
                             <span>1st</span>
                           </span>
                         {% elif forloop.counter == 2 %}
-                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black    text-slate-800 shadow-xs border border-slate-300">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-200 text-slate-800 shadow-xs border border-slate-300">
                             <i class="fa-solid fa-medal text-[10px] text-slate-600"></i>
                             <span>2nd</span>
                           </span>
                         {% elif forloop.counter == 3 %}
-                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black    text-white shadow-xs border border-amber-500">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-600 text-white shadow-xs border border-amber-500">
                             <i class="fa-solid fa-award text-[10px]"></i>
                             <span>3rd</span>
                           </span>
@@ -1261,11 +1261,11 @@
               {% for grp in institutional_exam_groups %}
                 <div
                   @click="selectedInstGroup = { title: `{{ grp.title|escapejs }}`, desc: `{{ grp.description|escapejs }}`, slug: '{{ grp.slug }}', logo: `{{ grp.institution_logo|default:''|escapejs }}`, exams: [{% for e in grp.exams.all %}{% if e.is_published %}{ id: {{ e.id }}, title: `{{ e.title|escapejs }}`, dur: '{{ e.duration_minutes }} মিনিট', q: '{{ e.questions_count }} টি প্রশ্ন', m: '{{ e.calculated_total_marks }} মার্কস', url: '{{ e.get_absolute_url }}' }{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}] }"
-                  class="group relative h-48 rounded-lg p-5 text-white shadow-md hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col items-center justify-center text-center gap-3 {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'rose' or grp.gradient_color == 'red' %}  {% elif grp.gradient_color == 'sky' or grp.gradient_color == 'blue' %}  {% elif grp.gradient_color == 'purple' %}  {% elif grp.gradient_color == 'amber' or grp.gradient_color == 'orange' %}  {% elif grp.gradient_color == 'emerald' or grp.gradient_color == 'green' %}  {% else %}  {% endif %}{% else %}bg-slate-900 border border-slate-700/50{% endif %}"
+                  class="group relative h-48 rounded-lg p-5 text-white shadow-md hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col items-center justify-center text-center gap-3 {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'rose' or grp.gradient_color == 'red' %}bg-rose-600{% elif grp.gradient_color == 'sky' or grp.gradient_color == 'blue' %}bg-sky-600{% elif grp.gradient_color == 'purple' %}bg-purple-600{% elif grp.gradient_color == 'amber' or grp.gradient_color == 'orange' %}bg-amber-600{% elif grp.gradient_color == 'emerald' or grp.gradient_color == 'green' %}bg-emerald-600{% else %}bg-slate-800 keep-dark{% endif %}{% else %}bg-slate-900 keep-dark border border-slate-700/50{% endif %}"
                 >
                   {% if grp.get_thumbnail_url %}
                     <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-0">
-                    <div class="absolute inset-0     z-0"></div>
+                    <div class="absolute inset-0 bg-slate-950/60 z-0"></div>
                   {% endif %}
                   <!-- Monogram Circle -->
                   <div class="w-14 h-14 rounded-full bg-white shadow-md flex items-center justify-center text-2xl group-hover:scale-110 transition-transform z-10 relative">
@@ -1355,11 +1355,11 @@
               {% for grp in subject_wise_exam_groups %}
                 <div
                   @click="selectedSubjectGroup = { title: `{{ grp.title|escapejs }}`, desc: `{{ grp.description|escapejs }}`, slug: '{{ grp.slug }}', logo: `{{ grp.institution_logo|default:''|escapejs }}`, exams: [{% for e in grp.exams.all %}{% if e.is_published %}{ id: {{ e.id }}, title: `{{ e.title|escapejs }}`, dur: '{{ e.duration_minutes }} মিনিট', q: '{{ e.questions_count }} টি প্রশ্ন', m: '{{ e.calculated_total_marks }} মার্কস', url: '{{ e.get_absolute_url }}' }{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}] }"
-                  class="group relative h-48 rounded-lg p-5 text-white shadow-md hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col items-center justify-center text-center gap-3 {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'rose' or grp.gradient_color == 'red' %}  {% elif grp.gradient_color == 'sky' or grp.gradient_color == 'blue' %}  {% elif grp.gradient_color == 'purple' %}  {% elif grp.gradient_color == 'amber' or grp.gradient_color == 'orange' %}  {% elif grp.gradient_color == 'emerald' or grp.gradient_color == 'green' %}  {% else %}  {% endif %}{% else %}bg-slate-900 border border-slate-700/50{% endif %}"
+                  class="group relative h-48 rounded-lg p-5 text-white shadow-md hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col items-center justify-center text-center gap-3 {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'rose' or grp.gradient_color == 'red' %}bg-rose-600{% elif grp.gradient_color == 'sky' or grp.gradient_color == 'blue' %}bg-sky-600{% elif grp.gradient_color == 'purple' %}bg-purple-600{% elif grp.gradient_color == 'amber' or grp.gradient_color == 'orange' %}bg-amber-600{% elif grp.gradient_color == 'emerald' or grp.gradient_color == 'green' %}bg-emerald-600{% else %}bg-slate-800 keep-dark{% endif %}{% else %}bg-slate-900 keep-dark border border-slate-700/50{% endif %}"
                 >
                   {% if grp.get_thumbnail_url %}
                     <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-0">
-                    <div class="absolute inset-0     z-0"></div>
+                    <div class="absolute inset-0 bg-slate-950/60 z-0"></div>
                   {% endif %}
                   <!-- Icon Circle -->
                   <div class="w-14 h-14 rounded-full bg-white shadow-md flex items-center justify-center text-2xl group-hover:scale-110 transition-transform z-10 relative">
@@ -2129,7 +2129,7 @@
               <div class="py-3.5 flex items-center justify-between text-xs sm:text-sm">
                 <div class="flex items-center gap-3">
                   <div class="relative shrink-0">
-                    <span class="w-8 h-8 rounded-full font-black flex items-center justify-center {% if student.rank == 1 %}    text-amber-950 ring-2 ring-amber-400 ring-offset-1{% elif student.rank == 2 %}    text-slate-900 ring-2 ring-slate-300 ring-offset-1{% elif student.rank == 3 %}    text-white ring-2 ring-amber-600 ring-offset-1{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300{% endif %}">
+                    <span class="w-8 h-8 rounded-full font-black flex items-center justify-center {% if student.rank == 1 %}bg-amber-400 text-amber-950 ring-2 ring-amber-400 ring-offset-1{% elif student.rank == 2 %}bg-slate-200 text-slate-900 ring-2 ring-slate-300 ring-offset-1{% elif student.rank == 3 %}bg-amber-600 text-white ring-2 ring-amber-600 ring-offset-1{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300{% endif %}">
                       {{ student.initial|default:student.rank }}
                     </span>
                     {% if student.rank == 1 %}
@@ -2152,15 +2152,15 @@
                   </div>
                   <div class="shrink-0">
                     {% if student.rank == 1 %}
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black    text-amber-950 shadow-xs border border-amber-300">
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-300 text-amber-950 shadow-xs border border-amber-300">
                         <i class="fa-solid fa-crown text-[10px]"></i> 1st
                       </span>
                     {% elif student.rank == 2 %}
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black    text-slate-800 shadow-xs border border-slate-300">
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-200 text-slate-800 shadow-xs border border-slate-300">
                         <i class="fa-solid fa-medal text-[10px]"></i> 2nd
                       </span>
                     {% elif student.rank == 3 %}
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black    text-white shadow-xs border border-amber-500">
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-600 text-white shadow-xs border border-amber-500">
                         <i class="fa-solid fa-award text-[10px]"></i> 3rd
                       </span>
                     {% else %}
@@ -2180,7 +2180,7 @@
       <div x-show="activeTab === 'progress'" x-cloak class="space-y-6">
 
         <!-- Header Banner -->
-        <div class="p-6 sm:p-8 rounded-lg     text-white shadow-lg relative overflow-hidden">
+        <div class="p-6 sm:p-8 rounded-lg bg-slate-900 keep-dark text-white shadow-lg relative overflow-hidden">
           <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-emerald-500/10 rounded-full  pointer-events-none"></div>
           <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -2560,7 +2560,7 @@
         <!-- Profile Hero Header Banner -->
         <div class="rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden">
           <!-- Cover Background -->
-          <div class="h-32 sm:h-44     relative">
+          <div class="h-32 sm:h-44 bg-emerald-700 relative">
             <div class="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10"></div>
           </div>
 
@@ -2571,7 +2571,7 @@
               <!-- Avatar & Details -->
               <div class="flex flex-col sm:flex-row sm:items-end gap-4">
                 <div class="relative">
-                  <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg    text-white font-black text-3xl sm:text-4xl flex items-center justify-center ring-4 ring-white dark:ring-[#0f172a] shadow-md shrink-0">
+                  <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg bg-brand-primary text-white font-black text-3xl sm:text-4xl flex items-center justify-center ring-4 ring-white dark:ring-[#0f172a] shadow-md shrink-0">
                     {{ user.first_name|default:user.email|slice:":1"|upper }}
                   </div>
                   <!-- Camera Edit Pin -->
@@ -2724,7 +2724,7 @@
               <div class="space-y-3 pt-2">
                 <!-- Badge 1 -->
                 <div class="p-3.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-lg    text-amber-950 flex items-center justify-center text-lg shadow-xs shrink-0">
+                  <div class="w-10 h-10 rounded-lg bg-amber-400 text-amber-950 flex items-center justify-center text-lg shadow-xs shrink-0">
 
                   </div>
                   <div>
@@ -2735,7 +2735,7 @@
 
                 <!-- Badge 2 -->
                 <div class="p-3.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-200/70 dark:border-indigo-800/40 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-lg    text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+                  <div class="w-10 h-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
 
                   </div>
                   <div>
@@ -2746,7 +2746,7 @@
 
                 <!-- Badge 3 -->
                 <div class="p-3.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-lg    text-white flex items-center justify-center text-lg shadow-xs shrink-0">
+                  <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-lg shadow-xs shrink-0">
 
                   </div>
                   <div>
