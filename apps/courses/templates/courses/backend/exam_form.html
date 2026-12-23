@@ -109,6 +109,18 @@
           <input type="checkbox" name="show_negative_mark" value="on" {% if not exam or exam.show_negative_mark %}checked{% endif %} class="rounded text-brand-primary">
           <span class="font-semibold text-slate-600 dark:text-slate-300">নেগেটিভ মার্ক প্রদর্শন</span>
         </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="shuffle_questions" value="on" {% if exam and exam.shuffle_questions %}checked{% endif %} class="rounded text-brand-primary">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">প্রশ্ন এলোমেলো (Shuffle)</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="shuffle_options" value="on" {% if exam and exam.shuffle_options %}checked{% endif %} class="rounded text-brand-primary">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">অপশন এলোমেলো (Shuffle)</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="enable_tab_switch_warning" value="on" {% if exam and exam.enable_tab_switch_warning %}checked{% endif %} class="rounded text-brand-primary">
+          <span class="font-semibold text-rose-600 dark:text-rose-400">ট্যাব পরিবর্তন সতর্কতা (Anti-Cheating)</span>
+        </label>
       </div>
 
       <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">

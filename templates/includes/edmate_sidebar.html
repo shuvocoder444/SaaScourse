@@ -1,0 +1,172 @@
+{% load static %}
+<aside class="sidebar" :class="sidebarOpen ? 'active' : ''">
+  <!-- Mobile Close Button -->
+  <button
+    type="button"
+    @click="sidebarOpen = false"
+    class="sidebar-close-btn text-gray-500 hover-text-white hover-bg-main-600 text-md w-24 h-24 border border-gray-100 hover-border-main-600 d-xl-none d-flex flex-center rounded-circle position-absolute"
+  >
+    <i class="ph ph-x"></i>
+  </button>
+
+  <!-- Academy / Brand Logo -->
+  <a href="/dashboard/?tab=overview" class="sidebar__logo text-center p-20 position-sticky inset-block-start-0 bg-white w-100 z-1 pb-10 d-flex align-items-center justify-content-center gap-8">
+    {% if current_tenant and current_tenant.get_logo_url %}
+      <img src="{{ current_tenant.get_logo_url }}" alt="{{ current_tenant.name }}" style="max-height: 40px; object-fit: contain;">
+    {% else %}
+      <img src="{% static 'edmate/images/logo/logo.png' %}" alt="{{ current_tenant.name|default:'Academy' }}" style="max-height: 36px; object-fit: contain;">
+    {% endif %}
+  </a>
+
+  <div class="sidebar-menu-wrapper overflow-y-auto scroll-sm">
+    <div class="p-20 pt-10">
+      <ul class="sidebar-menu">
+        <!-- Dashboard -->
+        <li class="sidebar-menu__item {% if '/dashboard/' in request.path and request.GET.tab != 'courses' and request.GET.tab != 'students' and request.GET.tab != 'leads' and request.GET.tab != 'finance' and request.GET.tab != 'coupons' and request.GET.tab != 'live' and request.GET.tab != 'staff' and request.GET.tab != 'domain' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=overview" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-squares-four"></i></span>
+            <span class="text">ড্যাশবোর্ড</span>
+          </a>
+        </li>
+
+        <!-- Section: Academic & Exams -->
+        <li class="sidebar-menu__item">
+          <span class="text-gray-300 text-12 px-20 pt-16 pb-4 fw-semibold border-top border-gray-100 d-block text-uppercase">একাডেমিক ও পরীক্ষা</span>
+        </li>
+
+        <!-- Courses & Curriculum -->
+        <li class="sidebar-menu__item has-dropdown {% if request.GET.tab == 'courses' or request.GET.tab == 'live' or '/curriculum/' in request.path %}activePage open{% endif %}">
+          <a href="javascript:void(0)" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-graduation-cap"></i></span>
+            <span class="text">কোর্স ও কারিকুলাম</span>
+          </a>
+          <ul class="sidebar-submenu">
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'courses' %}activePage{% endif %}">
+              <a href="/dashboard/?tab=courses" class="sidebar-submenu__link">সকল কোর্স তালিকা</a>
+            </li>
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'live' %}activePage{% endif %}">
+              <a href="/dashboard/?tab=live" class="sidebar-submenu__link">লাইভ ক্লাস শিডিউল</a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Exams & Assessments -->
+        <li class="sidebar-menu__item has-dropdown {% if '/exams/' in request.path or '/written-exams/' in request.path %}activePage open{% endif %}">
+          <a href="javascript:void(0)" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-exam"></i></span>
+            <span class="text">পরীক্ষা ও মূল্যায়ন</span>
+          </a>
+          <ul class="sidebar-submenu">
+            <li class="sidebar-submenu__item {% if '/courses/manage/exams/' in request.path %}activePage{% endif %}">
+              <a href="{% url 'courses:manage_exams' %}" class="sidebar-submenu__link">MCQ ও মডেল টেস্ট</a>
+            </li>
+            <li class="sidebar-submenu__item {% if '/written-exams/' in request.path %}activePage{% endif %}">
+              <a href="{% url 'courses:manage_written_exams' %}" class="sidebar-submenu__link">Writing Exam</a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Section: Students & CRM -->
+        <li class="sidebar-menu__item">
+          <span class="text-gray-300 text-12 px-20 pt-16 pb-4 fw-semibold border-top border-gray-100 d-block text-uppercase">শিক্ষার্থী ও CRM</span>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'students' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=students" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-users-three"></i></span>
+            <span class="text">শিক্ষার্থী ও এনরোলমেন্ট</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'leads' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=leads" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-user-focus"></i></span>
+            <span class="text">লিড ও ফলো-আপ CRM</span>
+          </a>
+        </li>
+
+        <!-- Section: Finance & Sales -->
+        <li class="sidebar-menu__item">
+          <span class="text-gray-300 text-12 px-20 pt-16 pb-4 fw-semibold border-top border-gray-100 d-block text-uppercase">হিসাব ও সেলস</span>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'finance' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=finance" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-coins"></i></span>
+            <span class="text">আয়-ব্যয় ও লেজার</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'coupons' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=coupons" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-ticket"></i></span>
+            <span class="text">কুপন ও ডিসকাউন্ট</span>
+          </a>
+        </li>
+
+        <!-- Section: Content & Library -->
+        <li class="sidebar-menu__item">
+          <span class="text-gray-300 text-12 px-20 pt-16 pb-4 fw-semibold border-top border-gray-100 d-block text-uppercase">কনটেন্ট ও লাইব্রেরি</span>
+        </li>
+
+        <li class="sidebar-menu__item has-dropdown {% if '/books/' in request.path or '/resources/' in request.path or '/blog/' in request.path %}activePage open{% endif %}">
+          <a href="javascript:void(0)" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-books"></i></span>
+            <span class="text">প্রকাশনা ও রিসোর্স</span>
+          </a>
+          <ul class="sidebar-submenu">
+            <li class="sidebar-submenu__item {% if '/books/' in request.path %}activePage{% endif %}">
+              <a href="{% url 'courses:manage_books' %}" class="sidebar-submenu__link">বই ও স্টোর</a>
+            </li>
+            <li class="sidebar-submenu__item {% if '/resources/' in request.path %}activePage{% endif %}">
+              <a href="{% url 'courses:manage_resources' %}" class="sidebar-submenu__link">ফ্রি রিসোর্স ও শিট</a>
+            </li>
+            <li class="sidebar-submenu__item {% if '/blog/' in request.path %}activePage{% endif %}">
+              <a href="{% url 'courses:manage_blog' %}" class="sidebar-submenu__link">ব্লগ ও আর্টিকেল</a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Section: Settings & Team -->
+        <li class="sidebar-menu__item">
+          <span class="text-gray-300 text-12 px-20 pt-16 pb-4 fw-semibold border-top border-gray-100 d-block text-uppercase">সেটিংস ও টিম</span>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'staff' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=staff" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-shield-check"></i></span>
+            <span class="text">টিম ও রোল (RBAC)</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if '/tenants/settings/' in request.path %}activePage{% endif %}">
+          <a href="{% url 'tenants:settings' %}" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-paint-brush"></i></span>
+            <span class="text">ডিজাইন ও একাডেমি সেটিংস</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'domain' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=domain" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-globe"></i></span>
+            <span class="text">ডোমেন ও ওয়েব এড্রেস</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bottom Storefront Promo Box (Edmate Style) -->
+    <div class="p-20 pt-40">
+      <div class="bg-main-50 p-20 rounded-16 text-center">
+        <span class="w-48 h-48 rounded-circle bg-main-600 text-white flex-center mx-auto mb-12 text-xl">
+          <i class="ph ph-globe"></i>
+        </span>
+        <h6 class="mb-4">{{ current_tenant.name|default:"একাডেমি" }}</h6>
+        <p class="text-13 text-gray-500 mb-12">লাইভ ওয়েবসাইট ভিজিট করুন</p>
+        <a href="/" target="_blank" class="btn btn-main rounded-pill w-100 py-8 text-13">
+          লাইভ স্টোরফ্রন্ট ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</aside>

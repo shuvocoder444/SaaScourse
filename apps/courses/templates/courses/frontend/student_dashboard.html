@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}ড্যাশবোর্ড — {{ tenant.name|default:"বিদ্যাঙ্গন" }}{% endblock %}
 
@@ -405,6 +406,22 @@
 
           <!-- LEFT / MAIN FEED COLUMN (8 Cols) -->
           <div class="lg:col-span-8 space-y-5">
+
+            <!-- Edmate Student Greeting Banner -->
+            <div class="relative overflow-hidden rounded-2xl bg-[#3D7FF9] text-white p-5 sm:p-6 shadow-sm">
+              <img src="{% static 'edmate/images/bg/grettings-pattern.png' %}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none">
+              <div class="relative z-10 space-y-1.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white">
+                  {{ tenant.name|default:"বিদ্যাঙ্গন" }} • শিক্ষার্থী পোর্টাল
+                </span>
+                <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">
+                  স্বাগতম, {{ user.first_name|default:user.username }}!
+                </h2>
+                <p class="text-xs sm:text-sm text-white/90">
+                  আজকের মডেল টেস্ট ও প্র্যাকটিস সেশন শুরু করুন এবং আপনার প্রস্তুতি এগিয়ে নিন।
+                </p>
+              </div>
+            </div>
 
             <!-- 1. TOP 4 ACTION CARDS (3D SVG Illustrations) -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
@@ -2113,6 +2130,31 @@
             </div>
           {% endfor %}
         </div>
+
+        {% if mistake_notebook %}
+          <div class="pt-6 space-y-3">
+            <h2 class="font-black text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+              <span>ভুল প্রশ্নের ব্যাংক (Mistake Notebook — রিভিশন)</span>
+            </h2>
+            <div class="space-y-3">
+              {% for m in mistake_notebook %}
+                <div class="p-4 sm:p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-rose-200/80 dark:border-rose-900/50 shadow-xs space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 font-bold">{{ m.exam_title }}</span>
+                    <span class="font-mono text-xs text-slate-500">আপনার উত্তর: <strong class="text-rose-600">{{ m.chosen }}</strong> • সঠিক উত্তর: <strong class="text-emerald-600">{{ m.question.correct_answer }}</strong></span>
+                  </div>
+                  <div class="font-bold text-sm text-slate-900 dark:text-white">{{ m.question.question_text|safe }}</div>
+                  {% if m.question.explanation %}
+                    <div class="p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/20 text-xs text-slate-700 dark:text-slate-300">
+                      <strong>ব্যাখ্যা:</strong> {{ m.question.explanation|safe }}
+                    </div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
       </div>
 
       <!-- ============================================================= -->
@@ -2547,6 +2589,31 @@
             </div>
           {% endfor %}
         </div>
+
+        {% if mistake_notebook %}
+          <div class="pt-6 space-y-3">
+            <h2 class="font-black text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+              <span>ভুল প্রশ্নের ব্যাংক (Mistake Notebook — রিভিশন)</span>
+            </h2>
+            <div class="space-y-3">
+              {% for m in mistake_notebook %}
+                <div class="p-4 sm:p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-rose-200/80 dark:border-rose-900/50 shadow-xs space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 font-bold">{{ m.exam_title }}</span>
+                    <span class="font-mono text-xs text-slate-500">আপনার উত্তর: <strong class="text-rose-600">{{ m.chosen }}</strong> • সঠিক উত্তর: <strong class="text-emerald-600">{{ m.question.correct_answer }}</strong></span>
+                  </div>
+                  <div class="font-bold text-sm text-slate-900 dark:text-white">{{ m.question.question_text|safe }}</div>
+                  {% if m.question.explanation %}
+                    <div class="p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/20 text-xs text-slate-700 dark:text-slate-300">
+                      <strong>ব্যাখ্যা:</strong> {{ m.question.explanation|safe }}
+                    </div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
       </div>
 
       <!-- ============================================================= -->

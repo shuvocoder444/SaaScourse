@@ -1,48 +1,32 @@
-{% extends "base.html" %}
+{% extends "edmate_base.html" %}
 
 {% block title %}ব্লগ আর্টিকেল পরিচালনা — {{ tenant.name }}{% endblock %}
-
-{% block header %}
-  {% include "includes/dashboard_header.html" %}
-{% endblock header %}
 
 {% block content %}
 <div
   x-data="{ sidebarOpen: false }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
-  class="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors"
+  class="w-full space-y-6"
 >
 
-  <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div
-    x-show="sidebarOpen"
-    x-cloak
-    @click="sidebarOpen = false"
-    class="fixed inset-0 z-40 bg-black/70  lg:hidden transition-opacity"
-  ></div>
-
-  {% include "includes/instructor_sidebar.html" %}
-
-  <!-- Main Content Area -->
-  <main class="flex-1 p-6 sm:p-10 w-full min-w-0 overflow-y-auto space-y-6 pb-24 lg:pb-10">
-
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
-      <div>
-        <div class="flex items-center gap-2 text-xs font-mono text-slate-500 mb-1">
-          <a href="{% url 'courses:manage_dashboard' %}" class="hover:text-brand-primary">← স্টুডিও ড্যাশবোর্ড</a>
-          <span>/</span>
-          <span class="text-slate-900 dark:text-white font-bold">ব্লগ</span>
+    <!-- Header (Edmate Clean) -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+      <div class="d-flex align-items-center gap-12">
+        <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+          <i class="ph-fill ph-article"></i>
+        </span>
+        <div>
+          <div class="text-12 text-gray-500 mb-2">
+            <a href="{% url 'courses:manage_dashboard' %}" class="text-main-600 fw-semibold">← স্টুডিও ড্যাশবোর্ড</a>
+            <span class="mx-4">/</span>
+            <span>ব্লগ</span>
+          </div>
+          <h4 class="mb-0 text-gray-900">ব্লগ ও আর্টিকেল ম্যানেজমেন্ট</h4>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>ব্লগ ও আর্টিকেল ম্যানেজমেন্ট</span>
-        </h1>
-        <p class="text-xs text-slate-500 mt-1">ভর্তি পরামর্শ, সিলেবাস গাইড ও পড়াশোনার টিপস শেয়ার করুন।</p>
       </div>
 
-      <a href="{% url 'blog' %}" target="_blank" class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+      <a href="{% url 'blog' %}" target="_blank" class="btn btn-outline-main rounded-pill py-8 px-16 text-13 fw-semibold">
         পাবলিক ব্লগ পেজ ↗
       </a>
     </div>
@@ -51,112 +35,115 @@
     {% if messages %}
       <div class="space-y-2">
         {% for message in messages %}
-          <div class="p-4 rounded-lg border text-xs font-bold flex items-center gap-2 shadow-sm {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
-            <span>{% if message.tags == 'error' %}{% else %}{% endif %}</span>
-            <span>{{ message }}</span>
+          <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} text-13 fw-semibold mb-0 py-10 px-16 rounded-12">
+            {{ message }}
           </div>
         {% endfor %}
       </div>
     {% endif %}
 
-    <!-- Add New Blog Post Form -->
-    <div class="p-6 sm:p-8 rounded-lg bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-      <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-        <span> নতুন ব্লগ পোস্ট লিখুন</span>
-      </h3>
+    <!-- Add New Blog Post Form (Edmate Card + Bootstrap Grid) -->
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">নতুন ব্লগ পোস্ট লিখুন</h5>
+      </div>
+      <div class="card-body p-24">
+        <form method="POST" enctype="multipart/form-data" class="row g-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create">
 
-      <form method="POST" enctype="multipart/form-data" class="space-y-4">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="create">
-
-        <div class="grid sm:grid-cols-3 gap-4">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">আর্টিকেলের শিরোনাম *</label>
-            <input type="text" name="title" required placeholder="যেমন: ঢাকা বিশ্ববিদ্যালয় গ-ইউনিটে চান্স পাওয়ার ১০০ দিনের মাস্টারপ্ল্যান" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <div class="col-md-8">
+            <label class="form-label text-13 fw-semibold">আর্টিকেলের শিরোনাম *</label>
+            <input type="text" name="title" required placeholder="যেমন: ঢাকা বিশ্ববিদ্যালয় গ-ইউনিটে চান্স পাওয়ার ১০০ দিনের মাস্টারপ্ল্যান" class="form-control">
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ক্যাটাগরি</label>
-            <input type="text" name="category" value="ভর্তি প্রস্তুতি" placeholder="যেমন: প্রস্তুতি টিপস, নোটিশ" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <div class="col-md-4">
+            <label class="form-label text-13 fw-semibold">ক্যাটাগরি</label>
+            <input type="text" name="category" value="ভর্তি প্রস্তুতি" placeholder="যেমন: প্রস্তুতি টিপস, নোটিশ" class="form-control">
           </div>
-        </div>
 
-        <div class="grid sm:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">লেখকের নাম</label>
-            <input type="text" name="author_name" value="একাডেমি টিম" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <div class="col-md-4">
+            <label class="form-label text-13 fw-semibold">লেখকের নাম</label>
+            <input type="text" name="author_name" value="একাডেমি টিম" class="form-control">
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">কভার ছবি আপলোড</label>
-            <input type="file" name="cover_image" accept="image/*" class="w-full text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+          <div class="col-md-4">
+            <label class="form-label text-13 fw-semibold">কভার ছবি আপলোড</label>
+            <input type="file" name="cover_image" accept="image/*" class="form-control">
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">অথবা ছবির লিঙ্ক</label>
-            <input type="url" name="cover_url" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <div class="col-md-4">
+            <label class="form-label text-13 fw-semibold">অথবা ছবির লিঙ্ক</label>
+            <input type="url" name="cover_url" placeholder="https://..." class="form-control">
           </div>
-        </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">সংক্ষিপ্ত সারাংশ (Excerpt)</label>
-          <input type="text" name="excerpt" placeholder="আর্টিকেলের সংক্ষেপ..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-        </div>
+          <div class="col-12">
+            <label class="form-label text-13 fw-semibold">সংক্ষিপ্ত সারাংশ (Excerpt)</label>
+            <input type="text" name="excerpt" placeholder="আর্টিকেলের সংক্ষেপ..." class="form-control">
+          </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">মূল কনটেন্ট *</label>
-          <textarea name="content" required rows="6" placeholder="এখানে আর্টিকেলের বিস্তারিত বিবরণ লিখুন..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-sans"></textarea>
-        </div>
+          <div class="col-12">
+            <label class="form-label text-13 fw-semibold">মূল কনটেন্ট *</label>
+            <textarea name="content" required rows="6" placeholder="এখানে আর্টিকেলের বিস্তারিত বিবরণ লিখুন..." class="form-control"></textarea>
+          </div>
 
-        <button type="submit" class="px-6 py-3 rounded-xl bg-brand-primary hover:opacity-90 text-white font-bold text-xs shadow-md transition-all">
-           আর্টিকেল প্রকাশ করুন
-        </button>
-      </form>
+          <div class="col-12 pt-4">
+            <button type="submit" class="btn btn-main rounded-pill py-10 px-24 text-13 fw-semibold">
+              <i class="ph ph-paper-plane-tilt me-4"></i> আর্টিকেল প্রকাশ করুন
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
-    <!-- Blog Posts Table -->
-    <div class="p-6 sm:p-8 rounded-lg bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">
-        প্রকাশিত আর্টিকেলসমূহ ({{ posts.count }})
-      </h3>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-          <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold uppercase text-[10px]">
+    <!-- Blog Posts Table (Edmate style-two) -->
+    <div class="card overflow-hidden">
+      <div class="card-header">
+        <h5 class="mb-0">প্রকাশিত আর্টিকেলসমূহ ({{ posts.count }})</h5>
+      </div>
+      <div class="card-body p-0 overflow-x-auto scroll-sm">
+        <table class="table style-two mb-0 w-100">
+          <thead>
             <tr>
-              <th class="p-3 rounded-l-xl">শিরোনাম</th>
-              <th class="p-3">ক্যাটাগরি</th>
-              <th class="p-3">লেখক</th>
-              <th class="p-3">ভিউ</th>
-              <th class="p-3 rounded-r-xl text-right">অ্যাকশন</th>
+              <th>শিরোনাম</th>
+              <th>ক্যাটাগরি</th>
+              <th>লেখক</th>
+              <th>ভিউ</th>
+              <th class="text-end">অ্যাকশন</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody>
             {% for post in posts %}
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                <td class="p-3 font-bold text-slate-900 dark:text-white">
-                  <a href="{% url 'blog_detail' post.slug %}" target="_blank" class="hover:underline">
+              <tr>
+                <td>
+                  <a href="{% url 'blog_detail' post.slug %}" target="_blank" class="fw-semibold text-gray-900 hover-text-main-600">
                     {{ post.title }}
                   </a>
                 </td>
-                <td class="p-3">
-                  <span class="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 text-[10px] font-bold">
+                <td>
+                  <span class="text-12 py-4 px-10 rounded-pill bg-main-50 text-main-600 fw-semibold">
                     {{ post.category }}
                   </span>
                 </td>
-                <td class="p-3">{{ post.author_name }}</td>
-                <td class="p-3 font-mono"> {{ post.views_count }}</td>
-                <td class="p-3 text-right">
-                  <form method="POST" onsubmit="return confirm('আপনি কি এই আর্টিকেলটি ডিলিট করতে চান?');" class="inline">
+                <td>
+                  <span class="text-13 text-gray-600">{{ post.author_name }}</span>
+                </td>
+                <td>
+                  <span class="font-monospace text-13 text-gray-700">{{ post.views_count }}</span>
+                </td>
+                <td class="text-end">
+                  <form method="POST" onsubmit="return confirm('আপনি কি এই আর্টিকেলটি ডিলিট করতে চান?');" class="d-inline">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="post_id" value="{{ post.id }}">
-                    <button type="submit" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors">
-                      মুছুন
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-12 py-4 text-12 fw-semibold">
+                      <i class="ph ph-trash me-2"></i> মুছুন
                     </button>
                   </form>
                 </td>
               </tr>
             {% empty %}
               <tr>
-                <td colspan="5" class="p-6 text-center text-slate-400">এখনও কোনো ব্লগ আর্টিকেল লেখা হয়নি।</td>
+                <td colspan="5" class="text-center py-32 text-gray-500 text-13">
+                  এখনও কোনো ব্লগ আর্টিকেল লেখা হয়নি।
+                </td>
               </tr>
             {% endfor %}
           </tbody>
@@ -164,11 +151,5 @@
       </div>
     </div>
 
-  </main>
-
 </div>
 {% endblock content %}
-
-{% block footer %}
-  {% include "includes/dashboard_bottom_nav.html" %}
-{% endblock %}

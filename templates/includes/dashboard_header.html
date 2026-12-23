@@ -28,7 +28,7 @@
           </span>
           <div class="flex items-center gap-1.5 mt-0.5">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse"></span>
-            <span class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 truncate">
+            <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 truncate">
               {% if user.is_superuser and not current_tenant %}সুপার অ্যাডমিন ড্যাশবোর্ড{% elif current_tenant and current_tenant.owner == user %}এডমিন স্টুডিও কন্ট্রোল{% elif is_student or current_tenant and current_tenant.owner != user %}শিক্ষার্থী ড্যাশবোর্ড{% else %}স্টুডিও ড্যাশবোর্ড{% endif %}
             </span>
           </div>

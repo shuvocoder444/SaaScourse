@@ -1,10 +1,6 @@
-{% extends "base.html" %}
+{% extends "edmate_base.html" %}
 
 {% block title %}কারিকুলাম ও লেসন বিল্ডার — {{ course.title }}{% endblock %}
-
-{% block header %}
-  {% include "includes/dashboard_header.html" %}
-{% endblock header %}
 
 {% block content %}
 <div
@@ -20,21 +16,8 @@
   }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
-  class="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors"
+  class="w-full space-y-6"
 >
-
-  <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div
-    x-show="sidebarOpen"
-    x-cloak
-    @click="sidebarOpen = false"
-    class="fixed inset-0 z-40 bg-black/70  lg:hidden transition-opacity"
-  ></div>
-
-  {% include "includes/instructor_sidebar.html" %}
-
-  <!-- Main Content Area -->
-  <main class="flex-1 p-6 sm:p-10 w-full min-w-0 overflow-y-auto space-y-6 pb-24 lg:pb-10">
 
     <!-- Top Breadcrumbs & Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
@@ -48,7 +31,6 @@
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>কারিকুলাম ও লেসন বিল্ডার</span>
         </h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">মডিউল তৈরি করুন এবং প্রতিটি মডিউলের ভেতর ভিডিও, টেক্সট নোট বা কুইজ লেসন যোগ ও সাজিয়ে নিন।</p>
       </div>
 
       <div class="flex items-center gap-3">
@@ -188,7 +170,7 @@
       {% endfor %}
     </div>
 
-  </main>
+  
 
   <!-- MODAL 1: ADD MODULE -->
   <div x-show="moduleModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 ">
@@ -377,7 +359,3 @@
 
 </div>
 {% endblock content %}
-
-{% block footer %}
-  {% include "includes/dashboard_bottom_nav.html" %}
-{% endblock %}

@@ -144,11 +144,10 @@ class TenantMembership(TenantAwareModel):
 
 
     class Role(models.TextChoices):
-
         ADMIN = "ADMIN", _("Admin / Owner")
-
         INSTRUCTOR = "INSTRUCTOR", _("Instructor")
-
+        ACCOUNTANT = "ACCOUNTANT", _("Accountant")
+        MODERATOR = "MODERATOR", _("Moderator")
         STUDENT = "STUDENT", _("Student")
 
 

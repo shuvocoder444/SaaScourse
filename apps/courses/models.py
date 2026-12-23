@@ -981,6 +981,15 @@ class Exam(TenantAwareModel):
     max_attempts = models.PositiveIntegerField(
         default=1, help_text="সর্বোচ্চ কতবার পরীক্ষা দেওয়া যাবে (ডিফল্ট: ১)"
     )
+    shuffle_questions = models.BooleanField(
+        default=False, help_text="প্রতি শিক্ষার্থীর জন্য প্রশ্ন এলোমেলো (Shuffle) দেখাবে কিনা"
+    )
+    shuffle_options = models.BooleanField(
+        default=False, help_text="অপশন এলোমেলো (Shuffle) দেখাবে কিনা"
+    )
+    enable_tab_switch_warning = models.BooleanField(
+        default=False, help_text="পরীক্ষার সময় ট্যাব পরিবর্তন করলে ওয়ার্নিং দেখাবে কিনা"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1588,3 +1597,27 @@ class PresetExam(TenantAwareModel):
 
     def __str__(self):
         return f"[{self.tenant.slug}] Preset: {self.name}"
+
+
+class Coupon(TenantAwareModel):
+    """Discount coupon code for academy courses and exam packages."""
+
+    code = models.CharField(max_length=50, help_text="যেমন: HSC20, EID50")
+    discount_percent = models.PositiveIntegerField(default=10, help_text="ছাড়ের পরিমাণ (%)")
+    max_uses = models.PositiveIntegerField(default=100, help_text="সর্বোচ্চ ব্যবহার সংখ্যা")
+    used_count = models.PositiveIntegerField(default=0)
+    valid_until = models.DateTimeField(null=True, blank=True, help_text="মেয়াদ শেষ হওয়ার তারিখ")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant", "code"],
+                name="unique_coupon_code_per_tenant",
+            )
+        ]
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"[{self.tenant.slug}] Coupon: {self.code} ({self.discount_percent}%)"

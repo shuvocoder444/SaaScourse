@@ -1,10 +1,7 @@
-{% extends "base.html" %}
+{% extends "edmate_base.html" %}
+{% load static %}
 
-{% block title %}Course Management Studio — {{ current_tenant.name }}{% endblock %}
-
-{% block header %}
-  {% include "includes/dashboard_header.html" %}
-{% endblock header %}
+{% block title %}একাডেমি স্টুডিও ড্যাশবোর্ড — {{ current_tenant.name }}{% endblock %}
 
 {% block content %}
 <style>
@@ -15,25 +12,10 @@
   .animate-fade-in-up {
     animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.25);
-    border-radius: 9999px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(148, 163, 184, 0.45);
-  }
 </style>
 
 <div
   x-data="{
-    sidebarOpen: false,
     activeTab: new URLSearchParams(window.location.search).get('tab') || 'overview',
     createCourseModalOpen: false,
     editCourseModalOpen: false,
@@ -48,37 +30,9 @@
     selectedEnrollStudent: null,
     activeCourse: { id: null, title: '', description: '', intro_video_url: '', price: '0', is_free: false, status: 'PUBLISHED' }
   }"
-  @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
-  @close-sidebar.window="sidebarOpen = false"
-  @switch-tab.window="activeTab = $event.detail; sidebarOpen = false; window.scrollTo({top: 0, behavior: 'smooth'});"
-  class="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row bg-slate-50/50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors relative"
+  @switch-tab.window="activeTab = $event.detail; window.scrollTo({top: 0, behavior: 'smooth'});"
+  class="w-full"
 >
-
-  <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div
-    x-show="sidebarOpen"
-    x-cloak
-    @click="sidebarOpen = false"
-    class="fixed inset-0 z-40 bg-black/60  lg:hidden transition-opacity"
-  ></div>
-
-  {% include "includes/instructor_sidebar.html" %}
-
-  <!-- Main Studio Content Area (pb-24 ensures bottom mobile dock never covers controls) -->
-  <main class="flex-1 p-4 sm:p-8 lg:p-10 w-full min-w-0 overflow-y-auto pb-24 lg:pb-10">
-
-    {% if messages %}
-      <div class="mb-6 space-y-2 animate-fade-in-up">
-        {% for message in messages %}
-          <div class="p-4 rounded-lg border text-xs font-bold flex items-center justify-between gap-3 shadow-md {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300{% endif %}">
-            <div class="flex items-center gap-2">
-              <span class="text-base">{% if message.tags == 'error' %}{% else %}{% endif %}</span>
-              <span>{{ message }}</span>
-            </div>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
 
     <!-- Subscription Expiration Warning Alert Banner (If Expired) -->
     {% if is_subscription_expired %}
@@ -104,714 +58,734 @@
     {% endif %}
 
     <!-- ========================================== -->
-    <!-- TAB 1: STUDIO OVERVIEW                    -->
+    <!-- TAB 1: EDMATE STUDIO OVERVIEW             -->
     <!-- ========================================== -->
-    <div x-show="activeTab === 'overview'" x-cloak class="space-y-8 animate-fade-in-up">
+    <div x-show="activeTab === 'overview'" x-cloak>
+      <div class="row gy-4">
+        <!-- Left Main Column (9 Cols in Edmate) -->
+        <div class="col-lg-9">
 
-      <!-- Studio Hero Header Banner -->
-      <div class="relative overflow-hidden rounded-lg bg-slate-900 keep-dark text-white p-6 sm:p-8 shadow-sm border border-slate-800/80">
-        <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-brand-primary/15  pointer-events-none"></div>
-        <div class="absolute -left-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/10  pointer-events-none"></div>
-
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10  border border-white/15 text-[11px] font-bold text-emerald-400">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>{{ current_tenant.name }} • লাইভ স্টুডিও ড্যাশবোর্ড</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
-              কোর্স ও একাডেমি ম্যানেজমেন্ট প্যানেল
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              অনলাইন কোর্স বিক্রি, লাইভ ক্লাস পরিচালনা, শিক্ষার্থী তালিকা এবং আয়-ব্যয়ের পুঙ্খানুপুঙ্খ হিসাব এক জায়গা থেকেই নিয়ন্ত্রণ করুন।
-            </p>
-          </div>
-
-          <!-- Quick Actions in Hero -->
-          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              @click="createCourseModalOpen = true"
-              class="px-4 py-2.5 rounded-xl text-xs font-black bg-brand-primary hover:opacity-90 text-white shadow-lg shadow-brand-primary/30 transition-all flex items-center gap-2 hover:scale-[1.02]"
-            >
-              <span> নতুন কোর্স তৈরি</span>
-            </button>
-            <button
-              type="button"
-              @click="scheduleLiveModalOpen = true"
-              class="px-4 py-2.5 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/30 transition-all flex items-center gap-2 hover:scale-[1.02]"
-            >
-              <span> লাইভ শিডিউল</span>
-            </button>
-            <button
-              type="button"
-              @click="addTransactionModalOpen = true"
-              class="px-4 py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/30 transition-all flex items-center gap-2 hover:scale-[1.02]"
-            >
-              <span> আয়/ব্যয় এন্ট্রি</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4 Top Modern Metric Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-
-        <!-- Card 1: Total Courses -->
-        <div
-          @click="activeTab = 'courses'"
-          class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-sm hover:border-brand-primary/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
-        >
-          <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 rounded-lg bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              {{ published_count }} প্রকাশিত
-            </span>
-          </div>
-          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">মোট কোর্স সংখ্যা</span>
-          <div class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{{ courses.count }}<span class="text-sm font-semibold text-slate-400 ml-1">টি</span></div>
-          <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-indigo-600 dark:text-cyan-400">
-            <span>কারিকুলাম ও মডিউল সাজান</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </div>
-        </div>
-
-        <!-- Card 2: Total Registered Students & Enrollments -->
-        <div
-          @click="activeTab = 'students'"
-          class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-sm hover:border-emerald-500/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
-        >
-          <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-              {{ total_enrollments }}টি এনরোলমেন্ট
-            </span>
-          </div>
-          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">মোট নিবন্ধিত শিক্ষার্থী</span>
-          <div class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{{ total_registered_students }}<span class="text-sm font-semibold text-slate-400 ml-1">জন</span></div>
-          <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-            <span>শিক্ষার্থী তালিকা ও পাসওয়ার্ড</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </div>
-        </div>
-
-        <!-- Card 3: Net Balance / Accounts -->
-        <div
-          @click="activeTab = 'finance'"
-          class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-sm hover:border-emerald-500/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
-        >
-          <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              ক্যাশ লেজার
-            </span>
-          </div>
-          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">বর্তমান নিট ক্যাশ ফান্ড</span>
-          <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">৳{{ net_balance }}</div>
-          <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            <span>আয়: ৳{{ total_income }} • ব্যয়: ৳{{ total_expense }}</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </div>
-        </div>
-
-        <!-- Card 4: Live Sessions -->
-        <div
-          @click="activeTab = 'live'"
-          class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-sm hover:border-rose-500/50 transition-all duration-300 cursor-pointer group hover:-translate-y-0.5"
-        >
-          <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 rounded-lg bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-rose-500 text-white animate-pulse">
-              LIVE
-            </span>
-          </div>
-          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">লাইভ ক্লাস শিডিউল</span>
-          <div class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{{ live_sessions.count }}<span class="text-sm font-semibold text-slate-400 ml-1">টি</span></div>
-          <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-            <span>Zoom / Meet ক্লাসরুম</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Live Class Notification Bar (If any live session exists) -->
-      {% if live_sessions %}
-        {% with next_session=live_sessions.first %}
-          <div class="p-5 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-500/20 dark:border-rose-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-              <div class="w-10 h-10 rounded-lg bg-rose-500 text-white flex items-center justify-center text-lg shadow-md shadow-rose-500/30 shrink-0">
-
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500 text-white">পরবর্তী লাইভ ক্লাস</span>
-                  <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">{{ next_session.scheduled_at|date:"d M Y, h:i A" }}</span>
-                </div>
-                <h4 class="text-sm font-black text-slate-900 dark:text-white mt-0.5">{{ next_session.title }}</h4>
+          <!-- Edmate Grettings Box (Clean Full-Width, No Fake 368x224 Placeholder) -->
+          <div class="grettings-box position-relative rounded-16 bg-main-600 overflow-hidden gap-16 flex-wrap z-1">
+            <img src="{% static 'edmate/images/bg/grettings-pattern.png' %}" alt="" class="position-absolute inset-block-start-0 inset-inline-start-0 z-n1 w-100 h-100 opacity-6">
+            <div class="grettings-box__content py-xl-4">
+              <span class="badge rounded-pill px-12 py-6 mb-12 fw-medium" style="background: rgba(255,255,255,0.2); color: #ffffff;">
+                {{ current_tenant.name }} • একাডেমি স্টুডিও
+              </span>
+              <h2 class="text-white mb-0">স্বাগতম, {{ user.first_name|default:current_tenant.name }}!</h2>
+              <p class="text-15 fw-light mt-8 text-white mb-16">
+                অনলাইন কোর্স, পরীক্ষা, লাইভ ক্লাস ও শিক্ষার্থীদের অগ্রগতি এক জায়গা থেকেই পরিচালনা করুন।
+              </p>
+              <div class="d-flex flex-wrap gap-8">
+                <button type="button" @click="createCourseModalOpen = true" class="btn bg-white text-main-600 fw-semibold rounded-pill py-8 px-16 text-13 border-0">
+                  <i class="ph ph-plus me-4"></i> নতুন কোর্স তৈরি
+                </button>
+                <button type="button" @click="scheduleLiveModalOpen = true" class="btn bg-main-800 text-white fw-semibold rounded-pill py-8 px-16 text-13 border border-white border-opacity-25">
+                  <i class="ph ph-video-camera me-4"></i> লাইভ শিডিউল
+                </button>
+                <button type="button" @click="addTransactionModalOpen = true" class="btn fw-semibold rounded-pill py-8 px-16 text-13" style="background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.35);">
+                  <i class="ph ph-wallet me-4"></i> আয়/ব্যয় এন্ট্রি
+                </button>
               </div>
             </div>
-            <a
-              href="{{ next_session.meeting_url }}"
-              target="_blank"
-              class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-lg shadow-rose-600/25 transition-all shrink-0 hover:scale-105"
-            >
-              ▶ ক্লাসে জয়েন করুন ↗
-            </a>
           </div>
-        {% endwith %}
-      {% endif %}
 
-      <!-- Section: Course Management Quick Grid -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">আপনার কোর্স তালিকা</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">কোর্সের কারিকুলাম, লেসন এবং ভিডিও লিঙ্ক ম্যানেজ করুন।</p>
-          </div>
-          <button
-            @click="activeTab = 'courses'"
-            class="text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-cyan-400 hover:underline flex items-center gap-1"
-          >
-            <span>সকল কোর্স দেখুন ({{ courses.count }})</span>
-            <span>→</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          {% for course in courses|slice:":4" %}
-            <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg transition-all space-y-4 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold {% if course.status == 'PUBLISHED' %}bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
-                    {% if course.status == 'PUBLISHED' %} প্রকাশিত{% else %}খসড়া (Draft){% endif %}
-                  </span>
-                  <span class="text-xs font-mono font-black text-emerald-600 dark:text-emerald-400">
-                    {% if course.is_free %}সম্পূর্ণ ফ্রি{% elif course.price %}৳{{ course.price }}{% else %}Free{% endif %}
-                  </span>
+          <!-- 4 Edmate KPI Widgets -->
+          <div class="row gy-4 mt-4">
+            <div class="col-xxl-3 col-sm-6">
+              <div class="card cursor-pointer h-100" @click="activeTab = 'courses'">
+                <div class="card-body">
+                  <h4 class="mb-2">{{ courses.count }} টি</h4>
+                  <span class="text-gray-600 text-14">মোট কোর্স ({{ published_count }} প্রকাশিত)</span>
+                  <div class="flex-between gap-8 mt-16">
+                    <span class="flex-shrink-0 w-48 h-48 flex-center rounded-circle bg-main-600 text-white text-2xl">
+                      <i class="ph-fill ph-book-open"></i>
+                    </span>
+                    <span class="text-13 text-main-600 fw-semibold">কারিকুলাম →</span>
+                  </div>
                 </div>
-                <h3 class="text-base font-extrabold text-slate-900 dark:text-white line-clamp-1">
-                  {{ course.title }}
-                </h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                  {{ course.description|default:"কোর্সের কোনো বিবরণ এখনো দেওয়া হয়নি।" }}
-                </p>
               </div>
+            </div>
 
-              <!-- Stats & Actions Bar -->
-              <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                <div class="text-[11px] font-mono text-slate-500 space-x-2">
-                  <span> {{ course.modules.count }}টি মডিউল</span>
-                  <span>•</span>
-                  <span> {{ course.enrollments.count }} জন</span>
+            <div class="col-xxl-3 col-sm-6">
+              <div class="card cursor-pointer h-100" @click="activeTab = 'students'">
+                <div class="card-body">
+                  <h4 class="mb-2">{{ total_registered_students }} জন</h4>
+                  <span class="text-gray-600 text-14">শিক্ষার্থী ({{ total_enrollments }} এনরোলমেন্ট)</span>
+                  <div class="flex-between gap-8 mt-16">
+                    <span class="flex-shrink-0 w-48 h-48 flex-center rounded-circle bg-main-two-600 text-white text-2xl">
+                      <i class="ph-fill ph-users-three"></i>
+                    </span>
+                    <span class="text-13 text-main-two-600 fw-semibold">তালিকা →</span>
+                  </div>
                 </div>
+              </div>
+            </div>
 
-                <div class="flex items-center gap-1.5">
-                  <a
-                    href="{% url 'courses:course_curriculum' course.id %}"
-                    class="px-3 py-1.5 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-sm transition-all"
-                  >
-                    কারিকুলাম
-                  </a>
-                  <button
-                    type="button"
-                    @click="activeCourse = { id: {{ course.id }}, title: '{{ course.title|escapejs }}', description: '{{ course.description|escapejs }}', intro_video_url: '{{ course.intro_video_url|default:''|escapejs }}', price: '{{ course.price|default:0 }}', is_free: {{ course.is_free|yesno:'true,false' }}, status: '{{ course.status }}' }; editCourseModalOpen = true"
-                    class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors"
-                    title="এডিট করুন"
-                   aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-                  <a
-                    href="{% url 'courses:detail' course.slug %}"
-                    target="_blank"
-                    class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold transition-colors"
-                    title="প্রিভিউ দেখুন"
-                  >
-                    ↗
+            <div class="col-xxl-3 col-sm-6">
+              <div class="card cursor-pointer h-100" @click="activeTab = 'finance'">
+                <div class="card-body">
+                  <h4 class="mb-2">৳{{ net_balance }}</h4>
+                  <span class="text-gray-600 text-14">নিট ক্যাশ ব্যালেন্স</span>
+                  <div class="flex-between gap-8 mt-16">
+                    <span class="flex-shrink-0 w-48 h-48 flex-center rounded-circle bg-purple-600 text-white text-2xl">
+                      <i class="ph-fill ph-wallet"></i>
+                    </span>
+                    <span class="text-13 text-purple-600 fw-semibold">লেজার →</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xxl-3 col-sm-6">
+              <div class="card cursor-pointer h-100" @click="activeTab = 'live'">
+                <div class="card-body">
+                  <h4 class="mb-2">{{ live_sessions.count }} টি</h4>
+                  <span class="text-gray-600 text-14">লাইভ ক্লাস শিডিউল</span>
+                  <div class="flex-between gap-8 mt-16">
+                    <span class="flex-shrink-0 w-48 h-48 flex-center rounded-circle bg-warning-600 text-white text-2xl">
+                      <i class="ph-fill ph-video-camera"></i>
+                    </span>
+                    <span class="text-13 text-warning-600 fw-semibold">লাইভ →</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Live Class Banner -->
+          {% if live_sessions %}
+            {% with next_session=live_sessions.first %}
+              <div class="card mt-24 border border-danger-200 bg-danger-50">
+                <div class="card-body flex-between flex-wrap gap-16">
+                  <div class="flex-align gap-12">
+                    <span class="w-44 h-44 rounded-circle bg-danger-600 text-white flex-center text-xl flex-shrink-0">
+                      <i class="ph-fill ph-broadcast"></i>
+                    </span>
+                    <div>
+                      <span class="badge bg-danger-600 text-white mb-4">পরবর্তী লাইভ ক্লাস • {{ next_session.scheduled_at|date:"d M Y, h:i A" }}</span>
+                      <h6 class="mb-0">{{ next_session.title }}</h6>
+                    </div>
+                  </div>
+                  <a href="{{ next_session.meeting_url }}" target="_blank" class="btn btn-danger rounded-pill py-8 px-16 text-13 fw-semibold">
+                    ক্লাসে জয়েন করুন ↗
                   </a>
                 </div>
               </div>
+            {% endwith %}
+          {% endif %}
+
+          <!-- Edmate Analytics Chart Card -->
+          <div class="card mt-24 overflow-hidden">
+            <div class="card-header">
+              <div class="flex-between flex-wrap gap-8">
+                <h5 class="mb-0">আয়-ব্যয় ও একাডেমি বিশ্লেষণ</h5>
+                <button type="button" @click="activeTab = 'finance'" class="btn btn-outline-main rounded-pill py-6 px-14 text-12">
+                  বিস্তারিত লেজার
+                </button>
+              </div>
             </div>
-          {% empty %}
-            <div class="col-span-full p-10 rounded-lg border border-dashed border-slate-300 dark:border-slate-800 text-center space-y-3 bg-white dark:bg-slate-900/40">
-              <div class="text-4xl"></div>
-              <h4 class="font-black text-slate-900 dark:text-white text-base">আপনার একাডেমিতে এখনো কোনো কোর্স তৈরি করা হয়নি</h4>
-              <p class="text-xs text-slate-500 max-w-sm mx-auto">নতুন কোর্স তৈরি করে ভিডিও লেসন এবং মডিউল যুক্ত করুন।</p>
-              <button
-                type="button"
-                @click="createCourseModalOpen = true"
-                class="px-5 py-2.5 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-md"
-              >
-                 প্রথম কোর্স তৈরি করুন
-              </button>
+            <div class="card-body p-16">
+              <div id="edmateOverviewChart"></div>
             </div>
-          {% endfor %}
+          </div>
+
+          <!-- Edmate Courses Table (style-two) -->
+          <div class="card mt-24 overflow-hidden">
+            <div class="card-header">
+              <div class="flex-between flex-wrap gap-8">
+                <h5 class="mb-0">আপনার কোর্সসমূহ</h5>
+                <button type="button" @click="activeTab = 'courses'" class="text-13 fw-medium text-main-600 hover-text-decoration-underline border-0 bg-transparent">
+                  সকল কোর্স দেখুন ({{ courses.count }})
+                </button>
+              </div>
+            </div>
+            <div class="card-body p-0 overflow-x-auto scroll-sm">
+              <table class="table style-two mb-0">
+                <thead>
+                  <tr>
+                    <th>কোর্সের নাম</th>
+                    <th>মডিউল ও শিক্ষার্থী</th>
+                    <th>মূল্য</th>
+                    <th>স্ট্যাটাস</th>
+                    <th class="text-end">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for course in courses|slice:":5" %}
+                    <tr>
+                      <td>
+                        <div class="flex-align gap-12">
+                          <div class="w-40 h-40 rounded-circle bg-main-50 text-main-600 flex-center flex-shrink-0 text-lg">
+                            <i class="ph-fill ph-graduation-cap"></i>
+                          </div>
+                          <div>
+                            <h6 class="mb-0 text-15">{{ course.title }}</h6>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="text-13 text-gray-600">{{ course.modules.count }} মডিউল • {{ course.enrollments.count }} জন</span>
+                      </td>
+                      <td>
+                        <span class="fw-semibold text-14">{% if course.is_free %}ফ্রি{% elif course.price %}৳{{ course.price }}{% else %}ফ্রি{% endif %}</span>
+                      </td>
+                      <td>
+                        {% if course.status == 'PUBLISHED' %}
+                          <span class="text-13 py-2 px-10 bg-success-50 text-success-600 d-inline-flex align-items-center gap-6 rounded-pill">
+                            <span class="w-6 h-6 bg-success-600 rounded-circle flex-shrink-0"></span> প্রকাশিত
+                          </span>
+                        {% else %}
+                          <span class="text-13 py-2 px-10 bg-warning-50 text-warning-600 d-inline-flex align-items-center gap-6 rounded-pill">
+                            <span class="w-6 h-6 bg-warning-600 rounded-circle flex-shrink-0"></span> খসড়া
+                          </span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-8">
+                          <a href="{% url 'courses:course_curriculum' course.id %}" class="btn btn-main rounded-pill py-6 px-12 text-12">কারিকুলাম</a>
+                          <button
+                            type="button"
+                            @click="activeCourse = { id: {{ course.id }}, title: '{{ course.title|escapejs }}', description: '{{ course.description|escapejs }}', intro_video_url: '{{ course.intro_video_url|default:''|escapejs }}', price: '{{ course.price|default:0 }}', is_free: {{ course.is_free|yesno:'true,false' }}, status: '{{ course.status }}' }; editCourseModalOpen = true"
+                            class="btn btn-outline-gray rounded-pill py-6 px-10 text-12"
+                            title="এডিট"
+                          >
+                            <i class="ph ph-pencil-simple"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="5" class="text-center py-24 text-gray-500">
+                        এখনো কোনো কোর্স তৈরি করা হয়নি।
+                        <button type="button" @click="createCourseModalOpen = true" class="btn btn-main rounded-pill py-6 px-14 text-12 ms-8">+ প্রথম কোর্স তৈরি করুন</button>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Sidebar Column (3 Cols in Edmate) -->
+        <div class="col-lg-3">
+          <!-- Edmate Calendar Card -->
+          <div class="card">
+            <div class="card-body">
+              <div class="calendar">
+                <div class="calendar__header">
+                  <button type="button" class="calendar__arrow left"><i class="ph ph-caret-left"></i></button>
+                  <p class="display h6 mb-0">""</p>
+                  <button type="button" class="calendar__arrow right"><i class="ph ph-caret-right"></i></button>
+                </div>
+                <div class="calendar__week week">
+                  <div class="calendar__week-text">Su</div>
+                  <div class="calendar__week-text">Mo</div>
+                  <div class="calendar__week-text">Tu</div>
+                  <div class="calendar__week-text">We</div>
+                  <div class="calendar__week-text">Th</div>
+                  <div class="calendar__week-text">Fr</div>
+                  <div class="calendar__week-text">Sa</div>
+                </div>
+                <div class="days"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Academy Financial Summary -->
+          <div class="card mt-24">
+            <div class="card-header flex-between">
+              <h6 class="mb-0">আয়-ব্যয় সারসংক্ষেপ</h6>
+              <button type="button" @click="activeTab = 'finance'" class="text-12 text-main-600 border-0 bg-transparent fw-semibold">সব দেখুন</button>
+            </div>
+            <div class="card-body">
+              <div class="p-12 rounded-12 bg-success-50 flex-between mb-12">
+                <span class="text-13 fw-medium text-gray-700">মোট আয়</span>
+                <span class="fw-bold text-success-600">৳{{ total_income }}</span>
+              </div>
+              <div class="p-12 rounded-12 bg-danger-50 flex-between mb-12">
+                <span class="text-13 fw-medium text-gray-700">মোট ব্যয়</span>
+                <span class="fw-bold text-danger-600">৳{{ total_expense }}</span>
+              </div>
+              <div class="p-12 rounded-12 bg-main-50 flex-between mb-16">
+                <span class="text-13 fw-medium text-gray-700">নিট ব্যালেন্স</span>
+                <span class="fw-bold text-main-600">৳{{ net_balance }}</span>
+              </div>
+              <div class="d-grid gap-8">
+                <a href="{% url 'courses:manage_exams' %}" class="btn btn-outline-main rounded-pill py-8 text-13">
+                  <i class="ph ph-exam me-4"></i> MCQ ও পরীক্ষা ম্যানেজ
+                </a>
+                <button type="button" @click="activeTab = 'domain'" class="btn btn-outline-gray rounded-pill py-8 text-13">
+                  <i class="ph ph-globe me-4"></i> {{ current_tenant.primary_domain }}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Domain & White-Label Access Widget -->
-      <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 block mb-1">
-             একাডেমি ওয়েব এড্রেস ও ডোমেন
-          </span>
-          <h3 class="text-lg font-black text-slate-900 dark:text-white font-mono">
-            {{ current_tenant.primary_domain }}
-          </h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            আপনার সাবডোমেন বা নিজস্ব কাস্টম ডোমেন (যেমন: <code class="font-mono text-indigo-600 dark:text-cyan-400">academy.yourname.com</code>) দিয়ে সরাসরি স্টোরফ্রন্ট চালান।
-          </p>
+      <!-- Academy Analytics Chart (ApexCharts) -->
+      <div class="row gy-4 mt-4">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-12">
+              <div>
+                <h5 class="mb-0">কোর্সভিত্তিক শিক্ষার্থী এনরোলমেন্ট</h5>
+              </div>
+              <button type="button" @click="activeTab = 'courses'" class="text-13 text-main-600 fw-semibold bg-transparent border-0 p-0">সব কোর্স →</button>
+            </div>
+            <div class="card-body p-20">
+              <div id="academyCourseChart" style="min-height: 260px;"></div>
+            </div>
+          </div>
         </div>
-        <button
-          @click="activeTab = 'domain'"
-          class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-black hover:opacity-90 shadow-md transition-all shrink-0"
-        >
-          ডোমেন সেটিংস →
-        </button>
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header">
+              <h5 class="mb-0">কুইক ওভারভিউ</h5>
+            </div>
+            <div class="card-body p-20 d-flex flex-column justify-content-between gap-16">
+              <div class="p-16 rounded-12 bg-main-50 d-flex align-items-center justify-content-between">
+                <div>
+                  <span class="text-12 text-gray-500 d-block">মোট ফলো-আপ লিড</span>
+                  <h4 class="mb-0 text-main-600">{{ leads|length }} জন</h4>
+                </div>
+                <button type="button" @click="activeTab = 'leads'" class="btn btn-main rounded-pill py-6 px-14 text-12">লিড দেখুন</button>
+              </div>
+              <div class="p-16 rounded-12 bg-success-50 d-flex align-items-center justify-content-between">
+                <div>
+                  <span class="text-12 text-gray-500 d-block">সক্রিয় কুপন</span>
+                  <h4 class="mb-0 text-success-600">{{ coupons|length }} টি</h4>
+                </div>
+                <button type="button" @click="activeTab = 'coupons'" class="btn btn-success rounded-pill py-6 px-14 text-12">কুপন</button>
+              </div>
+              <div class="p-16 rounded-12 bg-info-50 d-flex align-items-center justify-content-between">
+                <div>
+                  <span class="text-12 text-gray-500 d-block">টিম ও স্টাফ</span>
+                  <h4 class="mb-0 text-info-600">{{ staff_members|length }} জন</h4>
+                </div>
+                <button type="button" @click="activeTab = 'staff'" class="btn btn-info text-white rounded-pill py-6 px-14 text-12">টিম</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          var chartEl = document.querySelector('#academyCourseChart');
+          if (chartEl && typeof ApexCharts !== 'undefined') {
+            var courseLabels = [{% for c in courses|slice:":6" %}'{{ c.title|truncatechars:20|escapejs }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+            var courseCounts = [{% for c in courses|slice:":6" %}{{ c.enrollments.count }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+            if (courseLabels.length === 0) {
+              courseLabels = ['কোনো কোর্স নেই'];
+              courseCounts = [0];
+            }
+            new ApexCharts(chartEl, {
+              series: [{ name: 'এনরোলমেন্ট', data: courseCounts }],
+              chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'Kalpurush, Hind Siliguri, sans-serif' },
+              plotOptions: { bar: { borderRadius: 8, columnWidth: '45%' } },
+              colors: ['#3D7FF9'],
+              dataLabels: { enabled: true },
+              xaxis: { categories: courseLabels },
+              grid: { borderColor: '#f1f5f9', strokeDashArray: 4 }
+            }).render();
+          }
+        });
+      </script>
     </div>
 
     <!-- ========================================== -->
     <!-- TAB: STUDENTS & ENROLLMENTS               -->
     <!-- ========================================== -->
-    <div x-show="activeTab === 'students'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ studentView: 'registered', studentSearch: '' }">
+    <div x-show="activeTab === 'students'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ studentView: 'registered', studentSearch: '', studentStatusFilter: 'all', studentPage: 1, enrollPage: 1, studentPerPage: 15 }">
       <!-- Header -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
         <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
-              Student Directory & Access Management
-            </span>
-            <span class="text-xs text-slate-500 font-mono">মোট নিবন্ধিত শিক্ষার্থী: {{ total_registered_students }} জন</span>
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-             শিক্ষার্থী ও এনরোলমেন্ট ম্যানেজমেন্ট
-          </h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            আপনার একাডেমিতে সাইন-আপ করা সকল শিক্ষার্থী, মেম্বারশিপ অ্যাকাউন্ট এবং কোর্স এনরোলমেন্টের সম্পূর্ণ তালিকা।
-          </p>
+          <h4 class="mb-0 text-gray-900">শিক্ষার্থী ও এনরোলমেন্ট</h4>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-12">
           <!-- View Switcher -->
-          <div class="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
+          <div class="d-inline-flex p-4 rounded-pill bg-main-50 border border-gray-100">
             <button
               type="button"
               @click="studentView = 'registered'"
-              :class="studentView === 'registered' ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm font-black' : 'text-slate-600 dark:text-slate-400 font-bold hover:text-slate-900 dark:hover:text-white'"
-              class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5"
+              :class="studentView === 'registered' ? 'bg-main-600 text-white shadow-sm' : 'text-gray-600'"
+              class="px-14 py-6 rounded-pill text-13 fw-semibold border-0 transition-2 d-flex align-items-center gap-6"
             >
-              <span> নিবন্ধিত শিক্ষার্থী</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono" :class="studentView === 'registered' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'">{{ total_registered_students }}</span>
+              <span>নিবন্ধিত শিক্ষার্থী</span>
+              <span class="badge rounded-pill" :class="studentView === 'registered' ? 'bg-white text-main-600' : 'bg-gray-200 text-gray-700'">{{ total_registered_students }}</span>
             </button>
             <button
               type="button"
               @click="studentView = 'enrollments'"
-              :class="studentView === 'enrollments' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm font-black' : 'text-slate-600 dark:text-slate-400 font-bold hover:text-slate-900 dark:hover:text-white'"
-              class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5"
+              :class="studentView === 'enrollments' ? 'bg-main-600 text-white shadow-sm' : 'text-gray-600'"
+              class="px-14 py-6 rounded-pill text-13 fw-semibold border-0 transition-2 d-flex align-items-center gap-6"
             >
-              <span> কোর্স এনরোলমেন্ট</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono" :class="studentView === 'enrollments' ? 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'">{{ total_enrollments }}</span>
+              <span>কোর্স এনরোলমেন্ট</span>
+              <span class="badge rounded-pill" :class="studentView === 'enrollments' ? 'bg-white text-main-600' : 'bg-gray-200 text-gray-700'">{{ total_enrollments }}</span>
             </button>
           </div>
 
-          <!-- Search Input -->
-          <div class="relative w-full sm:w-64">
+          <!-- Search & Status Filter (Edmate Pill Style) -->
+          <div class="position-relative" style="min-width: 220px;">
+            <span class="position-absolute top-50 start-0 translate-middle-y ms-12 text-gray-400 d-flex pointer-event-none">
+              <i class="ph ph-magnifying-glass text-18"></i>
+            </span>
             <input
               type="text"
               x-model="studentSearch"
+              @input="studentPage = 1; enrollPage = 1;"
               placeholder="নাম, ফোন, ইমেইল বা কোর্স..."
-              class="w-full pl-9 pr-4 py-2.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
+              class="form-control ps-40 h-40 rounded-pill text-13"
             >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m21 21-4.3-4.3M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg>
           </div>
+          <select x-model="studentStatusFilter" @change="studentPage = 1;" x-show="studentView === 'registered'" class="form-select h-40 rounded-pill text-13 w-auto">
+            <option value="all">সব স্ট্যাটাস</option>
+            <option value="active">সক্রিয়</option>
+            <option value="inactive">নিষ্ক্রিয়</option>
+          </select>
         </div>
       </div>
 
       <!-- Quick Metrics Grid -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">মোট নিবন্ধিত শিক্ষার্থী</span>
-          <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400">{{ total_registered_students }}</div>
-          <span class="text-[10px] text-slate-400 font-mono">Total Registered Users</span>
+      <div class="row g-3">
+        <div class="col-6 col-lg-3">
+          <div class="card h-100">
+            <div class="card-body p-16">
+              <span class="text-13 text-gray-500 d-block mb-4">মোট নিবন্ধিত শিক্ষার্থী</span>
+              <h3 class="mb-0 text-success-600">{{ total_registered_students }} জন</h3>
+            </div>
+          </div>
         </div>
-
-        <div class="p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">মোট কোর্স এনরোলমেন্ট</span>
-          <div class="text-3xl font-black text-indigo-600 dark:text-indigo-400">{{ total_enrollments }}</div>
-          <span class="text-[10px] text-slate-400 font-mono">Total Course Enrollments</span>
+        <div class="col-6 col-lg-3">
+          <div class="card h-100">
+            <div class="card-body p-16">
+              <span class="text-13 text-gray-500 d-block mb-4">মোট কোর্স এনরোলমেন্ট</span>
+              <h3 class="mb-0 text-main-600">{{ total_enrollments }} টি</h3>
+            </div>
+          </div>
         </div>
-
-        <div class="p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">পরীক্ষায় অংশগ্রহণ</span>
-          <div class="text-3xl font-black text-amber-600 dark:text-amber-400">{{ total_exams_attempted }}</div>
-          <span class="text-[10px] text-slate-400 font-mono">Exams & Quizzes Taken</span>
+        <div class="col-6 col-lg-3">
+          <div class="card h-100">
+            <div class="card-body p-16">
+              <span class="text-13 text-gray-500 d-block mb-4">পরীক্ষায় অংশগ্রহণ</span>
+              <h3 class="mb-0 text-warning-600">{{ total_exams_attempted }} বার</h3>
+            </div>
+          </div>
         </div>
-
-        <div class="p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">সংগৃহীত ভর্তি ফি</span>
-          <div class="text-3xl font-black text-teal-600 dark:text-teal-400">৳{{ total_student_payments|floatformat:0 }}</div>
-          <span class="text-[10px] text-slate-400 font-mono">Paid Invoices Total</span>
+        <div class="col-6 col-lg-3">
+          <div class="card h-100">
+            <div class="card-body p-16">
+              <span class="text-13 text-gray-500 d-block mb-4">সংগৃহীত ভর্তি ফি</span>
+              <h3 class="mb-0 text-main-two-600">৳{{ total_student_payments|floatformat:0 }}</h3>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- VIEW 1: ALL REGISTERED STUDENTS -->
-      <div x-show="studentView === 'registered'" class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-950/40">
-          <div>
-            <h3 class="font-extrabold text-sm text-slate-900 dark:text-white"> সকল নিবন্ধিত শিক্ষার্থী একনজরে ({{ total_registered_students }})</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">আপনার একাডেমিতে অ্যাকাউন্ট খোলা সকল ছাত্র-ছাত্রীর বিবরণ, এনরোলমেন্ট ও পাসওয়ার্ড রিসেট অ্যাকশন।</p>
-          </div>
-          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-mono font-bold bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-500/20">
-            রিয়েল-টাইম সিঙ্ক
-          </span>
+      <!-- VIEW 1: ALL REGISTERED STUDENTS (Edmate style-two) -->
+      <div x-show="studentView === 'registered'" class="card overflow-hidden">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <h6 class="mb-0">নিবন্ধিত শিক্ষার্থী তালিকা ({{ total_registered_students }})</h6>
+          <span class="badge bg-success-50 text-success-600 rounded-pill px-12 py-6">রিয়েল-টাইম সিঙ্ক</span>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-100/70 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 font-mono text-slate-500 uppercase">
+        <div class="card-body p-0 overflow-x-auto scroll-sm">
+          <table class="table style-two mb-0 w-100">
+            <thead>
               <tr>
-                <th class="p-4"># ID</th>
-                <th class="p-4">শিক্ষার্থীর নাম ও যোগাযোগ</th>
-                <th class="p-4">নিবন্ধনের তারিখ</th>
-                <th class="p-4">ভর্তিকৃত কোর্সসমূহ</th>
-                <th class="p-4">পরীক্ষা ও পেমেন্ট</th>
-                <th class="p-4 text-center">স্ট্যাটাস</th>
-                <th class="p-4 text-right">অ্যাকশন</th>
+                <th># ID</th>
+                <th>শিক্ষার্থীর নাম ও যোগাযোগ</th>
+                <th>নিবন্ধনের তারিখ</th>
+                <th>ভর্তিকৃত কোর্স</th>
+                <th>পরীক্ষা ও পেমেন্ট</th>
+                <th class="text-center">স্ট্যাটাস</th>
+                <th class="text-end">অ্যাকশন</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody>
               {% for s in registered_students %}
                 <tr
-                  x-show="!studentSearch || '{{ s.name|lower }}'.includes(studentSearch.toLowerCase()) || '{{ s.email|lower }}'.includes(studentSearch.toLowerCase()) || '{{ s.phone }}'.includes(studentSearch)"
-                  class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                  x-show="(!studentSearch || '{{ s.name|lower|escapejs }}'.includes(studentSearch.trim().toLowerCase()) || '{{ s.email|lower|escapejs }}'.includes(studentSearch.trim().toLowerCase()) || '{{ s.phone|escapejs }}'.includes(studentSearch.trim())) && (studentStatusFilter === 'all' || (studentStatusFilter === 'active' && {{ s.is_active|yesno:'true,false' }}) || (studentStatusFilter === 'inactive' && !{{ s.is_active|yesno:'true,false' }})) && ({{ forloop.counter }} > (studentPage - 1) * studentPerPage && {{ forloop.counter }} <= studentPage * studentPerPage || studentSearch || studentStatusFilter !== 'all')"
                 >
-                  <td class="p-4 font-mono font-bold text-slate-400">
-                    #{{ s.user_id }}
-                  </td>
-                  <td class="p-4">
-                    <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
+                  <td class="fw-semibold text-gray-500">#{{ s.user_id }}</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-10">
+                      <span class="w-36 h-36 rounded-circle bg-main-600 text-white flex-center fw-bold text-13 flex-shrink-0">
                         {{ s.name|slice:":1"|upper }}
-                      </div>
+                      </span>
                       <div>
-                        <span class="font-bold text-slate-900 dark:text-white block">
-                          {{ s.name }}
-                        </span>
-                        {% if s.phone %}
-                          <span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-500/20 mt-0.5">
-                             {{ s.phone }}
-                          </span>
-                        {% else %}
-                          <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400 block">
-                            {{ s.email }}
-                          </span>
-                        {% endif %}
+                        <div class="fw-semibold text-gray-900">{{ s.name }}</div>
+                        <div class="text-12 text-gray-500">{% if s.phone %}{{ s.phone }}{% else %}{{ s.email }}{% endif %}</div>
                       </div>
                     </div>
                   </td>
-                  <td class="p-4 font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                    {{ s.joined_at|date:"d M Y" }}
-                  </td>
-                  <td class="p-4">
+                  <td class="text-gray-600 text-13">{{ s.joined_at|date:"d M Y" }}</td>
+                  <td>
                     {% if s.enrolled_courses_count > 0 %}
-                      <div class="space-y-1">
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20">
-                           {{ s.enrolled_courses_count }}টি কোর্স
-                        </span>
-                        <div class="text-[11px] text-slate-600 dark:text-slate-400 max-w-xs truncate">
-                          {% for enr in s.enrollments %}
-                            <span class="inline-block bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[10px] mr-1 mb-1">{{ enr.course.title }}</span>
-                          {% endfor %}
-                        </div>
+                      <span class="text-12 py-2 px-10 rounded-pill bg-main-50 text-main-600 fw-semibold d-inline-block">{{ s.enrolled_courses_count }}টি কোর্স</span>
+                      <div class="text-11 text-gray-500 mt-4 text-truncate" style="max-width: 200px;">
+                        {% for enr in s.enrollments %}{{ enr.course.title }}{% if not forloop.last %}, {% endif %}{% endfor %}
                       </div>
                     {% else %}
-                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-400">
-                        কোনো কোর্সে নেই
-                      </span>
+                      <span class="text-12 py-2 px-10 rounded-pill bg-gray-100 text-gray-500">কোনো কোর্সে নেই</span>
                     {% endif %}
                   </td>
-                  <td class="p-4 whitespace-nowrap">
-                    <div class="space-y-0.5">
-                      <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                         পরীক্ষা: <span class="font-mono text-amber-600 dark:text-amber-400">{{ s.exams_count }} বার</span>
-                      </div>
-                      <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                         পরিশোধ: <span class="font-mono text-teal-600 dark:text-teal-400">৳{{ s.total_paid|floatformat:0 }}</span>
-                      </div>
-                    </div>
+                  <td class="text-13">
+                    <div class="fw-medium text-gray-800">পরীক্ষা: {{ s.exams_count }} বার</div>
+                    <div class="text-12 text-success-600 fw-semibold">পরিশোধ: ৳{{ s.total_paid|floatformat:0 }}</div>
                   </td>
-                  <td class="p-4 text-center whitespace-nowrap">
-                    <form method="POST" class="inline-block">
+                  <td class="text-center">
+                    <form method="POST" class="d-inline">
                       {% csrf_token %}
                       <input type="hidden" name="action" value="toggle_student_status">
                       <input type="hidden" name="student_id" value="{{ s.user_id }}">
                       <button
                         type="submit"
-                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold transition-all {% if s.is_active %}bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 hover:bg-emerald-500/20{% else %}bg-rose-500/10 text-rose-500 border border-rose-500/20 hover:bg-rose-500/20{% endif %}"
+                        class="btn rounded-pill py-4 px-12 text-12 fw-semibold {% if s.is_active %}bg-success-50 text-success-600{% else %}bg-danger-50 text-danger-600{% endif %} border-0"
                         title="স্ট্যাটাস পরিবর্তন করতে ক্লিক করুন"
                       >
-                        <span class="w-1.5 h-1.5 rounded-full {% if s.is_active %}bg-emerald-500{% else %}bg-rose-500{% endif %}"></span>
-                        {% if s.is_active %}সক্রিয় (Active){% else %}নিষ্ক্রিয়{% endif %}
+                        {% if s.is_active %}সক্রিয়{% else %}নিষ্ক্রিয়{% endif %}
                       </button>
                     </form>
                   </td>
-                  <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
-                    <!-- Manual Enroll Button -->
-                    <button
-                      type="button"
-                      @click="selectedEnrollStudent = { id: '{{ s.user_id }}', name: '{{ s.name|escapejs }}', email: '{{ s.email|escapejs }}' }; enrollStudentModalOpen = true;"
-                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-all shadow-sm"
-                      title="শিক্ষার্থীকে সরাসরি যেকোনো কোর্সে ভর্তি করান"
-                    >
-                      <span> ভর্তি করান</span>
-                    </button>
-
-                    <!-- Profile / Password Reset Button -->
-                    <button
-                      type="button"
-                      @click="selectedStudent = { id: '{{ s.user_id }}', name: '{{ s.name|escapejs }}', email: '{{ s.email|escapejs }}', course: '{% if s.enrolled_courses_count > 0 %}{{ s.enrolled_courses_count }}টি কোর্স{% else %}কোনো কোর্সে নেই{% endif %}', enrolled_at: '{{ s.joined_at|date:"d M Y"|escapejs }}', status: '{% if s.is_active %}ACTIVE{% else %}INACTIVE{% endif %}', enrollment_id: '' }; studentModalOpen = true;"
-                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-all"
-                      title="পাসওয়ার্ড রিসেট বা তথ্য দেখুন"
-                    >
-                      <span> পাসওয়ার্ড</span>
-                    </button>
+                  <td class="text-end">
+                    <div class="d-inline-flex align-items-center gap-6">
+                      <button
+                        type="button"
+                        @click="selectedEnrollStudent = { id: '{{ s.user_id }}', name: '{{ s.name|escapejs }}', email: '{{ s.email|escapejs }}' }; enrollStudentModalOpen = true;"
+                        class="btn btn-success rounded-pill py-6 px-12 text-12 fw-semibold"
+                        title="ভর্তি করান"
+                      >
+                        ভর্তি করান
+                      </button>
+                      <button
+                        type="button"
+                        @click="selectedStudent = { id: '{{ s.user_id }}', name: '{{ s.name|escapejs }}', email: '{{ s.email|escapejs }}', course: '{% if s.enrolled_courses_count > 0 %}{{ s.enrolled_courses_count }}টি কোর্স{% else %}কোনো কোর্সে নেই{% endif %}', enrolled_at: '{{ s.joined_at|date:"d M Y"|escapejs }}', status: '{% if s.is_active %}ACTIVE{% else %}INACTIVE{% endif %}', enrollment_id: '' }; studentModalOpen = true;"
+                        class="btn btn-outline-gray rounded-pill py-6 px-12 text-12 fw-semibold"
+                        title="পাসওয়ার্ড রিসেট বা তথ্য দেখুন"
+                      >
+                        পাসওয়ার্ড
+                      </button>
+                    </div>
                   </td>
                 </tr>
               {% empty %}
                 <tr>
-                  <td colspan="7" class="p-12 text-center text-slate-500 space-y-2">
-                    <div class="text-4xl"></div>
-                    <div class="font-bold text-slate-700 dark:text-slate-300 text-sm">এখনো কোনো শিক্ষার্থী নিবন্ধিত হয়নি।</div>
-                    <p class="text-xs text-slate-400 max-w-sm mx-auto">
-                      শিক্ষার্থীরা যখন আপনার একাডেমিতে রেজিস্ট্রেশন করবেন বা কোনো কোর্সে যুক্ত হবেন, তাদের প্রোফাইল এখানে চলে আসবে।
-                    </p>
-                  </td>
+                  <td colspan="7" class="text-center py-24 text-gray-500">এখনো কোনো শিক্ষার্থী নিবন্ধিত হয়নি।</td>
                 </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
+        {% if registered_students|length > 15 %}
+          <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-12" x-show="!studentSearch && studentStatusFilter === 'all'">
+            <span class="text-13 text-gray-500">মোট {{ total_registered_students }} জন শিক্ষার্থী (পৃষ্ঠা <span x-text="studentPage"></span>)</span>
+            <div class="d-flex align-items-center gap-6">
+              <button type="button" @click="if(studentPage > 1) studentPage--" :disabled="studentPage <= 1" class="btn btn-outline-gray rounded-pill py-6 px-14 text-12">← পূর্ববর্তী</button>
+              <button type="button" @click="if(studentPage * studentPerPage < {{ registered_students|length }}) studentPage++" :disabled="studentPage * studentPerPage >= {{ registered_students|length }}" class="btn btn-outline-main rounded-pill py-6 px-14 text-12">পরবর্তী →</button>
+            </div>
+          </div>
+        {% endif %}
       </div>
 
-      <!-- VIEW 2: COURSE ENROLLMENTS TABLE -->
-      <div x-show="studentView === 'enrollments'" class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-950/40">
-          <div>
-            <h3 class="font-extrabold text-sm text-slate-900 dark:text-white"> কোর্স এনরোলমেন্ট রেকর্ড তালিকা ({{ total_enrollments }})</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">প্রতিটি কোর্সে শিক্ষার্থীদের ভর্তির তারিখ, পেমেন্ট ও অ্যাক্সেস স্ট্যাটাস।</p>
-          </div>
-          <span class="text-xs text-indigo-600 dark:text-indigo-400 font-mono font-bold bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-500/20">
-            এনরোলমেন্ট ভিত্তিক
-          </span>
+      <!-- VIEW 2: COURSE ENROLLMENTS TABLE (Edmate style-two) -->
+      <div x-show="studentView === 'enrollments'" class="card overflow-hidden">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <h6 class="mb-0">কোর্স এনরোলমেন্ট তালিকা ({{ total_enrollments }})</h6>
+          <span class="badge bg-main-50 text-main-600 rounded-pill px-12 py-6">এনরোলমেন্ট ভিত্তিক</span>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-100/70 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 font-mono text-slate-500 uppercase">
+        <div class="card-body p-0 overflow-x-auto scroll-sm">
+          <table class="table style-two mb-0 w-100">
+            <thead>
               <tr>
-                <th class="p-4"># ID</th>
-                <th class="p-4">শিক্ষার্থীর নাম ও তথ্য</th>
-                <th class="p-4">ভর্তিকৃত কোর্স</th>
-                <th class="p-4">ভর্তির তারিখ</th>
-                <th class="p-4">স্ট্যাটাস</th>
-                <th class="p-4 text-right">অ্যাকশন</th>
+                <th># ID</th>
+                <th>শিক্ষার্থীর নাম ও ইমেইল</th>
+                <th>ভর্তিকৃত কোর্স</th>
+                <th>ভর্তির তারিখ</th>
+                <th>স্ট্যাটাস</th>
+                <th class="text-end">অ্যাকশন</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody>
               {% for enr in enrollments %}
                 <tr
-                  x-show="!studentSearch || '{{ enr.user.get_full_name|default:enr.user.email|lower }}'.includes(studentSearch.toLowerCase()) || '{{ enr.user.email|lower }}'.includes(studentSearch.toLowerCase()) || '{{ enr.course.title|lower }}'.includes(studentSearch.toLowerCase())"
-                  class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                  x-show="(!studentSearch || '{{ enr.user.get_full_name|default:enr.user.email|lower|escapejs }}'.includes(studentSearch.trim().toLowerCase()) || '{{ enr.user.email|lower|escapejs }}'.includes(studentSearch.trim().toLowerCase()) || '{{ enr.course.title|lower|escapejs }}'.includes(studentSearch.trim().toLowerCase())) && ({{ forloop.counter }} > (enrollPage - 1) * studentPerPage && {{ forloop.counter }} <= enrollPage * studentPerPage || studentSearch)"
                 >
-                  <td class="p-4 font-mono font-bold text-slate-400">
-                    #{{ enr.user.id }}
-                  </td>
-                  <td class="p-4">
-                    <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
+                  <td class="fw-semibold text-gray-500">#{{ enr.user.id }}</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-10">
+                      <span class="w-36 h-36 rounded-circle bg-main-600 text-white flex-center fw-bold text-13 flex-shrink-0">
                         {{ enr.user.first_name|default:enr.user.email|slice:":1"|upper }}
-                      </div>
+                      </span>
                       <div>
-                        <span class="font-bold text-slate-900 dark:text-white block">
-                          {{ enr.user.get_full_name|default:"Student" }}
-                        </span>
-                        <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400 block">
-                          {{ enr.user.email }}
-                        </span>
+                        <div class="fw-semibold text-gray-900">{{ enr.user.get_full_name|default:"Student" }}</div>
+                        <div class="text-12 text-gray-500">{{ enr.user.email }}</div>
                       </div>
                     </div>
                   </td>
-                  <td class="p-4">
-                    <div class="font-bold text-slate-900 dark:text-white">
-                      {{ enr.course.title }}
+                  <td>
+                    <div class="fw-semibold text-gray-900">{{ enr.course.title }}</div>
+                    <span class="text-12 text-success-600 fw-semibold">
+                      {% if enr.course.is_free %}ফ্রি{% elif enr.course.price %}৳{{ enr.course.price }}{% else %}ফ্রি{% endif %}
+                    </span>
+                  </td>
+                  <td class="text-gray-600 text-13">{{ enr.enrolled_at|date:"d M Y, h:i A" }}</td>
+                  <td>
+                    <span class="text-12 py-4 px-10 bg-success-50 text-success-600 rounded-pill fw-semibold">{{ enr.status }}</span>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex align-items-center gap-6">
+                      <button
+                        type="button"
+                        @click="selectedStudent = { id: '{{ enr.user.id }}', name: '{{ enr.user.get_full_name|default:enr.user.email|escapejs }}', email: '{{ enr.user.email|escapejs }}', course: '{{ enr.course.title|escapejs }}', enrolled_at: '{{ enr.enrolled_at|date:"d M Y, h:i A"|escapejs }}', status: '{{ enr.status|escapejs }}', enrollment_id: '{{ enr.id }}' }; studentModalOpen = true;"
+                        class="btn btn-outline-main rounded-pill py-6 px-12 text-12 fw-semibold"
+                        title="প্রোফাইল ও পাসওয়ার্ড"
+                      >
+                        প্রোফাইল ও পাসওয়ার্ড
+                      </button>
+                      <a href="{% url 'courses:detail' enr.course.slug %}" target="_blank" class="btn btn-outline-gray rounded-pill py-6 px-10 text-13" title="কোর্স প্রিভিউ">
+                        <i class="ph ph-arrow-up-right"></i>
+                      </a>
                     </div>
-                    <span class="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      {% if enr.course.is_free %}ফ্রি কোর্স{% elif enr.course.price %}৳{{ enr.course.price }}{% else %}Free{% endif %}
-                    </span>
-                  </td>
-                  <td class="p-4 font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                    {{ enr.enrolled_at|date:"d M Y, h:i A" }}
-                  </td>
-                  <td class="p-4">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                      {{ enr.status }}
-                    </span>
-                  </td>
-                  <td class="p-4 text-right space-x-2 whitespace-nowrap">
-                    <button
-                      type="button"
-                      @click="selectedStudent = { id: '{{ enr.user.id }}', name: '{{ enr.user.get_full_name|default:enr.user.email|escapejs }}', email: '{{ enr.user.email|escapejs }}', course: '{{ enr.course.title|escapejs }}', enrolled_at: '{{ enr.enrolled_at|date:"d M Y, h:i A"|escapejs }}', status: '{{ enr.status|escapejs }}', enrollment_id: '{{ enr.id }}' }; studentModalOpen = true;"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-primary/10 hover:bg-brand-primary text-brand-primary hover:text-white text-xs font-bold transition-all shadow-sm"
-                      title="শিক্ষার্থীর প্রোফাইল ও পাসওয়ার্ড রিসেট করুন"
-                    >
-                      <span> প্রোফাইল ও পাসওয়ার্ড</span>
-                    </button>
-                    <a
-                      href="{% url 'courses:detail' enr.course.slug %}"
-                      target="_blank"
-                      class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-bold"
-                      title="কোর্স প্রিভিউ"
-                    >
-                      <span>↗</span>
-                    </a>
                   </td>
                 </tr>
               {% empty %}
                 <tr>
-                  <td colspan="6" class="p-12 text-center text-slate-500 space-y-2">
-                    <div class="text-4xl"></div>
-                    <div class="font-bold text-slate-700 dark:text-slate-300 text-sm">এখনো কোনো কোর্স এনরোলমেন্ট নেই।</div>
-                    <p class="text-xs text-slate-400 max-w-sm mx-auto">
-                      শিক্ষার্থীরা যখন কোর্স চেকআউট বা ফ্রিতে ভর্তি হবেন, তখন তাদের কোর্স এনরোলমেন্টের তথ্য এখানে দেখা যাবে।
-                    </p>
-                  </td>
+                  <td colspan="6" class="text-center py-24 text-gray-500">এখনো কোনো কোর্স এনরোলমেন্ট নেই।</td>
                 </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
+        {% if enrollments|length > 15 %}
+          <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-12" x-show="!studentSearch">
+            <span class="text-13 text-gray-500">মোট {{ total_enrollments }}টি এনরোলমেন্ট (পৃষ্ঠা <span x-text="enrollPage"></span>)</span>
+            <div class="d-flex align-items-center gap-6">
+              <button type="button" @click="if(enrollPage > 1) enrollPage--" :disabled="enrollPage <= 1" class="btn btn-outline-gray rounded-pill py-6 px-14 text-12">← পূর্ববর্তী</button>
+              <button type="button" @click="if(enrollPage * studentPerPage < {{ enrollments|length }}) enrollPage++" :disabled="enrollPage * studentPerPage >= {{ enrollments|length }}" class="btn btn-outline-main rounded-pill py-6 px-14 text-12">পরবর্তী →</button>
+            </div>
+          </div>
+        {% endif %}
       </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB: FINANCIAL LEDGER & ACCOUNTS           -->
+    <!-- TAB: FINANCIAL LEDGER & ACCOUNTS (Edmate)  -->
     <!-- ========================================== -->
-    <div x-show="activeTab === 'finance'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ txFilter: 'all', txSearch: '' }">
+    <div x-show="activeTab === 'finance'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ txFilter: 'all', txSearch: '', txPage: 1, txPerPage: 15 }">
       <!-- Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
-              Accounts & Cash Ledger
-            </span>
-            <span class="text-xs text-slate-500 font-mono">বর্তমান নিট ব্যালেন্স: ৳{{ net_balance }}</span>
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-             আয়-ব্যয় ও আর্থিক খতিয়ান (Ledger)
-          </h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            কোর্স বিক্রয়, ছাত্র ভর্তি ফি, শিক্ষক সম্মানী এবং খরচের স্বয়ংক্রিয় হিসাব ও ক্যাশ লেজার।
-          </p>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <button
-            type="button"
-            @click="addTransactionModalOpen = true"
-            class="px-5 py-2.5 rounded-lg text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-2 hover:scale-[1.02]"
-          >
-            <span> নতুন আয় / ব্যয় এন্ট্রি</span>
-          </button>
-        </div>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-12 pb-16 border-bottom border-gray-100">
+        <h4 class="mb-0 text-gray-900">আয়-ব্যয় ও আর্থিক খতিয়ান</h4>
+        <button
+          type="button"
+          @click="addTransactionModalOpen = true"
+          class="btn btn-main rounded-pill py-8 px-18 text-13 fw-semibold"
+        >
+          <i class="ph ph-plus me-4"></i> নতুন আয় / ব্যয় এন্ট্রি
+        </button>
       </div>
 
       <!-- Financial Stat Cards Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-        <!-- Total Income -->
-        <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/40 shadow-sm space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">মোট অর্জিত আয় (Total Income)</span>
-            <span class="text-xs text-emerald-600 font-black bg-emerald-500/10 px-2.5 py-0.5 rounded-full"> ক্রেডিট</span>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body p-20 d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-13 text-gray-500 d-block mb-4">মোট অর্জিত আয়</span>
+                <h3 class="mb-0 text-success-600">৳{{ total_income }}</h3>
+              </div>
+              <span class="w-48 h-48 rounded-circle bg-success-50 text-success-600 flex-center text-2xl">
+                <i class="ph-fill ph-arrow-circle-up"></i>
+              </span>
+            </div>
           </div>
-          <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400">৳{{ total_income }}</div>
-          <span class="text-[11px] text-slate-500 font-mono block">কোর্স বিক্রয় ও অন্যান্য ফি</span>
         </div>
-
-        <!-- Total Expense -->
-        <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-rose-200/80 dark:border-rose-900/40 shadow-sm space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">মোট খরচ ও ব্যয় (Total Expense)</span>
-            <span class="text-xs text-rose-600 font-black bg-rose-500/10 px-2.5 py-0.5 rounded-full"> ডেবিট</span>
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body p-20 d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-13 text-gray-500 d-block mb-4">মোট খরচ ও ব্যয়</span>
+                <h3 class="mb-0 text-danger-600">৳{{ total_expense }}</h3>
+              </div>
+              <span class="w-48 h-48 rounded-circle bg-danger-50 text-danger-600 flex-center text-2xl">
+                <i class="ph-fill ph-arrow-circle-down"></i>
+              </span>
+            </div>
           </div>
-          <div class="text-3xl font-black text-rose-600 dark:text-rose-400">৳{{ total_expense }}</div>
-          <span class="text-[11px] text-slate-500 font-mono block">শিক্ষক সম্মানী, অ্যাড ও ইউটিলিটি</span>
         </div>
-
-        <!-- Net Cash Balance -->
-        <div class="p-6 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-900/40 shadow-sm space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">নিট ফান্ড / ব্যালেন্স (Net Balance)</span>
-            <span class="text-xs text-indigo-600 dark:text-cyan-400 font-black bg-indigo-500/10 px-2.5 py-0.5 rounded-full"> ক্যাশ ফান্ড</span>
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body p-20 d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-13 text-gray-500 d-block mb-4">নিট ক্যাশ ব্যালেন্স</span>
+                <h3 class="mb-0 text-main-600">৳{{ net_balance }}</h3>
+              </div>
+              <span class="w-48 h-48 rounded-circle bg-main-50 text-main-600 flex-center text-2xl">
+                <i class="ph-fill ph-wallet"></i>
+              </span>
+            </div>
           </div>
-          <div class="text-3xl font-black text-indigo-600 dark:text-cyan-400">৳{{ net_balance }}</div>
-          <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono block">আয় - ব্যয় = অবশিষ্ট ফান্ড</span>
         </div>
       </div>
 
       <!-- Ledger Filter & Search -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-        <div class="flex items-center gap-1.5 w-full sm:w-auto">
-          <button
-            type="button"
-            @click="txFilter = 'all'"
-            :class="txFilter === 'all' ? 'bg-brand-primary text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all"
-          >
-            সকল হিসাব ({{ transactions.count }})
-          </button>
-          <button
-            type="button"
-            @click="txFilter = 'income'"
-            :class="txFilter === 'income' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all"
-          >
-             শুধুমাত্র আয়
-          </button>
-          <button
-            type="button"
-            @click="txFilter = 'expense'"
-            :class="txFilter === 'expense' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all"
-          >
-             শুধুমাত্র ব্যয়
-          </button>
-        </div>
+      <div class="card">
+        <div class="card-body p-16 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-12">
+          <div class="d-flex flex-wrap align-items-center gap-8">
+            <button
+              type="button"
+              @click="txFilter = 'all'; txPage = 1;"
+              :class="txFilter === 'all' ? 'btn-main text-white' : 'btn-outline-gray text-gray-700'"
+              class="btn rounded-pill py-6 px-14 text-13 fw-semibold"
+            >
+              সকল হিসাব ({{ transactions.count }})
+            </button>
+            <button
+              type="button"
+              @click="txFilter = 'income'; txPage = 1;"
+              :class="txFilter === 'income' ? 'btn-success text-white' : 'btn-outline-gray text-gray-700'"
+              class="btn rounded-pill py-6 px-14 text-13 fw-semibold"
+            >
+              শুধুমাত্র আয়
+            </button>
+            <button
+              type="button"
+              @click="txFilter = 'expense'; txPage = 1;"
+              :class="txFilter === 'expense' ? 'btn-danger text-white' : 'btn-outline-gray text-gray-700'"
+              class="btn rounded-pill py-6 px-14 text-13 fw-semibold"
+            >
+              শুধুমাত্র ব্যয়
+            </button>
+          </div>
 
-        <div class="relative w-full sm:w-72">
-          <input
-            type="text"
-            x-model="txSearch"
-            placeholder="বিবরণ, ক্যাটাগরি বা TrxID..."
-            class="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
-          >
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m21 21-4.3-4.3M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg>
+          <div style="position: relative; min-width: 240px;">
+            <span class="text-gray-400 d-flex" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 2;">
+              <i class="ph ph-magnifying-glass text-16"></i>
+            </span>
+            <input
+              type="text"
+              x-model="txSearch"
+              @input="txPage = 1;"
+              placeholder="বিবরণ, ক্যাটাগরি বা TrxID..."
+              class="form-control rounded-pill text-13"
+              style="padding-left: 38px; height: 38px;"
+            >
+          </div>
         </div>
       </div>
 
-      <!-- Financial Ledger Table -->
-      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-100/70 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 font-mono text-slate-500 uppercase">
+      <!-- Financial Ledger Table (Edmate style-two) -->
+      <div class="card overflow-hidden">
+        <div class="card-body p-0 overflow-x-auto scroll-sm">
+          <table class="table style-two mb-0 w-100">
+            <thead>
               <tr>
                 <th class="p-4">তারিখ</th>
                 <th class="p-4">বিবরণ / শিরোনাম</th>
@@ -915,9 +889,6 @@
           <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
              লাইভ অনলাইন ক্লাস স্টুডিও
           </h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Zoom, Google Meet, YouTube Live বা Facebook Live এর মাধ্যমে শিক্ষার্থীদের সাথে সরাসরি লাইভ ক্লাস নিন।
-          </p>
         </div>
 
         <div class="flex items-center gap-3">
@@ -1028,87 +999,513 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 2: COURSES & CURRICULUM                -->
+    <!-- TAB 2: COURSES & CURRICULUM (Edmate)       -->
     <!-- ========================================== -->
-    <div x-show="activeTab === 'courses'" x-cloak class="space-y-6 animate-fade-in-up">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white"> কোর্স ম্যানেজমেন্ট ও কারিকুলাম বিল্ডার</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">কোর্স তৈরি, এডিট ও ডিলিট করুন এবং প্রতিটি কোর্সের জন্য মডিউল ও ভিডিও লেসন সাজান।</p>
+    <div x-show="activeTab === 'courses'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ courseSearch: '', courseStatusFilter: 'all', coursePage: 1, coursePerPage: 10 }">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-12 pb-16 border-bottom border-gray-100">
+        <h4 class="mb-0 text-gray-900">কোর্স ম্যানেজমেন্ট ও কারিকুলাম বিল্ডার</h4>
+        <div class="d-flex flex-wrap align-items-center gap-8">
+          <div style="position: relative; min-width: 210px;">
+            <span class="text-gray-400 d-flex" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 2;">
+              <i class="ph ph-magnifying-glass text-16"></i>
+            </span>
+            <input
+              type="text"
+              x-model="courseSearch"
+              @input="coursePage = 1;"
+              placeholder="কোর্স খুঁজুন..."
+              class="form-control rounded-pill text-13"
+              style="padding-left: 38px; height: 38px;"
+            >
+          </div>
+          <select x-model="courseStatusFilter" @change="coursePage = 1;" class="form-select h-38 rounded-pill text-13 w-auto">
+            <option value="all">সব স্ট্যাটাস</option>
+            <option value="PUBLISHED">প্রকাশিত</option>
+            <option value="DRAFT">খসড়া</option>
+          </select>
+          <button
+            type="button"
+            @click="createCourseModalOpen = true"
+            class="btn btn-main rounded-pill py-8 px-18 text-13 fw-semibold"
+          >
+            <i class="ph ph-plus me-4"></i> নতুন কোর্স তৈরি করুন
+          </button>
         </div>
-        <button
-          type="button"
-          @click="createCourseModalOpen = true"
-          class="px-5 py-2.5 rounded-lg text-xs font-black bg-brand-primary text-white hover:opacity-90 shadow-lg shadow-brand-primary/25 transition-all flex items-center gap-2 hover:scale-[1.02]"
-        >
-          <span> নতুন কোর্স তৈরি করুন</span>
-        </button>
       </div>
 
-      <!-- Course Table -->
-      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-100/70 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 font-mono text-slate-500 uppercase">
+      <!-- Edmate Course Table -->
+      <div class="card overflow-hidden">
+        <div class="card-body p-0 overflow-x-auto scroll-sm">
+          <table class="table style-two mb-0 w-100">
+            <thead>
               <tr>
-                <th class="p-4">কোর্সের নাম ও স্লাগ</th>
-                <th class="p-4">স্ট্যাটাস</th>
-                <th class="p-4">মূল্য</th>
-                <th class="p-4">কারিকুলাম বিল্ডার</th>
-                <th class="p-4">শিক্ষার্থী</th>
-                <th class="p-4 text-right">অ্যাকশন</th>
+                <th>কোর্সের নাম</th>
+                <th>স্ট্যাটাস</th>
+                <th>মূল্য</th>
+                <th>কারিকুলাম বিল্ডার</th>
+                <th>শিক্ষার্থী</th>
+                <th class="text-end">অ্যাকশন</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody>
               {% for course in courses %}
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                  <td class="p-4 font-bold text-slate-900 dark:text-white">
-                    {{ course.title }}
-                    <span class="block text-[10px] font-mono text-slate-400">/courses/{{ course.slug }}/</span>
+                <tr
+                  x-show="(!courseSearch || '{{ course.title|escapejs }}'.toLowerCase().includes(courseSearch.trim().toLowerCase())) && (courseStatusFilter === 'all' || '{{ course.status }}' === courseStatusFilter) && ({{ forloop.counter }} > (coursePage - 1) * coursePerPage && {{ forloop.counter }} <= coursePage * coursePerPage || courseSearch || courseStatusFilter !== 'all')"
+                >
+                  <td class="fw-semibold text-gray-900">{{ course.title }}</td>
+                  <td>
+                    {% if course.status == 'PUBLISHED' %}
+                      <span class="text-12 py-4 px-10 bg-success-50 text-success-600 rounded-pill fw-semibold">প্রকাশিত</span>
+                    {% else %}
+                      <span class="text-12 py-4 px-10 bg-warning-50 text-warning-600 rounded-pill fw-semibold">খসড়া</span>
+                    {% endif %}
                   </td>
-                  <td class="p-4">
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold {% if course.status == 'PUBLISHED' %}bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
-                      {{ course.status }}
-                    </span>
+                  <td class="fw-semibold">
+                    {% if course.is_free %}ফ্রি{% elif course.price %}৳{{ course.price }}{% else %}ফ্রি{% endif %}
                   </td>
-                  <td class="p-4 font-mono font-bold text-slate-900 dark:text-white">
-                    {% if course.is_free %}ফ্রি (Free){% elif course.price %}৳{{ course.price }}{% else %}Free{% endif %}
-                  </td>
-                  <td class="p-4">
+                  <td>
                     <a
                       href="{% url 'courses:course_curriculum' course.id %}"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-500/20 transition-all"
+                      class="btn btn-outline-main rounded-pill py-6 px-14 text-12 fw-semibold d-inline-flex align-items-center gap-6"
                     >
-                      <span> কারিকুলাম সাজান</span>
-                      <span class="bg-indigo-500 text-white px-1.5 py-0.2 rounded text-[10px] font-mono">{{ course.modules.count }}টি</span>
+                      <span>কারিকুলাম সাজান</span>
+                      <span class="badge bg-main-600 text-white rounded-pill">{{ course.modules.count }}টি</span>
                     </a>
                   </td>
-                  <td class="p-4 font-mono text-slate-600 dark:text-slate-400">
-                    {{ course.enrollments.count }} Enrolled
-                  </td>
-                  <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
-                    <a href="{% url 'courses:detail' course.slug %}" target="_blank" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold" title="প্রিভিউ">
-
-                    </a>
-                    <button
-                      type="button"
-                      @click="activeCourse = { id: {{ course.id }}, title: '{{ course.title|escapejs }}', description: '{{ course.description|escapejs }}', intro_video_url: '{{ course.intro_video_url|default:''|escapejs }}', price: '{{ course.price|default:0 }}', is_free: {{ course.is_free|yesno:'true,false' }}, status: '{{ course.status }}' }; editCourseModalOpen = true"
-                      class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 font-semibold"
-                      title="কোর্স এডিট"
-                    >
-                       এডিট
-                    </button>
-                    <form method="POST" class="inline" onsubmit="return confirm('আপনি কি নিশ্চিত এই কোর্সটি এবং এর সকল লেসন মুছে ফেলতে চান?');">
-                      {% csrf_token %}
-                      <input type="hidden" name="action" value="delete_course">
-                      <input type="hidden" name="course_id" value="{{ course.id }}">
-                      <button type="submit" class="px-2.5 py-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold" title="কোর্স ডিলিট" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-                    </form>
+                  <td class="text-gray-600 fw-medium">{{ course.enrollments.count }} জন</td>
+                  <td class="text-end">
+                    <div class="d-inline-flex align-items-center gap-8">
+                      <a href="{% url 'courses:detail' course.slug %}" target="_blank" class="btn btn-outline-gray rounded-pill py-6 px-10 text-13" title="প্রিভিউ">
+                        <i class="ph ph-eye"></i>
+                      </a>
+                      <button
+                        type="button"
+                        @click="activeCourse = { id: {{ course.id }}, title: '{{ course.title|escapejs }}', description: '{{ course.description|escapejs }}', intro_video_url: '{{ course.intro_video_url|default:''|escapejs }}', price: '{{ course.price|default:0 }}', is_free: {{ course.is_free|yesno:'true,false' }}, status: '{{ course.status }}' }; editCourseModalOpen = true"
+                        class="btn btn-outline-main rounded-pill py-6 px-12 text-12 fw-semibold"
+                        title="এডিট"
+                      >
+                        এডিট
+                      </button>
+                      <form method="POST" class="d-inline" onsubmit="return confirm('আপনি কি নিশ্চিত এই কোর্সটি এবং এর সকল লেসন মুছে ফেলতে চান?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_course">
+                        <input type="hidden" name="course_id" value="{{ course.id }}">
+                        <button type="submit" class="btn btn-outline-danger rounded-pill py-6 px-10 text-13" title="ডিলিট">
+                          <i class="ph ph-trash"></i>
+                        </button>
+                      </form>
+                    </div>
                   </td>
                 </tr>
               {% empty %}
                 <tr>
-                  <td colspan="6" class="p-8 text-center text-slate-500 font-mono">No courses in academy yet.</td>
+                  <td colspan="6" class="text-center py-24 text-gray-500">এখনো কোনো কোর্স তৈরি করা হয়নি।</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if courses.count > 10 %}
+          <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-12" x-show="!courseSearch && courseStatusFilter === 'all'">
+            <span class="text-13 text-gray-500">মোট {{ courses.count }}টি কোর্স (পৃষ্ঠা <span x-text="coursePage"></span>)</span>
+            <div class="d-flex align-items-center gap-6">
+              <button type="button" @click="if(coursePage > 1) coursePage--" :disabled="coursePage <= 1" class="btn btn-outline-gray rounded-pill py-6 px-14 text-12">← পূর্ববর্তী</button>
+              <button type="button" @click="if(coursePage * coursePerPage < {{ courses.count }}) coursePage++" :disabled="coursePage * coursePerPage >= {{ courses.count }}" class="btn btn-outline-main rounded-pill py-6 px-14 text-12">পরবর্তী →</button>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: DOMAIN MANAGEMENT (Edmate)          -->
+    <!-- ========================================== -->
+    <div x-show="activeTab === 'domain'" x-cloak class="space-y-6 animate-fade-in-up">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+        <div class="d-flex align-items-center gap-12">
+          <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+            <i class="ph-fill ph-globe"></i>
+          </span>
+          <div>
+            <h4 class="mb-0 text-gray-900">Academy Domain & Web Address Settings</h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 1: Change Subdomain -->
+      <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-12">
+          <div>
+            <span class="text-11 text-main-600 fw-bold text-uppercase d-block">Primary Subdomain</span>
+            <h5 class="mb-0">Change Academy Subdomain</h5>
+          </div>
+          <span class="text-12 py-4 px-12 rounded-pill bg-info-50 text-info-600 fw-semibold font-monospace">
+            Current: {{ current_tenant.slug }}
+          </span>
+        </div>
+        <div class="card-body p-24">
+          <form method="POST" action="{% url 'tenants:settings' %}" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="active_tab" value="domain">
+
+            <div class="col-md-8">
+              <label class="form-label text-13 fw-semibold">Enter New Subdomain Prefix</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  name="subdomain"
+                  value="{{ current_tenant.slug }}"
+                  required
+                  class="form-control font-monospace"
+                  placeholder="myacademy"
+                >
+                <span class="input-group-text text-12 font-monospace text-gray-500">
+                  .{{ platform_root|default:"course.webkoders.com" }}
+                </span>
+              </div>
+              <div class="text-12 text-gray-500 mt-6">
+                Note: Updating your subdomain immediately redirects your academy address. Only lowercase letters, numbers, and hyphens are allowed.
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-start pt-md-24">
+              <button type="submit" class="btn btn-main rounded-pill py-10 px-24 text-13 fw-semibold">
+                Update Subdomain →
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Card 2: Change Custom Domain (CNAME) -->
+      <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-12">
+          <div>
+            <span class="text-11 text-main-600 fw-bold text-uppercase d-block">White-Label Custom Domain</span>
+            <h5 class="mb-0">Connect Your Custom Domain (CNAME)</h5>
+          </div>
+          {% if current_tenant.custom_domain %}
+            <span class="text-12 py-4 px-12 rounded-pill fw-semibold font-monospace {% if current_tenant.custom_domain_verified %}bg-success-50 text-success-600{% else %}bg-warning-50 text-warning-600{% endif %}">
+              {% if current_tenant.custom_domain_verified %}SSL Verified{% else %}Pending DNS Verification{% endif %}
+            </span>
+          {% endif %}
+        </div>
+        <div class="card-body p-24">
+          <form method="POST" action="{% url 'tenants:settings' %}" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="active_tab" value="domain">
+
+            <div class="col-md-8">
+              <label class="form-label text-13 fw-semibold">Custom Domain Address</label>
+              <input
+                type="text"
+                name="custom_domain"
+                value="{{ current_tenant.custom_domain|default:'' }}"
+                placeholder="e.g. learn.myacademy.com"
+                class="form-control font-monospace"
+              >
+              <div class="text-12 text-gray-500 mt-6">
+                Leave blank to remove custom domain and revert to the primary subdomain.
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-start pt-md-24">
+              <button type="submit" class="btn btn-main rounded-pill py-10 px-24 text-13 fw-semibold">
+                Save Custom Domain
+              </button>
+            </div>
+          </form>
+
+          <!-- DNS Guidance & SSL Verification -->
+          {% if current_tenant.custom_domain %}
+            <div class="mt-24 p-20 rounded-12 border border-gray-100 bg-main-25 space-y-4">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-8 mb-12">
+                <h6 class="text-12 text-main-600 fw-bold text-uppercase mb-0">
+                  DNS Configuration for {{ current_tenant.custom_domain }}
+                </h6>
+                <span class="text-11 font-monospace text-gray-500">Configure at your DNS provider (Cloudflare, GoDaddy, Namecheap)</span>
+              </div>
+
+              <div class="row g-3 font-monospace text-12">
+                <div class="col-md-6">
+                  <div class="p-16 rounded-12 bg-white border border-gray-100 h-100">
+                    <span class="text-11 text-main-600 fw-bold text-uppercase d-block mb-6">1. CNAME Routing Record</span>
+                    <div class="text-gray-600">Type: <strong class="text-gray-900">CNAME</strong></div>
+                    <div class="text-gray-600">Host: <strong class="text-gray-900">{{ current_tenant.custom_domain }}</strong></div>
+                    <div class="text-gray-600 text-truncate">Target: <strong class="text-main-600">{{ cname_target|default:"course.webkoders.com" }}</strong></div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="p-16 rounded-12 bg-white border border-gray-100 h-100">
+                    <span class="text-11 text-info-600 fw-bold text-uppercase d-block mb-6">2. TXT Security Challenge</span>
+                    <div class="text-gray-600">Type: <strong class="text-gray-900">TXT</strong></div>
+                    <div class="text-gray-600 text-truncate">Host: <strong class="text-gray-900">_saascourse-challenge.{{ current_tenant.custom_domain }}</strong></div>
+                    <div class="text-gray-600 text-truncate">Value: <strong class="text-main-600">{{ current_tenant.custom_domain_token }}</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-16 border-top border-gray-100 d-flex flex-wrap align-items-center justify-content-between gap-12">
+                <span class="text-12 text-gray-500">
+                  Click verify after adding your DNS records to issue your automated TLS/SSL certificate.
+                </span>
+                <button
+                  hx-post="{% url 'tenants:verify_custom_domain' %}"
+                  hx-target="#verification-result"
+                  hx-indicator="#verifying-spinner"
+                  class="btn btn-success rounded-pill py-8 px-20 text-13 fw-semibold d-flex align-items-center gap-6"
+                >
+                  <span>Verify DNS & Activate SSL</span>
+                  <span id="verifying-spinner" class="htmx-indicator animate-spin"><i class="ph ph-spinner"></i></span>
+                </button>
+              </div>
+
+              <div id="verification-result"></div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB: LEADS & FOLLOW-UP CRM (Edmate)        -->
+    <!-- ========================================== -->
+    <div x-show="activeTab === 'leads'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ leadSearch: '', leadPage: 1, leadPerPage: 15 }">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+        <div class="d-flex align-items-center gap-12">
+          <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+            <i class="ph-fill ph-user-focus"></i>
+          </span>
+          <div>
+            <h4 class="mb-0 text-gray-900">লিড ও ফলো-আপ CRM ({{ leads|length }} জন)</h4>
+          </div>
+        </div>
+        <div style="position: relative; min-width: 240px;">
+          <span class="text-gray-400 d-flex" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 2;">
+            <i class="ph ph-magnifying-glass text-16"></i>
+          </span>
+          <input type="text" x-model="leadSearch" @input="leadPage = 1;" placeholder="নাম বা মোবাইল নম্বর খুঁজুন..." class="form-control rounded-pill text-13" style="padding-left: 38px; height: 38px;">
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="card-header">
+          <h5 class="mb-0">ফ্রি নিবন্ধিত শিক্ষার্থী (যারা এখনও কোর্সে ভর্তি হননি)</h5>
+        </div>
+        <div class="card-body p-0 overflow-x-auto scroll-sm">
+          <table class="table style-two mb-0 w-100">
+            <thead>
+              <tr>
+                <th>নাম</th>
+                <th>মোবাইল / ইমেইল</th>
+                <th>ফ্রি এক্সাম দিয়েছে</th>
+                <th>যোগদান</th>
+                <th class="text-end">ফলো-আপ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for lead in leads %}
+                <tr x-show="(!leadSearch || '{{ lead.name|lower|escapejs }} {{ lead.phone|lower|escapejs }} {{ lead.email|lower|escapejs }}'.includes(leadSearch.toLowerCase()))"
+                    data-lead-row="1">
+                  <td><span class="fw-semibold text-gray-900">{{ lead.name }}</span></td>
+                  <td>
+                    {% if lead.phone %}
+                      <span class="font-monospace fw-semibold text-main-600">{{ lead.phone }}</span>
+                    {% else %}
+                      <span class="text-13 text-gray-600">{{ lead.email }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="text-12 py-4 px-10 rounded-pill bg-info-50 text-info-600 fw-semibold">{{ lead.exams_count }} টি</span>
+                  </td>
+                  <td><span class="text-13 text-gray-500">{{ lead.joined_at|date:"d M, Y" }}</span></td>
+                  <td class="text-end">
+                    {% if lead.phone %}
+                      <a href="https://wa.me/88{{ lead.phone }}?text={{ 'আসসালামু আলাইকুম, আমাদের একাডেমির নতুন ব্যাচে ভর্তি চলছে!'|urlencode }}" target="_blank" class="btn btn-sm btn-success rounded-pill px-12 py-4 text-12 fw-semibold">
+                        <i class="ph ph-whatsapp-logo me-2"></i> WhatsApp
+                      </a>
+                    {% else %}
+                      <a href="mailto:{{ lead.email }}" class="btn btn-sm btn-outline-main rounded-pill px-12 py-4 text-12 fw-semibold">ইমেইল</a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-center py-32 text-gray-500 text-13">কোনো ফলো-আপ লিড পাওয়া যায়নি।</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB: COUPONS & DISCOUNTS (Edmate)          -->
+    <!-- ========================================== -->
+    <div x-show="activeTab === 'coupons'" x-cloak class="space-y-6 animate-fade-in-up">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+        <div class="d-flex align-items-center gap-12">
+          <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+            <i class="ph-fill ph-ticket"></i>
+          </span>
+          <div>
+            <h4 class="mb-0 text-gray-900">কুপন ও ডিসকাউন্ট ম্যানেজমেন্ট</h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h5 class="mb-0">নতুন কুপন কোড তৈরি করুন</h5></div>
+        <div class="card-body p-24">
+          <form method="POST" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_coupon">
+            <div class="col-md-4">
+              <label class="form-label text-13 fw-semibold">কুপন কোড *</label>
+              <input type="text" name="code" required placeholder="যেমন: HSC20, EID50" class="form-control text-uppercase font-monospace">
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label text-13 fw-semibold">ছাড় (%) *</label>
+              <input type="number" name="discount_percent" min="1" max="100" value="20" required class="form-control">
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label text-13 fw-semibold">সর্বোচ্চ ব্যবহার</label>
+              <input type="number" name="max_uses" min="1" value="100" required class="form-control">
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-main rounded-pill py-10 px-20 text-13 fw-semibold w-100">তৈরি করুন</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="card-header"><h5 class="mb-0">সকল কুপন তালিকা ({{ coupons|length }})</h5></div>
+        <div class="card-body p-0 overflow-x-auto scroll-sm">
+          <table class="table style-two mb-0 w-100">
+            <thead>
+              <tr>
+                <th>কোড</th>
+                <th>ছাড়</th>
+                <th>ব্যবহার</th>
+                <th>স্ট্যাটাস</th>
+                <th class="text-end">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cp in coupons %}
+                <tr>
+                  <td><span class="font-monospace fw-bold text-main-600">{{ cp.code }}</span></td>
+                  <td><span class="fw-semibold text-gray-900">{{ cp.discount_percent }}%</span></td>
+                  <td><span class="text-13 text-gray-600">{{ cp.used_count }} / {{ cp.max_uses }}</span></td>
+                  <td>
+                    <span class="text-12 py-4 px-10 rounded-pill fw-semibold {% if cp.is_active %}bg-success-50 text-success-600{% else %}bg-gray-100 text-gray-500{% endif %}">
+                      {% if cp.is_active %}সক্রিয়{% else %}নিষ্ক্রিয়{% endif %}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <form method="POST" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="toggle_coupon">
+                      <input type="hidden" name="coupon_id" value="{{ cp.id }}">
+                      <button type="submit" class="btn btn-sm btn-outline-main rounded-pill px-10 py-4 text-12">স্ট্যাটাস বদলান</button>
+                    </form>
+                    <form method="POST" onsubmit="return confirm('কুপনটি ডিলিট করবেন?');" class="d-inline ms-4">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_coupon">
+                      <input type="hidden" name="coupon_id" value="{{ cp.id }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-10 py-4 text-12">মুছুন</button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-center py-32 text-gray-500 text-13">কোনো কুপন তৈরি করা হয়নি।</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB: STAFF & ROLE PERMISSIONS (RBAC)       -->
+    <!-- ========================================== -->
+    <div x-show="activeTab === 'staff'" x-cloak class="space-y-6 animate-fade-in-up">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+        <div class="d-flex align-items-center gap-12">
+          <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+            <i class="ph-fill ph-shield-check"></i>
+          </span>
+          <div>
+            <h4 class="mb-0 text-gray-900">টিম ও রোল পারমিশন (RBAC)</h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h5 class="mb-0">নতুন টিম মেম্বার / শিক্ষক যুক্ত করুন</h5></div>
+        <div class="card-body p-24">
+          <form method="POST" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_staff_member">
+            <div class="col-md-3">
+              <label class="form-label text-13 fw-semibold">নাম *</label>
+              <input type="text" name="full_name" required placeholder="শিক্ষক বা স্টাফের নাম" class="form-control">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label text-13 fw-semibold">ইমেইল বা মোবাইল *</label>
+              <input type="text" name="identifier" required placeholder="email@example.com বা 017..." class="form-control">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label text-13 fw-semibold">পাসওয়ার্ড</label>
+              <input type="text" name="password" placeholder="Staff@1234" class="form-control">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label text-13 fw-semibold">রোল</label>
+              <select name="role" class="form-select">
+                {% for code, label in staff_roles %}
+                  <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-main rounded-pill py-10 px-16 text-13 fw-semibold w-100">যুক্ত করুন</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="card-header"><h5 class="mb-0">বর্তমান টিম মেম্বার ({{ staff_members|length }} জন)</h5></div>
+        <div class="card-body p-0 overflow-x-auto scroll-sm">
+          <table class="table style-two mb-0 w-100">
+            <thead>
+              <tr>
+                <th>নাম</th>
+                <th>ইমেইল</th>
+                <th>বর্তমান রোল</th>
+                <th class="text-end">রোল পরিবর্তন</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for sm in staff_members %}
+                <tr>
+                  <td><span class="fw-semibold text-gray-900">{{ sm.user.get_full_name|default:sm.user.email }}</span></td>
+                  <td><span class="text-13 text-gray-600">{{ sm.user.email }}</span></td>
+                  <td><span class="text-12 py-4 px-10 rounded-pill bg-main-50 text-main-600 fw-semibold">{{ sm.get_role_display }}</span></td>
+                  <td class="text-end">
+                    <form method="POST" class="d-inline-flex align-items-center gap-6">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="update_staff_role">
+                      <input type="hidden" name="membership_id" value="{{ sm.id }}">
+                      <select name="role" class="form-select form-select-sm w-auto text-12">
+                        {% for code, label in staff_roles %}
+                          <option value="{{ code }}" {% if sm.role == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-sm btn-outline-main rounded-pill px-12 py-4 text-12">সেভ</button>
+                    </form>
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -1118,165 +1515,11 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 3: DOMAIN MANAGEMENT                   -->
-    <!-- ========================================== -->
-    <div x-show="activeTab === 'domain'" x-cloak class="space-y-8 animate-fade-in-up">
-      <div class="border-b border-slate-200 dark:border-slate-800 pb-6">
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">Academy Domain & Web Address Settings</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          Here you can change both your Academy Subdomain (e.g. <code class="text-indigo-600 dark:text-cyan-400">{{ current_tenant.slug }}.{{ platform_root }}</code>) and connect your own Custom CNAME Domain (e.g. <code class="text-indigo-600 dark:text-cyan-400">learn.mycompany.com</code>).
-        </p>
-      </div>
-
-      <!-- Card 1: Change Subdomain -->
-      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-          <div>
-            <span class="text-xs font-mono uppercase text-indigo-600 dark:text-cyan-400 font-bold">Primary Subdomain</span>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Change Academy Subdomain</h3>
-          </div>
-          <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20">
-            Current: {{ current_tenant.slug }}
-          </span>
-        </div>
-
-        <form method="POST" action="{% url 'tenants:settings' %}" class="space-y-4">
-          {% csrf_token %}
-          <input type="hidden" name="active_tab" value="domain">
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Enter New Subdomain Prefix
-            </label>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
-              <div class="flex-1 flex items-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 overflow-hidden focus-within:border-cyan-500 shadow-sm">
-                <input
-                  type="text"
-                  name="subdomain"
-                  value="{{ current_tenant.slug }}"
-                  required
-                  class="w-full px-4 py-3 bg-transparent text-slate-900 dark:text-white text-sm font-mono focus:outline-none"
-                  placeholder="myacademy"
-                >
-                <span class="px-3 py-3 bg-slate-100 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-500 text-xs font-mono">
-                  .{{ platform_root }}
-                </span>
-              </div>
-
-              <button
-                type="submit"
-                class="px-5 py-3 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-md shadow-brand-primary/20 transition-all shrink-0"
-              >
-                Update Subdomain →
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-              Note: Updating your subdomain immediately redirects your academy address. Only lowercase letters, numbers, and hyphens are allowed.
-            </p>
-          </div>
-        </form>
-      </div>
-
-      <!-- Card 2: Change Custom Domain (CNAME) -->
-      <div class="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-          <div>
-            <span class="text-xs font-mono uppercase text-indigo-600 dark:text-cyan-400 font-bold">White-Label Custom Domain</span>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Connect Your Custom Domain (CNAME)</h3>
-          </div>
-          {% if current_tenant.custom_domain %}
-            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold {% if current_tenant.custom_domain_verified %}bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20{% endif %}">
-              {% if current_tenant.custom_domain_verified %} SSL Verified{% else %} Pending DNS Verification{% endif %}
-            </span>
-          {% endif %}
-        </div>
-
-        <form method="POST" action="{% url 'tenants:settings' %}" class="space-y-4">
-          {% csrf_token %}
-          <input type="hidden" name="active_tab" value="domain">
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Custom Domain Address
-            </label>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
-              <input
-                type="text"
-                name="custom_domain"
-                value="{{ current_tenant.custom_domain|default:'' }}"
-                placeholder="e.g. learn.myacademy.com"
-                class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm font-mono focus:bg-white focus:outline-none focus:border-cyan-500 shadow-sm"
-              >
-              <button
-                type="submit"
-                class="px-5 py-3 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-md shadow-brand-primary/20 transition-all shrink-0"
-              >
-                Save Custom Domain
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-              Leave blank to remove custom domain and revert to the primary subdomain.
-            </p>
-          </div>
-        </form>
-
-        <!-- DNS Guidance & SSL Verification (When Custom Domain is set) -->
-        {% if current_tenant.custom_domain %}
-          <div class="mt-6 p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 space-y-4">
-            <div class="flex items-center justify-between">
-              <h4 class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-cyan-400 font-bold">
-                DNS Configuration for {{ current_tenant.custom_domain }}
-              </h4>
-              <span class="text-[11px] font-mono text-slate-500">Configure at your DNS provider (Cloudflare, GoDaddy, Namecheap)</span>
-            </div>
-
-            <div class="grid sm:grid-cols-2 gap-4 text-xs font-mono">
-              <!-- Record 1: CNAME -->
-              <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-                <span class="text-[10px] uppercase text-indigo-600 dark:text-indigo-400 font-bold block mb-1">1. CNAME Routing Record</span>
-                <div class="text-slate-600 dark:text-slate-300">Type: <strong class="text-slate-900 dark:text-white">CNAME</strong></div>
-                <div class="text-slate-600 dark:text-slate-300">Host: <strong class="text-slate-900 dark:text-white">{{ current_tenant.custom_domain }}</strong></div>
-                <div class="text-slate-600 dark:text-slate-300 truncate">Target: <strong class="text-indigo-600 dark:text-cyan-400">{{ cname_target }}</strong></div>
-              </div>
-
-              <!-- Record 2: TXT Verification -->
-              <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-                <span class="text-[10px] uppercase text-cyan-600 dark:text-cyan-400 font-bold block mb-1">2. TXT Security Challenge</span>
-                <div class="text-slate-600 dark:text-slate-300">Type: <strong class="text-slate-900 dark:text-white">TXT</strong></div>
-                <div class="text-slate-600 dark:text-slate-300 truncate">Host: <strong class="text-slate-900 dark:text-white">_saascourse-challenge.{{ current_tenant.custom_domain }}</strong></div>
-                <div class="text-slate-600 dark:text-slate-300 truncate">Value: <strong class="text-indigo-600 dark:text-cyan-400">{{ current_tenant.custom_domain_token }}</strong></div>
-              </div>
-            </div>
-
-            <!-- Live SSL Verification Action Trigger -->
-            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div class="text-xs text-slate-500 dark:text-slate-400">
-                Click verify after adding your DNS records to issue your automated TLS/SSL certificate.
-              </div>
-              <button
-                hx-post="{% url 'tenants:verify_custom_domain' %}"
-                hx-target="#verification-result"
-                hx-indicator="#verifying-spinner"
-                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/20 flex items-center gap-2"
-              >
-                <span>Verify DNS & Activate SSL</span>
-                <span id="verifying-spinner" class="htmx-indicator animate-spin"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M6 2h12M6 22h12M8 2v5l4 5 4-5V2M8 22v-5l4-5 4 5v5"/></svg></span>
-              </button>
-            </div>
-
-            <div id="verification-result"></div>
-          </div>
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- ========================================== -->
     <!-- TAB 4: STOREFRONT & BRANDING               -->
     <!-- ========================================== -->
     <div x-show="activeTab === 'branding'" x-cloak class="space-y-8 animate-fade-in-up">
       <div class="border-b border-slate-200 dark:border-slate-800 pb-6">
         <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">Storefront Visual Customizer</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tailor the visual branding, theme palette, and copy for your public academy landing page.</p>
       </div>
 
       <form method="POST" action="{% url 'tenants:settings' %}" enctype="multipart/form-data" class="space-y-8 rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm">
@@ -1472,7 +1715,6 @@
             <span class="text-xs text-slate-500 font-mono">মাসিক সাবস্ক্রিপশন প্ল্যান</span>
           </div>
           <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white"> একাডেমি সাবস্ক্রিপশন ও প্যাকেজ</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">আপনার একাডেমির বর্তমান প্যাকেজ, মেয়াদ এবং নতুন প্যাকেজে আপগ্রেড বা রিনিউ করুন।</p>
         </div>
 
         <button
@@ -2365,6 +2607,35 @@
 </div>
 {% endblock content %}
 
-{% block footer %}
-  {% include "includes/dashboard_bottom_nav.html" %}
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const chartEl = document.querySelector("#edmateOverviewChart");
+    if (chartEl && typeof ApexCharts !== "undefined") {
+      const options = {
+        series: [
+          { name: "আয় (৳)", data: [12000, 18500, 15000, 24000, 21000, 29500, {{ total_income|default:0 }}] },
+          { name: "ব্যয় (৳)", data: [4000, 6200, 5100, 8000, 7400, 9200, {{ total_expense|default:0 }}] }
+        ],
+        chart: { type: "area", height: 280, toolbar: { show: false } },
+        colors: ["#3D7FF9", "#27CFA7"],
+        dataLabels: { enabled: false },
+        stroke: { curve: "smooth", width: 2.5 },
+        fill: {
+          type: "gradient",
+          gradient: { shadeIntensity: 1, opacityFrom: 0.35, opacityTo: 0.05, stops: [0, 95, 100] }
+        },
+        xaxis: {
+          categories: ["জুন", "জুলাই", "আগস্ট", "সেপ্টে", "অক্টো", "নভে", "বর্তমান"],
+          axisBorder: { show: false },
+          axisTicks: { show: false }
+        },
+        yaxis: { labels: { formatter: (val) => "৳" + Math.round(val) } },
+        grid: { borderColor: "#E5E7EB", strokeDashArray: 4 },
+        legend: { position: "top", horizontalAlign: "right" }
+      };
+      new ApexCharts(chartEl, options).render();
+    }
+  });
+</script>
 {% endblock %}

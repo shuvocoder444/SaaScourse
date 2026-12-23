@@ -1,10 +1,6 @@
-{% extends "base.html" %}
+{% extends "edmate_base.html" %}
 
 {% block title %}মেধা তালিকা ও ফলাফল — {{ exam.title }}{% endblock %}
-
-{% block header %}
-  {% include "includes/dashboard_header.html" %}
-{% endblock header %}
 
 {% block content %}
 <div
@@ -14,21 +10,8 @@
   }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
-  class="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors"
+  class="w-full space-y-6"
 >
-
-  <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div
-    x-show="sidebarOpen"
-    x-cloak
-    @click="sidebarOpen = false"
-    class="fixed inset-0 z-40 bg-black/70  lg:hidden transition-opacity"
-  ></div>
-
-  {% include "includes/instructor_sidebar.html" %}
-
-  <!-- Main Content Area -->
-  <main class="flex-1 p-6 sm:p-10 w-full min-w-0 overflow-y-auto space-y-6 pb-24 lg:pb-10 font-sans">
 
     <!-- Top Breadcrumb & Header -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
@@ -281,7 +264,7 @@
 
     </div>
 
-  </main>
+  
 </div>
 
 <script>

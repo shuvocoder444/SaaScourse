@@ -232,6 +232,7 @@ from apps.courses.models import (
     ClubLike,
     ClubMembership,
     ClubPost,
+    Coupon,
     Course,
     Enrollment,
     Exam,
@@ -1624,6 +1625,94 @@ def instructor_course_dashboard(request):
 
             return redirect(f"{request.path}?tab=students")
 
+        # 13. Create Coupon
+        elif action == "create_coupon":
+            code = request.POST.get("code", "").strip().upper()
+            discount_percent = int(request.POST.get("discount_percent", 10) or 10)
+            max_uses = int(request.POST.get("max_uses", 100) or 100)
+            valid_until = request.POST.get("valid_until") or None
+            if code:
+                if Coupon.objects.filter(tenant=tenant, code=code).exists():
+                    messages.error(request, f"কুপন কোড '{code}' আগে থেকেই আছে।")
+                else:
+                    Coupon.objects.create(
+                        tenant=tenant,
+                        code=code,
+                        discount_percent=min(max(discount_percent, 1), 100),
+                        max_uses=max(max_uses, 1),
+                        valid_until=valid_until,
+                    )
+                    messages.success(request, f"নতুন কুপন '{code}' ({discount_percent}% ছাড়) তৈরি হয়েছে!")
+            return redirect(f"{request.path}?tab=coupons")
+
+        elif action == "toggle_coupon":
+            coupon_id = request.POST.get("coupon_id")
+            coupon = Coupon.objects.filter(tenant=tenant, id=coupon_id).first()
+            if coupon:
+                coupon.is_active = not coupon.is_active
+                coupon.save(update_fields=["is_active"])
+                messages.success(request, f"কুপন '{coupon.code}' স্ট্যাটাস আপডেট হয়েছে।")
+            return redirect(f"{request.path}?tab=coupons")
+
+        elif action == "delete_coupon":
+            coupon_id = request.POST.get("coupon_id")
+            Coupon.objects.filter(tenant=tenant, id=coupon_id).delete()
+            messages.success(request, "কুপনটি ডিলিট করা হয়েছে।")
+            return redirect(f"{request.path}?tab=coupons")
+
+        # 14. Staff & Role Management (RBAC)
+        elif action == "add_staff_member":
+            identifier = request.POST.get("identifier", "").strip()
+            role = request.POST.get("role", TenantMembership.Role.INSTRUCTOR)
+            full_name = request.POST.get("full_name", "").strip()
+            password = request.POST.get("password", "").strip()
+            allowed_roles = [
+                TenantMembership.Role.ADMIN,
+                TenantMembership.Role.INSTRUCTOR,
+                TenantMembership.Role.ACCOUNTANT,
+                TenantMembership.Role.MODERATOR,
+            ]
+            if identifier and role in allowed_roles:
+                User = get_user_model()
+                staff_user = User.objects.filter(email__iexact=identifier).first()
+                if not staff_user and identifier.isdigit():
+                    staff_user = User.objects.filter(email__startswith=f"{identifier}@").first()
+                if not staff_user:
+                    email_val = identifier if "@" in identifier else f"{identifier}@staff.academy"
+                    staff_user = User.objects.create_user(
+                        username=email_val,
+                        email=email_val,
+                        password=password or "Staff@1234",
+                        first_name=full_name or identifier,
+                    )
+                mem, created = TenantMembership.objects.unscoped().get_or_create(
+                    tenant=tenant,
+                    user=staff_user,
+                    defaults={"role": role, "is_active": True},
+                )
+                if not created:
+                    mem.role = role
+                    mem.is_active = True
+                    mem.save(update_fields=["role", "is_active"])
+                messages.success(request, f"টিম মেম্বার '{staff_user.get_full_name() or staff_user.email}' কে '{role}' রোলে যুক্ত করা হয়েছে।")
+            return redirect(f"{request.path}?tab=staff")
+
+        elif action == "update_staff_role":
+            membership_id = request.POST.get("membership_id")
+            new_role = request.POST.get("role")
+            mem = TenantMembership.objects.unscoped().filter(tenant=tenant, id=membership_id).first()
+            if mem and new_role in [
+                TenantMembership.Role.ADMIN,
+                TenantMembership.Role.INSTRUCTOR,
+                TenantMembership.Role.ACCOUNTANT,
+                TenantMembership.Role.MODERATOR,
+                TenantMembership.Role.STUDENT,
+            ]:
+                mem.role = new_role
+                mem.save(update_fields=["role"])
+                messages.success(request, "টিম মেম্বারের রোল আপডেট করা হয়েছে।")
+            return redirect(f"{request.path}?tab=staff")
+
     courses = Course.objects.all().prefetch_related("modules", "enrollments")
 
     total_modules = sum(c.modules.count() for c in courses)
@@ -1811,6 +1900,29 @@ def instructor_course_dashboard(request):
     if tenant:
         tenant.generate_domain_token()
 
+    coupons = Coupon.objects.filter(tenant=tenant).order_by("-created_at")
+    leads_data = [s for s in registered_students_data if s["enrolled_courses_count"] == 0]
+    staff_members = (
+        TenantMembership.objects.unscoped()
+        .filter(
+            tenant=tenant,
+            role__in=[
+                TenantMembership.Role.ADMIN,
+                TenantMembership.Role.INSTRUCTOR,
+                TenantMembership.Role.ACCOUNTANT,
+                TenantMembership.Role.MODERATOR,
+            ],
+        )
+        .select_related("user")
+        .order_by("role", "-joined_at")
+    )
+    staff_roles = [
+        (TenantMembership.Role.INSTRUCTOR, "Instructor (শিক্ষক)"),
+        (TenantMembership.Role.ACCOUNTANT, "Accountant (হিসাবরক্ষক)"),
+        (TenantMembership.Role.MODERATOR, "Moderator (মডারেটর)"),
+        (TenantMembership.Role.ADMIN, "Admin / Owner (অ্যাডমিন)"),
+    ]
+
     return render(
         request,
         "courses/backend/dashboard.html",
@@ -1818,6 +1930,10 @@ def instructor_course_dashboard(request):
             "courses": courses,
             "enrollments": tenant_enrollments,
             "registered_students": registered_students_data,
+            "leads": leads_data,
+            "coupons": coupons,
+            "staff_members": staff_members,
+            "staff_roles": staff_roles,
             "total_registered_students": total_registered_students,
             "total_enrollments": total_enrollments,
             "unique_students_count": unique_students_count,
@@ -2664,10 +2780,33 @@ def student_learning_dashboard(request, tab=None):
     )
     preset_exams = PresetExam.objects.filter(is_active=True).order_by("order", "id")
 
+    # Mistake Notebook: collect recent wrong MCQ answers from student's exam attempts
+    mistake_notebook = []
+    seen_q_ids = set()
+    for att in exam_attempts_qs.select_related("exam").order_by("-submitted_at")[:10]:
+        ans_map = getattr(att, "answers_json", None) or {}
+        if not isinstance(ans_map, dict) or not ans_map:
+            continue
+        q_objs = {str(q.id): q for q in att.exam.questions.filter(question_type="mcq")}
+        for q_id_str, chosen in ans_map.items():
+            q_obj = q_objs.get(str(q_id_str))
+            if q_obj and chosen and chosen != q_obj.correct_answer and q_obj.id not in seen_q_ids:
+                seen_q_ids.add(q_obj.id)
+                mistake_notebook.append({
+                    "exam_title": att.exam.title,
+                    "question": q_obj,
+                    "chosen": chosen,
+                })
+                if len(mistake_notebook) >= 20:
+                    break
+        if len(mistake_notebook) >= 20:
+            break
+
     return render(
         request,
         "courses/frontend/student_dashboard.html",
         {
+            "mistake_notebook": mistake_notebook,
             "today_exams_data": today_exams_data,
             "incomplete_exam_data": incomplete_exam_data,
             "leaderboard_top_students": leaderboard_top_students,
@@ -3520,6 +3659,9 @@ def manage_exams_view(request):
                 in ["on", "true", "1"],
                 show_on_student_dashboard=request.POST.get("show_on_student_dashboard")
                 in ["on", "true", "1"],
+                shuffle_questions=request.POST.get("shuffle_questions") in ["on", "true", "1"],
+                shuffle_options=request.POST.get("shuffle_options") in ["on", "true", "1"],
+                enable_tab_switch_warning=request.POST.get("enable_tab_switch_warning") in ["on", "true", "1"],
             )
 
             messages.success(
@@ -3618,6 +3760,9 @@ def manage_exams_view(request):
             exam.show_on_student_dashboard = request.POST.get(
                 "show_on_student_dashboard"
             ) in ["on", "true", "1"]
+            exam.shuffle_questions = request.POST.get("shuffle_questions") in ["on", "true", "1"]
+            exam.shuffle_options = request.POST.get("shuffle_options") in ["on", "true", "1"]
+            exam.enable_tab_switch_warning = request.POST.get("enable_tab_switch_warning") in ["on", "true", "1"]
 
             exam.save()
 
@@ -3734,6 +3879,9 @@ def manage_exams_view(request):
                 in ["on", "true", "1"],
                 show_on_student_dashboard=request.POST.get("show_on_student_dashboard")
                 in ["on", "true", "1"],
+                shuffle_questions=request.POST.get("shuffle_questions") in ["on", "true", "1"],
+                shuffle_options=request.POST.get("shuffle_options") in ["on", "true", "1"],
+                enable_tab_switch_warning=request.POST.get("enable_tab_switch_warning") in ["on", "true", "1"],
             )
 
             if exam_ids:
@@ -5103,12 +5251,23 @@ def exam_take_view(request, exam_slug):
         exam=exam, student=request.user
     ).first()
 
+    import random as _rnd
+    questions_list = list(questions)
+    if getattr(exam, "shuffle_questions", False):
+        _rnd.shuffle(questions_list)
+    if getattr(exam, "shuffle_options", False):
+        labels = ["ক", "খ", "গ", "ঘ"]
+        for q_obj in questions_list:
+            opts = [("A", q_obj.option_a), ("B", q_obj.option_b), ("C", q_obj.option_c), ("D", q_obj.option_d)]
+            _rnd.shuffle(opts)
+            q_obj.shuffled_options = [(labels[idx], key, val) for idx, (key, val) in enumerate(opts)]
+
     return render(
         request,
         "courses/frontend/exam_take.html",
         {
             "exam": exam,
-            "questions": questions,
+            "questions": questions_list,
             "previous_attempt": previous_attempt,
             "tenant": tenant,
             "og_image_url": og_image_url,

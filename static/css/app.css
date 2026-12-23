@@ -63,11 +63,12 @@ html { background: var(--bg-page); }
 body {
   background: var(--bg-page) !important;
   color: var(--text-primary) !important;
-  font-family: "Hind Siliguri", "Inter", sans-serif;
+  font-family: "Kalpurush", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   letter-spacing: normal;
 }
-body, button, input, select, textarea { font-family: "Hind Siliguri", "Inter", sans-serif; }
-h1, h2, h3, h4, [data-heading] { font-family: "Hind Siliguri", "Inter", sans-serif; letter-spacing: normal; line-height: 1.25; }
+body, button, input, select, textarea { font-family: "Kalpurush", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+h1, h2, h3, h4, [data-heading] { font-family: "Kalpurush", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; letter-spacing: normal; line-height: 1.25; }
+.font-mono, code, pre { font-family: "Kalpurush", "Hind Siliguri", Consolas, "Courier New", monospace !important; }
 td, th, input[type="number"], .tabular-nums, .font-mono { font-variant-numeric: tabular-nums; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
@@ -153,6 +154,12 @@ html:not(.dark):not([data-theme="dark"]) .platform-marketing [class*="text-blue-
 .tenant-hero-gradient {
   background: linear-gradient(135deg, #064e3b 0%, #0f172a 52%, #0c4a6e 100%) !important;
   color: #ffffff !important;
+}
+.tenant-hero-section {
+  background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 40%, #e0f2fe 78%, #f0fdf4 100%) !important;
+}
+html:is(.dark, [data-theme="dark"]) .tenant-hero-section {
+  background: linear-gradient(135deg, #022c22 0%, #0f172a 52%, #082f49 100%) !important;
 }
 html:is(.dark, [data-theme="dark"]) .platform-marketing {
   background-color: #0b1220;

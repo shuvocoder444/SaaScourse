@@ -25,35 +25,27 @@
     </div>
   {% endif %}
 
-  <!-- 2. Hero Section (Bangladeshi EdTech Style with Banner) -->
-  <!-- 1. Hero Section (Bangladeshi EdTech Style with Banner - Direct 0 Gap to Header) -->
-  <section class="relative overflow-hidden tenant-hero-gradient keep-dark text-white py-16 lg:py-24 border-b border-emerald-900/40">
-    <!-- Background Banner / Image Overlay -->
-    {% if current_tenant.get_banner_url %}
-      <div class="absolute inset-0 z-0">
-        <img src="{{ current_tenant.get_banner_url }}" alt="{{ current_tenant.name }} Cover Banner" class="w-full h-full object-cover opacity-20 filter blur-[0.5px]">
-        <div class="absolute inset-0 bg-slate-950/60"></div>
-      </div>
-    {% endif %}
-
+  <!-- 2. Hero Section (Dual Light/Dark Mode, Rich Gradient without Background Image) -->
+  <section class="tenant-hero-section relative overflow-hidden text-slate-900 dark:text-white py-16 lg:py-24 border-b border-emerald-200/80 dark:border-emerald-900/40 transition-colors">
     <!-- Atmospheric Glows -->
-    <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-emerald-500/15  opacity-70 pointer-events-none"></div>
+    <div class="absolute -top-24 left-1/4 w-[480px] h-[320px] bg-emerald-300/30 dark:bg-emerald-500/20 pointer-events-none rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-24 right-1/4 w-[480px] h-[320px] bg-sky-300/30 dark:bg-sky-500/15 pointer-events-none rounded-full blur-3xl"></div>
 
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
 
       <!-- Batch Tag Pill -->
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-6 ">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 mb-6">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-ping"></span>
         {{ branding.hero_badge|default:"HSC 2026 • DU ICU BATCH" }}
       </div>
 
       <!-- Hero Main Title -->
-      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white max-w-4xl mx-auto">
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white max-w-4xl mx-auto">
         {{ branding.hero_headline|default:"সেরা শিক্ষক ও প্র্যাকটিস ব্যাচে নির্ভুল প্রস্তুতিতে স্বপ্ন হোক সফলতার সূচনা" }}
       </h1>
 
       <!-- Hero Subtitle -->
-      <p class="mt-6 text-base sm:text-xl text-emerald-100/80 max-w-2xl mx-auto leading-relaxed font-normal">
+      <p class="mt-6 text-base sm:text-xl text-slate-600 dark:text-emerald-100/80 max-w-2xl mx-auto leading-relaxed font-normal">
         {{ branding.hero_subheadline|default:"এইচএসসি, ঢাকা বিশ্ববিদ্যালয় ও মেডিকেল ভর্তি পরীক্ষার পূর্ণাঙ্গ প্রস্তুতি নিন ঘরে বসেই অভিজ্ঞ মেন্টরদের সাথে।" }}
       </p>
 
@@ -61,13 +53,13 @@
       <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
         <a
           href="{{ branding.cta_link|default:'#courses' }}"
-          class="px-8 py-4 rounded-lg text-base font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-lg shadow-emerald-500/30 transition-all transform hover:-translate-y-0.5"
+          class="px-8 py-4 rounded-lg text-base font-bold bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-400 dark:hover:bg-emerald-300 dark:text-slate-950 shadow-lg shadow-emerald-600/20 dark:shadow-emerald-500/30 transition-all transform hover:-translate-y-0.5"
         >
           {{ branding.cta_text|default:"সেরা কোর্স বেছে নাও" }} ↓
         </a>
         <a
           href="{{ branding.cta_secondary_link|default:'/books/' }}"
-          class="px-7 py-4 rounded-lg text-sm font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20  transition-all"
+          class="px-7 py-4 rounded-lg text-sm font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 shadow-xs dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-white/20 transition-all"
         >
           {{ branding.cta_secondary_text|default:"আমাদের বইসমূহ" }}
         </a>
@@ -75,44 +67,44 @@
 
       <!-- Quick Exam/Category Pills Bar -->
       {% if branding.show_hero_category_pills != False %}
-      <div class="mt-14 pt-8 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto">
-        <a href="{{ branding.hero_pill_1_url|default:'/courses/?category=du' }}" class="p-3.5 rounded-lg bg-white/10 hover:bg-emerald-500/20 border border-white/15 hover:border-emerald-400/50 transition-all group flex items-center gap-3 text-left">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform shrink-0">
+      <div class="mt-14 pt-8 border-t border-emerald-200/70 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto">
+        <a href="{{ branding.hero_pill_1_url|default:'/courses/?category=du' }}" class="p-3.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/80 hover:border-emerald-400 shadow-xs dark:bg-white/10 dark:hover:bg-emerald-500/20 dark:border-white/15 dark:hover:border-emerald-400/50 transition-all group flex items-center gap-3 text-left">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/25 dark:text-emerald-300 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform shrink-0">
             {% if branding.hero_pill_1_icon %}{{ branding.hero_pill_1_icon }}{% else %}<i class="fa-solid fa-building-columns"></i>{% endif %}
           </div>
           <div>
-            <div class="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">{{ branding.hero_pill_1_title|default:"DU (খ/গ ইউনিট)" }}</div>
-            <div class="text-[10px] text-slate-300">{{ branding.hero_pill_1_sub|default:"লাইভ ও এক্সাম ব্যাচ" }}</div>
+            <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300 transition-colors">{{ branding.hero_pill_1_title|default:"DU (খ/গ ইউনিট)" }}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-300">{{ branding.hero_pill_1_sub|default:"লাইভ ও এক্সাম ব্যাচ" }}</div>
           </div>
         </a>
 
-        <a href="{{ branding.hero_pill_2_url|default:'/courses/?category=medical' }}" class="p-3.5 rounded-lg bg-white/10 hover:bg-emerald-500/20 border border-white/15 hover:border-emerald-400/50 transition-all group flex items-center gap-3 text-left">
-          <div class="w-10 h-10 rounded-xl bg-rose-500/25 text-rose-300 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform shrink-0">
+        <a href="{{ branding.hero_pill_2_url|default:'/courses/?category=medical' }}" class="p-3.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/80 hover:border-emerald-400 shadow-xs dark:bg-white/10 dark:hover:bg-emerald-500/20 dark:border-white/15 dark:hover:border-emerald-400/50 transition-all group flex items-center gap-3 text-left">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-500/25 dark:text-rose-300 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform shrink-0">
             {% if branding.hero_pill_2_icon %}{{ branding.hero_pill_2_icon }}{% else %}<i class="fa-solid fa-stethoscope"></i>{% endif %}
           </div>
           <div>
-            <div class="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">{{ branding.hero_pill_2_title|default:"মেডিকেল ভর্তি" }}</div>
-            <div class="text-[10px] text-slate-300">{{ branding.hero_pill_2_sub|default:"মেগা প্র্যাকটিস কোর্স" }}</div>
+            <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300 transition-colors">{{ branding.hero_pill_2_title|default:"মেডিকেল ভর্তি" }}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-300">{{ branding.hero_pill_2_sub|default:"মেগা প্র্যাকটিস কোর্স" }}</div>
           </div>
         </a>
 
-        <a href="{{ branding.hero_pill_3_url|default:'/courses/?category=engineering' }}" class="p-3.5 rounded-lg bg-white/10 hover:bg-emerald-500/20 border border-white/15 hover:border-emerald-400/50 transition-all group flex items-center gap-3 text-left">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/25 text-amber-300 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform shrink-0">
+        <a href="{{ branding.hero_pill_3_url|default:'/courses/?category=engineering' }}" class="p-3.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/80 hover:border-emerald-400 shadow-xs dark:bg-white/10 dark:hover:bg-emerald-500/20 dark:border-white/15 dark:hover:border-emerald-400/50 transition-all group flex items-center gap-3 text-left">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform shrink-0">
             {% if branding.hero_pill_3_icon %}{{ branding.hero_pill_3_icon }}{% else %}<i class="fa-solid fa-microchip"></i>{% endif %}
           </div>
           <div>
-            <div class="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">{{ branding.hero_pill_3_title|default:"ইঞ্জিনিয়ারিং" }}</div>
-            <div class="text-[10px] text-slate-300">{{ branding.hero_pill_3_sub|default:"BUET & CKET ব্যাচ" }}</div>
+            <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300 transition-colors">{{ branding.hero_pill_3_title|default:"ইঞ্জিনিয়ারিং" }}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-300">{{ branding.hero_pill_3_sub|default:"BUET & CKET ব্যাচ" }}</div>
           </div>
         </a>
 
-        <a href="{{ branding.hero_pill_4_url|default:'/courses/?category=hsc' }}" class="p-3.5 rounded-lg bg-white/10 hover:bg-emerald-500/20 border border-white/15 hover:border-emerald-400/50 transition-all group flex items-center gap-3 text-left">
-          <div class="w-10 h-10 rounded-xl bg-sky-500/25 text-sky-300 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform shrink-0">
+        <a href="{{ branding.hero_pill_4_url|default:'/courses/?category=hsc' }}" class="p-3.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/80 hover:border-emerald-400 shadow-xs dark:bg-white/10 dark:hover:bg-emerald-500/20 dark:border-white/15 dark:hover:border-emerald-400/50 transition-all group flex items-center gap-3 text-left">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-500/25 dark:text-sky-300 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform shrink-0">
             {% if branding.hero_pill_4_icon %}{{ branding.hero_pill_4_icon }}{% else %}<i class="fa-solid fa-graduation-cap"></i>{% endif %}
           </div>
           <div>
-            <div class="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">{{ branding.hero_pill_4_title|default:"HSC ও আলিম" }}</div>
-            <div class="text-[10px] text-slate-300">{{ branding.hero_pill_4_sub|default:"একাডেমিক পূর্ণাঙ্গ কোর্স" }}</div>
+            <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300 transition-colors">{{ branding.hero_pill_4_title|default:"HSC ও আলিম" }}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-300">{{ branding.hero_pill_4_sub|default:"একাডেমিক পূর্ণাঙ্গ কোর্স" }}</div>
           </div>
         </a>
       </div>
@@ -495,23 +487,23 @@
       {% for item in gallery_images %}
         <div class="h-44 rounded-lg overflow-hidden relative group shadow-sm bg-slate-100 dark:bg-slate-800">
           <img src="{{ item.get_image_url }}" alt="{{ item.title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-          <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
-            <span class="text-xs font-bold text-white">{{ item.title|default:"একাডেমি মোমেন্টস" }}</span>
+          <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+            <span class="text-sm sm:text-base font-extrabold text-white leading-snug">{{ item.title|default:"একাডেমি মোমেন্টস" }}</span>
           </div>
         </div>
       {% empty %}
         <!-- Realistic Fallback Placeholders -->
-        <div class="h-40 rounded-lg overflow-hidden relative group shadow-sm bg-emerald-700 flex items-center justify-center text-center p-4">
-          <span class="text-xs font-bold text-white"> ক্যাম্পাস সেমিনার ও ওয়ার্কশপ</span>
+        <div class="h-40 rounded-lg overflow-hidden relative group shadow-sm bg-emerald-700 flex items-center justify-center text-center p-5">
+          <span class="text-base sm:text-lg font-extrabold text-white leading-snug"> ক্যাম্পাস সেমিনার ও ওয়ার্কশপ</span>
         </div>
-        <div class="h-40 rounded-lg overflow-hidden relative group shadow-sm bg-teal-700 flex items-center justify-center text-center p-4">
-          <span class="text-xs font-bold text-white"> কৃতী শিক্ষার্থী সংবর্ধনা</span>
+        <div class="h-40 rounded-lg overflow-hidden relative group shadow-sm bg-teal-700 flex items-center justify-center text-center p-5">
+          <span class="text-base sm:text-lg font-extrabold text-white leading-snug"> কৃতী শিক্ষার্থী সংবর্ধনা</span>
         </div>
-        <div class="h-40 rounded-lg overflow-hidden relative group shadow-sm bg-slate-800 keep-dark flex items-center justify-center text-center p-4">
-          <span class="text-xs font-bold text-white"> স্পেশাল ডাউট সলভিং ক্লাস</span>
+        <div class="h-40 rounded-lg overflow-hidden relative group shadow-sm bg-slate-800 keep-dark flex items-center justify-center text-center p-5">
+          <span class="text-base sm:text-lg font-extrabold text-white leading-snug"> স্পেশাল ডাউট সলভিং ক্লাস</span>
         </div>
-        <div class="h-40 rounded-lg overflow-hidden relative group shadow-sm bg-emerald-800 flex items-center justify-center text-center p-4">
-          <span class="text-xs font-bold text-white"> ঢাবি ক্যাম্পাস পদযাত্রা</span>
+        <div class="h-40 rounded-lg overflow-hidden relative group shadow-sm bg-emerald-800 flex items-center justify-center text-center p-5">
+          <span class="text-base sm:text-lg font-extrabold text-white leading-snug"> ঢাবি ক্যাম্পাস পদযাত্রা</span>
         </div>
       {% endfor %}
     </div>

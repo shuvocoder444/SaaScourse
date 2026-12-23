@@ -159,9 +159,17 @@
               </div>
             </div>
           {% else %}
-            <!-- 4 Clean Options (Screenshot 1577 Layout) -->
+            <!-- 4 Clean Options (Supports Shuffled Options) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold">
-
+              {% if q.shuffled_options %}
+                {% for disp_label, opt_key, opt_val in q.shuffled_options %}
+                  <label class="p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 hover:border-emerald-600 flex items-center gap-3 cursor-pointer transition-colors has-[:checked]:bg-[#135439] has-[:checked]:text-white has-[:checked]:border-[#135439]">
+                    <input type="radio" name="q_{{ q.id }}" value="{{ opt_key }}" @change="updateAnswered()" class="hidden">
+                    <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs font-black shrink-0">{{ disp_label }}</span>
+                    <span>{{ opt_val|safe }}</span>
+                  </label>
+                {% endfor %}
+              {% else %}
               <!-- Option ক -->
               <label class="p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 hover:border-emerald-600 flex items-center gap-3 cursor-pointer transition-colors has-[:checked]:bg-[#135439] has-[:checked]:text-white has-[:checked]:border-[#135439]">
                 <input
@@ -221,6 +229,7 @@
                 </span>
                 <span>{{ q.option_d|safe }}</span>
               </label>
+              {% endif %}
 
             </div>
           {% endif %}
@@ -261,6 +270,28 @@
   </div>
 
 </div>
+{% if exam.enable_tab_switch_warning %}
+<div id="proctor-warning-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[9999] px-5 py-3 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
+  <span>⚠️ সতর্কতা: পরীক্ষার সময় ট্যাব বা উইন্ডো পরিবর্তন করা নিষেধ! (<span id="tab-switch-count">0</span> বার)</span>
+</div>
+<script>
+  (function() {
+    var switches = 0;
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        switches += 1;
+        var banner = document.getElementById('proctor-warning-banner');
+        var cnt = document.getElementById('tab-switch-count');
+        if (cnt) cnt.textContent = switches;
+        if (banner) {
+          banner.classList.remove('hidden');
+          setTimeout(function() { banner.classList.add('hidden'); }, 5000);
+        }
+      }
+    });
+  })();
+</script>
+{% endif %}
 {% endblock %}
 
 {% block footer %}

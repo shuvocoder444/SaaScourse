@@ -1,10 +1,6 @@
-{% extends "base.html" %}
+{% extends "edmate_base.html" %}
 
 {% block title %}Academy Settings — {{ tenant.name }}{% endblock %}
-
-{% block header %}
-  {% include "includes/dashboard_header.html" %}
-{% endblock header %}
 
 {% block content %}
 <div
@@ -20,21 +16,8 @@
   }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
-  class="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors"
+  class="w-full space-y-6"
 >
-
-  <!-- Mobile Off-Canvas Drawer Backdrop -->
-  <div
-    x-show="sidebarOpen"
-    x-cloak
-    @click="sidebarOpen = false"
-    class="fixed inset-0 z-40 bg-black/70  lg:hidden transition-opacity"
-  ></div>
-
-  {% include "includes/instructor_sidebar.html" %}
-
-  <!-- Main Content Area with Persistent Sidebar -->
-  <main class="flex-1 p-6 sm:p-10 w-full min-w-0 overflow-y-auto pb-24 lg:pb-10">
 
     {% if messages %}
       <div class="mb-6 space-y-2">
@@ -51,7 +34,6 @@
     <div x-show="activeTab === 'template'" x-cloak class="space-y-8">
       <div class="border-b border-slate-200 dark:border-slate-800 pb-6">
         <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">ল্যান্ডিং পেজ টেমপ্লেট ও কনটেন্ট এডিটর</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">আপনার একাডেমির জন্য ৩টি প্রিমিয়াম ল্যান্ডিং পেজ ডিজাইনের মধ্যে পছন্দসই টেমপ্লেট নির্বাচন করুন এবং কনটেন্ট কাস্টমাইজ করুন।</p>
       </div>
 
       <form method="POST" enctype="multipart/form-data" class="space-y-8">
@@ -479,7 +461,6 @@
       <div class="border-b border-slate-200 dark:border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">কাস্টম নেভিগেশন মেনু বিল্ডার</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">আপনার একাডেমির হেডারে প্রদর্শিত মেনু আইটেমসমূহ যুক্ত, পরিবর্তন ও পরিচালনা করুন।</p>
         </div>
 
         <form method="POST">
@@ -654,7 +635,6 @@
           </span>
         </div>
         <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">হেডার ও ফুটার স্টাইল এবং কনটেন্ট কাস্টমাইজার</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">আপনার একাডেমির ফ্রন্টএন্ডের জন্য ৩টি ভিন্ন হেডার ও ৩টি ফুটার ডিজাইনের মধ্য থেকে পছন্দমতো বেছে নিন এবং সকল তথ্য কাস্টমাইজ করুন।</p>
       </div>
 
       <form method="POST" class="space-y-8">
@@ -1020,130 +1000,139 @@
     </div>
 
     <!-- TAB: DOMAIN MANAGEMENT -->
-    <div x-show="activeTab === 'domain'" x-cloak class="space-y-8">
-      <div class="border-b border-slate-200 dark:border-slate-800 pb-6">
-        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Domain & Web Address Settings</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Change your Academy Subdomain or connect your Custom CNAME Domain.</p>
+    <div x-show="activeTab === 'domain'" x-cloak class="space-y-6">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+        <div class="d-flex align-items-center gap-12">
+          <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+            <i class="ph-fill ph-globe"></i>
+          </span>
+          <div>
+            <div class="text-12 text-gray-500 mb-2">
+              <a href="{% url 'courses:manage_dashboard' %}" class="text-main-600 fw-semibold">← স্টুডিও ড্যাশবোর্ড</a>
+              <span class="mx-4">/</span>
+              <span>ডোমেইন সেটিংস</span>
+            </div>
+            <h4 class="mb-0 text-gray-900">Domain & Web Address Settings</h4>
+          </div>
+        </div>
       </div>
 
-
-      <!-- Subdomain Changer Card -->
-      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6 sm:p-8 shadow-sm space-y-6">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+      <!-- Subdomain Changer Card (Edmate Card + Bootstrap Grid) -->
+      <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-12">
           <div>
-            <span class="text-xs font-mono uppercase text-indigo-600 dark:text-cyan-400 font-bold">Subdomain Control</span>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Change Academy Subdomain</h3>
+            <span class="text-11 text-main-600 fw-bold text-uppercase d-block">Subdomain Control</span>
+            <h5 class="mb-0">Change Academy Subdomain</h5>
           </div>
-          <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20">
+          <span class="text-12 py-4 px-12 rounded-pill bg-info-50 text-info-600 fw-semibold font-monospace">
             Active: {{ tenant.slug }}
           </span>
         </div>
+        <div class="card-body p-24">
+          <form method="POST" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="active_tab" value="domain">
 
-        <form method="POST" class="space-y-4">
-          {% csrf_token %}
-          <input type="hidden" name="active_tab" value="domain">
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">New Subdomain Prefix</label>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
-              <div class="flex-1 flex items-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 overflow-hidden focus-within:border-cyan-500 shadow-sm">
+            <div class="col-md-8">
+              <label class="form-label text-13 fw-semibold">New Subdomain Prefix</label>
+              <div class="input-group">
                 <input
                   type="text"
                   name="subdomain"
                   value="{{ tenant.slug }}"
                   required
-                  class="w-full px-4 py-3 bg-transparent text-slate-900 dark:text-white text-sm font-mono focus:outline-none"
+                  class="form-control font-monospace"
                   placeholder="myacademy"
                 >
-                <span class="px-3 py-3 bg-slate-100 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-500 text-xs font-mono">
-                  .{{ platform_root }}
+                <span class="input-group-text text-12 font-monospace text-gray-500">
+                  .{{ platform_root|default:"course.webkoders.com" }}
                 </span>
-
               </div>
-              <button
-                type="submit"
-                class="px-5 py-3 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-md shadow-brand-primary/20 transition-all shrink-0"
-              >
+              <div class="text-12 text-gray-500 mt-6">
+                Updates your primary address immediately without losing any course data or student progress.
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-start pt-md-24">
+              <button type="submit" class="btn btn-main rounded-pill py-10 px-24 text-13 fw-semibold">
                 Update Subdomain →
               </button>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-              Updates your primary address immediately without losing any course data or student progress.
-            </p>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
 
-      <!-- Custom Domain (CNAME) Card -->
-      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6 sm:p-8 shadow-sm space-y-6">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+      <!-- Custom Domain (CNAME) Card (Edmate Card + Bootstrap Grid) -->
+      <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-12">
           <div>
-            <span class="text-xs font-mono uppercase text-indigo-600 dark:text-cyan-400 font-bold">Custom White-Label CNAME</span>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Connect Custom Domain</h3>
+            <span class="text-11 text-main-600 fw-bold text-uppercase d-block">Custom White-Label CNAME</span>
+            <h5 class="mb-0">Connect Custom Domain</h5>
           </div>
           {% if tenant.custom_domain %}
-            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold {% if tenant.custom_domain_verified %}bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20{% endif %}">
-              {% if tenant.custom_domain_verified %} SSL Active{% else %} Unverified{% endif %}
+            <span class="text-12 py-4 px-12 rounded-pill fw-semibold font-monospace {% if tenant.custom_domain_verified %}bg-success-50 text-success-600{% else %}bg-warning-50 text-warning-600{% endif %}">
+              {% if tenant.custom_domain_verified %}SSL Active{% else %}Unverified{% endif %}
             </span>
           {% endif %}
         </div>
+        <div class="card-body p-24">
+          <form method="POST" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="active_tab" value="domain">
 
-        <form method="POST" class="space-y-4">
-          {% csrf_token %}
-          <input type="hidden" name="active_tab" value="domain">
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Custom Domain Address</label>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
+            <div class="col-md-8">
+              <label class="form-label text-13 fw-semibold">Custom Domain Address</label>
               <input
                 type="text"
                 name="custom_domain"
                 value="{{ tenant.custom_domain|default:'' }}"
                 placeholder="e.g. learn.mybrand.com"
-                class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm font-mono focus:bg-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                class="form-control font-monospace"
               >
-              <button
-                type="submit"
-                class="px-5 py-3 rounded-xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 shadow-md shadow-brand-primary/20 transition-all shrink-0"
-              >
+            </div>
+
+            <div class="col-md-4">
+              <button type="submit" class="btn btn-main rounded-pill py-10 px-24 text-13 fw-semibold">
                 Save Custom Domain
               </button>
             </div>
-          </div>
-        </form>
+          </form>
 
-        {% if tenant.custom_domain %}
-          <div class="mt-6 p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 space-y-4">
-            <h4 class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-cyan-400 font-bold">
-              DNS Configuration Instructions for {{ tenant.custom_domain }}
-            </h4>
-            <div class="grid sm:grid-cols-2 gap-4 text-xs font-mono">
-              <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-                <span class="text-[10px] uppercase text-indigo-600 dark:text-indigo-400 font-bold block mb-1">CNAME Record</span>
-                <div>Host: <strong>{{ tenant.custom_domain }}</strong></div>
-                <div>Target: <strong class="text-indigo-600 dark:text-cyan-400">{{ cname_target }}</strong></div>
+          {% if tenant.custom_domain %}
+            <div class="mt-24 p-20 rounded-12 border border-gray-100 bg-main-25 space-y-4">
+              <h6 class="text-12 text-main-600 fw-bold text-uppercase mb-12">
+                DNS Configuration Instructions for {{ tenant.custom_domain }}
+              </h6>
+              <div class="row g-3 font-monospace text-12">
+                <div class="col-md-6">
+                  <div class="p-16 rounded-12 bg-white border border-gray-100 h-100">
+                    <span class="text-11 text-main-600 fw-bold text-uppercase d-block mb-6">CNAME Record</span>
+                    <div class="text-gray-600">Host: <strong class="text-gray-900">{{ tenant.custom_domain }}</strong></div>
+                    <div class="text-gray-600 text-truncate">Target: <strong class="text-main-600">{{ cname_target|default:"course.webkoders.com" }}</strong></div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="p-16 rounded-12 bg-white border border-gray-100 h-100">
+                    <span class="text-11 text-info-600 fw-bold text-uppercase d-block mb-6">TXT Challenge</span>
+                    <div class="text-gray-600 text-truncate">Host: <strong class="text-gray-900">_saascourse-challenge.{{ tenant.custom_domain }}</strong></div>
+                    <div class="text-gray-600 text-truncate">Value: <strong class="text-main-600">{{ tenant.custom_domain_token }}</strong></div>
+                  </div>
+                </div>
               </div>
 
-              <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-                <span class="text-[10px] uppercase text-cyan-600 dark:text-cyan-400 font-bold block mb-1">TXT Challenge</span>
-                <div>Host: <strong>_saascourse-challenge.{{ tenant.custom_domain }}</strong></div>
-                <div class="truncate">Value: <strong class="text-indigo-600 dark:text-cyan-400">{{ tenant.custom_domain_token }}</strong></div>
+              <div class="pt-16 border-top border-gray-100 d-flex flex-wrap align-items-center justify-content-between gap-12">
+                <span class="text-12 text-gray-500">Trigger instant TLS/SSL certificate check</span>
+                <button
+                  hx-post="{% url 'tenants:verify_custom_domain' %}"
+                  hx-target="#settings-verification-result"
+                  class="btn btn-success rounded-pill py-8 px-20 text-13 fw-semibold"
+                >
+                  Verify Domain & SSL
+                </button>
               </div>
+              <div id="settings-verification-result"></div>
             </div>
-
-            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span class="text-xs text-slate-500 dark:text-slate-400">Trigger instant TLS/SSL certificate check</span>
-              <button
-                hx-post="{% url 'tenants:verify_custom_domain' %}"
-                hx-target="#settings-verification-result"
-                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-md"
-              >
-                Verify Domain & SSL
-              </button>
-            </div>
-            <div id="settings-verification-result"></div>
-          </div>
-        {% endif %}
+          {% endif %}
       </div>
     </div>
 
@@ -1151,7 +1140,6 @@
     <div x-show="activeTab === 'branding'" x-cloak class="space-y-8">
       <div class="border-b border-slate-200 dark:border-slate-800 pb-6">
         <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Storefront Visual Branding & Media</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Upload your academy Logo, Banner cover, Favicon, and customize theme colors and headlines.</p>
       </div>
 
       <form method="POST" enctype="multipart/form-data" class="space-y-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 sm:p-10 shadow-sm">
@@ -1503,7 +1491,6 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">SMS Gateway Integration</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Configure automated SMS notifications for student enrollments, payment alerts, and announcements.</p>
           </div>
           <span class="px-3 py-1 rounded-full text-xs font-mono font-bold {% if sms_setting.is_enabled %}bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
             {% if sms_setting.is_enabled %}● Live Active{% else %}○ Disabled{% endif %}
@@ -1670,9 +1657,6 @@
               <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               <span>অনলাইন পেমেন্ট গেটওয়ে সেটিংস</span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              আপনার একাডেমির শিক্ষার্থীদের থেকে বিকাশ, নগদ, রকেটের মাধ্যমে সরাসরি পেমেন্ট নিতে আপনার Webkoders Merchant API Key ও Secret সেট করুন।
-            </p>
           </div>
           <span class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold self-start sm:self-auto {% if branding.gateway_enabled and branding.gateway_api_key %}bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20{% endif %}">
             {% if branding.gateway_enabled and branding.gateway_api_key %}● গেটওয়ে সক্রিয় (Live Active){% else %}○ নিষ্ক্রিয় / কনফিগার করুন{% endif %}
@@ -1849,7 +1833,6 @@
     <div x-show="activeTab === 'subscription'" x-cloak class="space-y-8">
       <div class="border-b border-slate-200 dark:border-slate-800 pb-6">
         <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">SaaS Subscription Tier</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Details about your active subscription plan.</p>
       </div>
 
       <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -1881,9 +1864,6 @@
             <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span>একাডেমি ডাটা ব্যাকআপ ও রিস্টোর</span>
           </h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            আপনার একাডেমির সকল কোর্স, লেকচার, মডেল টেস্ট, প্রশ্ন ব্যাংক, ক্লাস রুটিন, বই ও ব্র্যান্ডিং সেটিংস আলাদাভাবে ব্যাকআপ রাখুন অথবা রিস্টোর করুন।
-          </p>
         </div>
         <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-xs font-mono font-bold shrink-0">
            Tenant Isolated Backup
@@ -2012,11 +1992,7 @@
 
     </div>
 
-  </main>
+  
 
 </div>
 {% endblock content %}
-
-{% block footer %}
-  {% include "includes/dashboard_bottom_nav.html" %}
-{% endblock %}

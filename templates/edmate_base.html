@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bn" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{% if current_tenant %}{{ current_tenant.name }} — ড্যাশবোর্ড{% else %}Edmate Academy Studio{% endif %}{% endblock %}</title>
+
+  {% if current_tenant and current_tenant.get_favicon_url %}
+    <link rel="icon" href="{{ current_tenant.get_favicon_url }}">
+  {% else %}
+    <link rel="shortcut icon" href="{% static 'edmate/images/logo/favicon.png' %}">
+  {% endif %}
+
+  <!-- Bengali & English Webfonts (Kalpurush + Self-hosted Hind Siliguri fallback) -->
+  <link rel="stylesheet" href="https://fonts.maateen.me/kalpurush/font.css">
+  <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+
+  <!-- Edmate Core CSS -->
+  <link rel="stylesheet" href="{% static 'edmate/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'edmate/css/file-upload.css' %}">
+  <link rel="stylesheet" href="{% static 'edmate/css/plyr.css' %}">
+  <link rel="stylesheet" href="{% static 'edmate/css/apexcharts.css' %}">
+  <link rel="stylesheet" href="{% static 'edmate/css/calendar.css' %}">
+  <link rel="stylesheet" href="{% static 'edmate/css/main.css' %}">
+
+  <!-- Alpine.js -->
+  <script defer src="https://unpkg.com/@alpinejs/collapse@3.13.5/dist/cdn.min.js"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
+
+  <!-- Tailwind Utility Support (preflight disabled so Edmate Bootstrap 5 & main.css remain 100% intact) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      corePlugins: { preflight: false },
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: 'var(--brand-primary, #3D7FF9)',
+              accent: 'var(--brand-accent, #27CFA7)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @font-face {
+      font-family: "Hind Siliguri";
+      src: url("{% static 'fonts/HindSiliguri-Regular.ttf' %}") format("truetype");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Hind Siliguri";
+      src: url("{% static 'fonts/HindSiliguri-SemiBold.ttf' %}") format("truetype");
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Hind Siliguri";
+      src: url("{% static 'fonts/HindSiliguri-Bold.ttf' %}") format("truetype");
+      font-weight: 700;
+      font-display: swap;
+    }
+    [x-cloak] { display: none !important; }
+    body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, .card, .table {
+      font-family: "Kalpurush", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+    }
+    .dashboard-body { min-height: calc(100vh - 140px); }
+    /* Override Edmate 3-column table width:33.33% so 5-6 column tables fit cleanly */
+    .table.style-two td { width: auto !important; vertical-align: middle; padding: 14px 16px; }
+    .table.style-two th { vertical-align: middle; white-space: nowrap; padding: 14px 16px; }
+
+    /* Prevent Edmate pixel-gap classes from collapsing Tailwind grid forms */
+    .grid.gap-4 { gap: 1rem !important; }
+    .grid.gap-6 { gap: 1.5rem !important; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem !important; }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem !important; }
+
+    /* Unified Professional Edmate Form Controls (Light & Dark) */
+    .dashboard-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(.bg-transparent),
+    .dashboard-body select,
+    .dashboard-body textarea,
+    .modal-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    .modal-content select,
+    .modal-content textarea {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.55rem 0.875rem;
+      font-size: 0.875rem;
+      background-color: #ffffff;
+      color: #0f172a;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dashboard-body input.bg-transparent {
+      border: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      padding: 0.55rem 0.875rem;
+    }
+    .dashboard-body input:focus,
+    .dashboard-body select:focus,
+    .dashboard-body textarea:focus {
+      outline: none !important;
+      border-color: #3D7FF9 !important;
+      box-shadow: 0 0 0 3px rgba(61, 127, 249, 0.16) !important;
+    }
+    .dashboard-body input.bg-transparent:focus {
+      box-shadow: none !important;
+    }
+    .dashboard-body input[type="file"],
+    .modal-content input[type="file"] {
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.8125rem;
+      background-color: #f8fafc;
+      width: 100%;
+    }
+    .dashboard-body input[type="checkbox"],
+    .dashboard-body input[type="radio"] {
+      accent-color: #3D7FF9;
+      cursor: pointer;
+    }
+    .dashboard-body button:not([class*="border"]) {
+      border: 0;
+    }
+    html.dark .dashboard-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.bg-transparent),
+    html.dark .dashboard-body select,
+    html.dark .dashboard-body textarea {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    /* Dark Mode Overrides for Edmate */
+    html.dark body, html.dark .dashboard-main-wrapper { background-color: #0b1220 !important; color: #f1f5f9 !important; }
+    html.dark .sidebar, html.dark .top-navbar, html.dark .dashboard-footer, html.dark .card {
+      background-color: #111827 !important;
+      border-color: #1f2937 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark .sidebar__logo { background-color: #111827 !important; }
+    html.dark .card-header, html.dark .card-footer { background-color: #111827 !important; border-color: #1f2937 !important; }
+    html.dark .sidebar-menu__link, html.dark .sidebar-submenu__link { color: #cbd5e1 !important; }
+    html.dark .sidebar-menu__item.activePage > .sidebar-menu__link,
+    html.dark .sidebar-menu__link:hover { background-color: #1e293b !important; color: #ffffff !important; }
+    html.dark .table { color: #e2e8f0 !important; }
+    html.dark .table thead th { background-color: #0f172a !important; color: #cbd5e1 !important; border-color: #1f2937 !important; }
+    html.dark .table tbody td { border-color: #1f2937 !important; color: #e2e8f0 !important; }
+    html.dark .form-control, html.dark .form-select {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    html.dark .text-gray-300, html.dark .text-gray-400, html.dark .text-gray-500, html.dark .text-gray-600 {
+      color: #94a3b8 !important;
+    }
+    html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark h5, html.dark h6 { color: #f8fafc !important; }
+    html.dark .bg-main-50 { background-color: #1e293b !important; }
+    html.dark .modal-content { background-color: #111827 !important; color: #f8fafc !important; border-color: #1f2937 !important; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body
+  x-data="{
+    isDark: localStorage.theme === 'dark',
+    sidebarOpen: false,
+    {% block alpine_state %}{% endblock %}
+  }"
+  x-init="if(isDark){ document.documentElement.classList.add('dark'); document.documentElement.setAttribute('data-bs-theme', 'dark'); }"
+>
+
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="loader"></div>
+  </div>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div class="side-overlay" :class="sidebarOpen ? 'show' : ''" @click="sidebarOpen = false"></div>
+
+  <!-- Sidebar -->
+  {% block sidebar %}
+    {% include "includes/edmate_sidebar.html" %}
+  {% endblock %}
+
+  <!-- Main Wrapper -->
+  <div class="dashboard-main-wrapper">
+    {% block navbar %}
+      {% include "includes/edmate_navbar.html" %}
+    {% endblock %}
+
+    <div class="dashboard-body">
+      {% if messages %}
+        <div class="mb-20">
+          {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show rounded-12 py-12 px-16 text-14 fw-medium" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+
+    <div class="dashboard-footer">
+      <div class="flex-between flex-wrap gap-16">
+        <p class="text-gray-300 text-13 fw-normal mb-0">
+          &copy; {% now "Y" %} {% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders{% endif %}, সর্বস্বত্ব সংরক্ষিত
+        </p>
+        <div class="flex-align flex-wrap gap-16">
+          <a href="/" target="_blank" class="text-gray-300 text-13 fw-normal hover-text-main-600">লাইভ ওয়েবসাইট</a>
+          {% if current_tenant and current_tenant.owner == user %}
+            <a href="{% url 'tenants:settings' %}" class="text-gray-300 text-13 fw-normal hover-text-main-600">একাডেমি সেটিংস</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% block modals %}{% endblock %}
+
+  <!-- Edmate Core JS -->
+  <script src="{% static 'edmate/js/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'edmate/js/boostrap.bundle.min.js' %}"></script>
+  <script src="{% static 'edmate/js/phosphor-icon.js' %}"></script>
+  <script src="{% static 'edmate/js/file-upload.js' %}"></script>
+  <script src="{% static 'edmate/js/plyr.js' %}"></script>
+  <script src="{% static 'edmate/js/apexcharts.min.js' %}"></script>
+  <script src="{% static 'edmate/js/calendar.js' %}"></script>
+  <script src="{% static 'edmate/js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
