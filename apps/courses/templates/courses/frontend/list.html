@@ -1,186 +1,250 @@
 {% extends "base.html" %}
 
-{% block title %}{{ current_tenant.name }} - Course Catalog{% endblock %}
+{% block title %}{% if current_tenant %}{{ current_tenant.name }} - {% endif %}সকল কোর্সসমূহ{% endblock %}
 
 {% block content %}
-<div class="py-12 lg:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-  <!-- Academy Header -->
-  <div class="mb-12 border-b border-slate-200 dark:border-slate-800 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 transition-colors">
-    <div>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-3">
-        {% if current_tenant %}Official Academy Portal{% else %}SaaS Coaching Marketplace{% endif %}
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950 pb-14 overflow-x-hidden">
+  <!-- Full-Width Modern Catalog Banner -->
+  <section class="w-full relative overflow-hidden text-white py-8 sm:py-12 border-b border-indigo-900/40" style="background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #065f46 100%);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-emerald-300 border border-white/20">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>{% if current_tenant %}{{ current_tenant.name }} — অফিসিয়াল কোর্স ক্যাটালগ{% else %}SaaS Coaching Marketplace{% endif %}</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          {% if current_tenant %}সকল কোর্সসমূহ{% else %}সকল কোচিং সেন্টার ও জনপ্রিয় কোর্সসমূহ{% endif %}
+        </h1>
+        <p class="text-sm sm:text-base text-slate-200 font-medium">
+          {% if current_tenant %}{{ current_tenant.branding.tagline|default:"অভিজ্ঞ মেন্টর ও পূর্ণাঙ্গ সিলেবাসের মাধ্যমে আপনার প্রস্তুতিকে এগিয়ে নিন।" }}{% else %}আমাদের প্ল্যাটফর্মের একাডেমিগুলোর টপ কোর্সগুলো দেখুন এবং সরাসরি এনরোল করুন।{% endif %}
+        </p>
       </div>
-      <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        {% if current_tenant %}{{ current_tenant.name }}{% else %}সকল কোচিং সেন্টার ও জনপ্রিয় কোর্সসমূহ{% endif %}
-      </h1>
-      <p class="mt-3 text-slate-600 dark:text-slate-400 max-w-2xl text-base">
-        {% if current_tenant %}{{ current_tenant.branding.tagline|default:"Explore our curated courses designed for practical mastery." }}{% else %}আমাদের প্ল্যাটফর্ম ব্যবহারকারী কোচিং সেন্টার ও একাডেমিগুলোর টপ কোর্সগুলো দেখুন এবং সরাসরি তাদের ওয়েবসাইটে ভিজিট করুন।{% endif %}
-      </p>
-    </div>
 
-    {% if user.is_authenticated and current_tenant.owner == user or user.is_authenticated and user.is_superuser %}
-      <div>
-        <a
-          href="/dashboard/"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-brand-primary text-white hover:opacity-90 transition-all shadow-md shadow-brand-primary/20"
-        >
-          <span> স্টুডিও ড্যাশবোর্ড →</span>
-        </a>
-      </div>
-    {% endif %}
-  </div>
-
-  {% if not current_tenant and showcase_academies %}
-    <!-- Active Coaching Centers / Academy Accounts -->
-    <div class="mb-12">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">আমাদের প্ল্যাটফর্মে পরিচালিত কোচিং সেন্টারসমূহ</h2>
-        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">{{ showcase_academies|length }}টি একাডেমি</span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {% for ac in showcase_academies %}
+      {% if user.is_authenticated and current_tenant.owner == user or user.is_authenticated and user.is_superuser %}
+        <div class="shrink-0">
           <a
-            href="{{ ac.external_url }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 hover:border-emerald-500/50 hover:shadow-md transition-all flex items-center gap-3 group"
+            href="/dashboard/"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition-all shadow-md"
           >
-            <div class="w-11 h-11 rounded-lg bg-emerald-600 text-white font-black text-base flex items-center justify-center shrink-0">
-              {{ ac.name|slice:":1"|upper }}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="font-extrabold text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate">{{ ac.name }}</div>
-              <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">{{ ac.subdomain_host }}</div>
-              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{{ ac.course_count }}টি কোর্স • ভিজিট করুন →</div>
-            </div>
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>স্টুডিও ড্যাশবোর্ড →</span>
           </a>
-        {% endfor %}
-      </div>
-    </div>
-  {% endif %}
-
-  <!-- Course Grid -->
-  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-    {% for course in courses %}
-      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col group shadow-sm hover:shadow-md">
-        <!-- Thumbnail / Banner -->
-        <div class="h-48 bg-emerald-50/70 dark:bg-slate-800 relative overflow-hidden flex items-center justify-center border-b border-slate-100 dark:border-slate-800">
-          {% if course.thumbnail %}
-            <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-          {% else %}
-            <div class="w-16 h-16 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            </div>
-          {% endif %}
-          <div class="absolute top-3 right-3">
-            {% if course.is_free %}
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                FREE
-              </span>
-            {% else %}
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/90 dark:bg-slate-900/80 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 shadow-sm">
-                ৳{{ course.price }}
-              </span>
-            {% endif %}
-          </div>
         </div>
-
-        <!-- Content -->
-        <div class="p-6 flex-1 flex flex-col justify-between">
-          <div>
-            {% if not current_tenant and course.tenant %}
-              <div class="mb-2">
-                <a
-                  href="{{ course.external_academy_url }}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-slate-700 transition-colors"
-                >
-                  <span>{{ course.tenant.name }}</span>
-                  <span class="text-[10px]">↗</span>
-                </a>
-              </div>
-            {% endif %}
-            <div class="text-xs font-mono text-slate-500 mb-1">
-              Instructor: {{ course.instructor.get_full_name|default:course.instructor.email }}
-            </div>
-            <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-brand-primary transition-colors line-clamp-1 mb-2">
-              <a href="{% if not current_tenant and course.external_course_url %}{{ course.external_course_url }}{% else %}{% url 'courses:detail' course.slug %}{% endif %}" {% if not current_tenant and course.external_course_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                {{ course.title }}
-              </a>
-            </h2>
-            <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
-              {{ course.description|default:"No description provided yet." }}
-            </p>
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
-            <span class="text-xs text-slate-500">
-              {{ course.modules.count }} Modules
-            </span>
-            {% if course.id in enrolled_course_ids %}
-              <a
-                href="{% if course.first_lesson %}{% url 'courses:player' course.slug course.first_lesson.slug %}{% else %}{% url 'courses:detail' course.slug %}{% endif %}"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-md hover:opacity-90 transition-all"
-              >
-                <span>▶ ক্লাসে যান</span>
-              </a>
-            {% else %}
-              <a
-                href="{% if not current_tenant and course.external_course_url %}{{ course.external_course_url }}{% else %}{% url 'courses:detail' course.slug %}{% endif %}"
-                {% if not current_tenant and course.external_course_url %}target="_blank" rel="noopener noreferrer"{% endif %}
-                class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:opacity-80 transition-colors"
-              >
-                {% if not current_tenant %}একাডেমিতে দেখুন →{% else %}Explore Course →{% endif %}
-              </a>
-            {% endif %}
-          </div>
-        </div>
-      </div>
-    {% empty %}
-      <div class="sm:col-span-3 rounded-lg border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-12 text-center text-slate-500 shadow-sm">
-        <p class="text-sm font-bold text-slate-700 dark:text-slate-300">এখনো কোনো কোর্স যুক্ত করা হয়নি।</p>
-        <p class="text-xs mt-1 text-slate-500">নতুন কোর্স ও আপডেটের জন্য অনুগ্রহ করে অপেক্ষা করুন।</p>
-      </div>
-    {% endfor %}
-  </div>
-
-  {% if page_obj.has_other_pages %}
-    <!-- Pagination (9 courses per page) -->
-    <nav aria-label="Course pagination" class="mt-12 flex flex-wrap items-center justify-center gap-2">
-      {% if page_obj.has_previous %}
-        <a
-          href="?page={{ page_obj.previous_page_number }}"
-          class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition-colors"
-        >
-          ← পূর্ববর্তী
-        </a>
       {% endif %}
+    </div>
+  </section>
 
-      {% for num in page_obj.paginator.page_range %}
-        {% if page_obj.number == num %}
-          <span class="px-3.5 py-2 rounded-lg bg-brand-primary text-white text-xs font-black shadow-sm">
-            {{ num }}
-          </span>
-        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-          <a
-            href="?page={{ num }}"
-            class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition-colors"
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-8">
+    <!-- Filter & Search Bar -->
+    <form method="GET" class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if sort_by %}sort={{ sort_by }}{% endif %}"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if price_filter == 'all' or not price_filter %}bg-emerald-600 text-white shadow-sm{% else %}bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200{% endif %}"
+        >
+          সকল কোর্স
+        </a>
+        <a
+          href="?price=free{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if price_filter == 'free' %}bg-emerald-600 text-white shadow-sm{% else %}bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200{% endif %}"
+        >
+          ফ্রি কোর্স
+        </a>
+        <a
+          href="?price=paid{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if price_filter == 'paid' %}bg-emerald-600 text-white shadow-sm{% else %}bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200{% endif %}"
+        >
+          পেইড কোর্স
+        </a>
+      </div>
+
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto">
+        <input type="hidden" name="price" value="{{ price_filter|default:'all' }}">
+        <select
+          name="sort"
+          onchange="this.form.submit()"
+          class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        >
+          <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>সর্বশেষ কোর্স</option>
+          <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>সর্বাধিক শিক্ষার্থী</option>
+          <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>কম মূল্য আগে</option>
+        </select>
+
+        <div class="relative flex-1 sm:w-64">
+          <input
+            type="text"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="কোর্স খুঁজুন..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
           >
-            {{ num }}
+        </div>
+
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all shrink-0">
+          খুঁজুন
+        </button>
+
+        {% if search_query or price_filter != 'all' %}
+          <a href="{% url 'courses' %}" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold shrink-0">
+            রিসেট
           </a>
         {% endif %}
-      {% endfor %}
+      </div>
+    </form>
 
-      {% if page_obj.has_next %}
-        <a
-          href="?page={{ page_obj.next_page_number }}"
-          class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition-colors"
-        >
-          পরবর্তী →
-        </a>
-      {% endif %}
-    </nav>
-  {% endif %}
+    {% if not current_tenant and showcase_academies %}
+      <!-- Active Coaching Centers / Academy Accounts -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">আমাদের প্ল্যাটফর্মে পরিচালিত কোচিং সেন্টারসমূহ</h2>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">{{ showcase_academies|length }}টি একাডেমি</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {% for ac in showcase_academies %}
+            <a
+              href="{{ ac.external_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/50 hover:shadow-md transition-all flex items-center gap-3 group"
+            >
+              <div class="w-11 h-11 rounded-lg bg-emerald-600 text-white font-black text-base flex items-center justify-center shrink-0">
+                {{ ac.name|slice:":1"|upper }}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate">{{ ac.name }}</div>
+                <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">{{ ac.subdomain_host }}</div>
+                <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{{ ac.course_count }}টি কোর্স • ভিজিট করুন →</div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- 5-Column Course Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+      {% for course in courses %}
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/90 overflow-hidden hover:border-emerald-500/50 hover:shadow-md transition-all duration-300 flex flex-col group min-w-0">
+          <!-- 1:1 Thumbnail -->
+          <div class="aspect-square w-full bg-slate-900 keep-dark relative overflow-hidden flex items-center justify-center">
+            {% if course.thumbnail %}
+              <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
+            {% else %}
+              <div class="text-center p-4">
+                <i class="fa-solid fa-book-open text-3xl text-emerald-400 mb-2 block"></i>
+                <span class="text-xs font-bold text-emerald-300">{{ course.title|truncatechars:25 }}</span>
+              </div>
+            {% endif %}
+
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-500 text-slate-950 shadow-md">
+                {% if course.intro_video_url %}ভিডিও কোর্স{% else %}লাইভ ব্যাচ{% endif %}
+              </span>
+            </div>
+
+            <div class="absolute top-3 right-3">
+              {% if course.is_free %}
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500 text-white shadow-md">ফ্রি</span>
+              {% else %}
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 shadow-md">
+                  ৳{{ course.price }}
+                </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-4 min-w-0">
+            <div class="min-w-0">
+              {% if not current_tenant and course.tenant %}
+                <div class="mb-1.5">
+                  <a href="{{ course.external_academy_url }}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                    {{ course.tenant.name }} ↗
+                  </a>
+                </div>
+              {% endif %}
+              <div class="text-[13px] font-semibold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-1.5">
+                <i class="fa-solid fa-users"></i>
+                <span>{{ course.enrollments.count }} শিক্ষার্থী অনলাইন</span>
+              </div>
+              <h2 class="text-[18px] font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug break-words">
+                <a href="{% if not current_tenant and course.external_course_url %}{{ course.external_course_url }}{% else %}{% url 'courses:detail' course.slug %}{% endif %}" {% if not current_tenant and course.external_course_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                  {{ course.title }}
+                </a>
+              </h2>
+              <p class="text-[14px] font-semibold text-black dark:text-slate-200 line-clamp-2 mt-1.5 leading-relaxed break-words">
+                {{ course.description|default:"সম্পূর্ণ সিলেবাস কভার, প্র্যাকটিস এক্সাম ও লেকচার শিটসহ পূর্ণাঙ্গ ব্যাচ।" }}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-700/80 flex items-center justify-between gap-2">
+              <div class="text-base font-extrabold text-slate-900 dark:text-white">
+                {% if course.is_free %}ফ্রি{% else %}৳{{ course.price }}{% endif %}
+              </div>
+              {% if course.id in enrolled_course_ids %}
+                <a
+                  href="{% if course.first_lesson %}{% url 'courses:player' course.slug course.first_lesson.slug %}{% else %}{% url 'courses:detail' course.slug %}{% endif %}"
+                  class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-400 hover:opacity-95 text-slate-950 shadow-sm transition-all flex items-center gap-1"
+                >
+                  <span>▶ ক্লাসে যান</span>
+                </a>
+              {% else %}
+                <a
+                  href="{% if not current_tenant and course.external_course_url %}{{ course.external_course_url }}{% else %}{% url 'courses:detail' course.slug %}{% endif %}"
+                  {% if not current_tenant and course.external_course_url %}target="_blank" rel="noopener noreferrer"{% endif %}
+                  class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all flex items-center gap-1"
+                >
+                  <span>বিস্তারিত ও ভর্তি</span>
+                  <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/40 p-12 text-center text-slate-500 shadow-sm">
+          <p class="text-base font-bold text-slate-700 dark:text-slate-300">কোনো কোর্স পাওয়া যায়নি।</p>
+          <p class="text-xs mt-1 text-slate-500">অন্য ফিল্টার বা সার্চ দিয়ে চেষ্টা করুন।</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav aria-label="Course pagination" class="pt-4 flex flex-wrap items-center justify-center gap-2">
+        {% if page_obj.has_previous %}
+          <a
+            href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if price_filter %}&price={{ price_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+            class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 text-xs font-bold transition-colors"
+          >
+            ← পূর্ববর্তী
+          </a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <span class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black shadow-sm">
+              {{ num }}
+            </span>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <a
+              href="?page={{ num }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if price_filter %}&price={{ price_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 text-xs font-bold transition-colors"
+            >
+              {{ num }}
+            </a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a
+            href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if price_filter %}&price={{ price_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+            class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 text-xs font-bold transition-colors"
+          >
+            পরবর্তী →
+          </a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

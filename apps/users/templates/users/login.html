@@ -178,9 +178,14 @@
 
       <!-- Password Field with Show/Hide Toggle -->
       <div class="space-y-1">
-        <label for="password" class="block font-bold text-slate-700 dark:text-slate-300">
-          <span x-text="mode === 'login' ? 'অ্যাকাউন্ট পাসওয়ার্ড *' : 'পাসওয়ার্ড সেট করুন *'"></span>
-        </label>
+        <div class="flex items-center justify-between gap-2">
+          <label for="password" class="block font-bold text-slate-700 dark:text-slate-300">
+            <span x-text="mode === 'login' ? 'অ্যাকাউন্ট পাসওয়ার্ড *' : 'পাসওয়ার্ড সেট করুন *'"></span>
+          </label>
+          <a x-show="mode === 'login'" href="{% url 'users:password_reset' %}" class="text-[11px] font-bold text-brand-primary hover:underline">
+            পাসওয়ার্ড ভুলে গেছেন?
+          </a>
+        </div>
         <div class="relative">
           <input
             id="password"

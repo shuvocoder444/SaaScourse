@@ -10,11 +10,14 @@
   </button>
 
   <!-- Academy / Brand Logo -->
-  <a href="/dashboard/?tab=overview" class="sidebar__logo text-center p-20 position-sticky inset-block-start-0 bg-white w-100 z-1 pb-10 d-flex align-items-center justify-content-center gap-8">
+  <a href="/dashboard/?tab=overview" class="sidebar__logo text-center p-20 position-sticky inset-block-start-0 bg-white w-100 z-1 pb-10 d-flex align-items-center justify-content-center gap-8 text-decoration-none">
     {% if current_tenant and current_tenant.get_logo_url %}
       <img src="{{ current_tenant.get_logo_url }}" alt="{{ current_tenant.name }}" style="max-height: 40px; object-fit: contain;">
     {% else %}
-      <img src="{% static 'edmate/images/logo/logo.png' %}" alt="{{ current_tenant.name|default:'Academy' }}" style="max-height: 36px; object-fit: contain;">
+      <span class="w-36 h-36 rounded-circle bg-main-600 text-white flex-center text-lg flex-shrink-0">
+        <i class="ph-fill ph-graduation-cap"></i>
+      </span>
+      <span class="fw-bold text-16 text-gray-900 text-truncate" style="max-width: 150px; color: #0f172a;">{{ current_tenant.name|default:"একাডেমি" }}</span>
     {% endif %}
   </a>
 
@@ -127,29 +130,76 @@
           </ul>
         </li>
 
-        <!-- Section: Settings & Team -->
+        <!-- Section: Design & Storefront -->
         <li class="sidebar-menu__item">
-          <span class="text-gray-300 text-12 px-20 pt-16 pb-4 fw-semibold border-top border-gray-100 d-block text-uppercase">সেটিংস ও টিম</span>
+          <span class="text-gray-300 text-12 px-20 pt-16 pb-4 fw-semibold border-top border-gray-100 d-block text-uppercase">ডিজাইন ও স্টোরফ্রন্ট</span>
+        </li>
+
+        <li class="sidebar-menu__item has-dropdown {% if '/tenants/settings/' in request.path and request.GET.tab != 'sms' and request.GET.tab != 'payment' and request.GET.tab != 'subscription' and request.GET.tab != 'backup' %}activePage open{% endif %}">
+          <a href="javascript:void(0)" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-paint-brush"></i></span>
+            <span class="text">হোমপেজ ও ডিজাইন</span>
+          </a>
+          <ul class="sidebar-submenu">
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'template' %}activePage{% endif %}">
+              <a href="{% url 'tenants:settings' %}?tab=template" class="sidebar-submenu__link">ল্যান্ডিং পেজ ও হোম এডিট</a>
+            </li>
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'branding' %}activePage{% endif %}">
+              <a href="{% url 'tenants:settings' %}?tab=branding" class="sidebar-submenu__link">লোগো, ব্যানার ও কালার</a>
+            </li>
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'header_footer' %}activePage{% endif %}">
+              <a href="{% url 'tenants:settings' %}?tab=header_footer" class="sidebar-submenu__link">হেডার ও ফুটার ডিজাইন</a>
+            </li>
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'navigation' %}activePage{% endif %}">
+              <a href="{% url 'tenants:settings' %}?tab=navigation" class="sidebar-submenu__link">কাস্টম মেনু বিল্ডার</a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Section: Settings & Billing -->
+        <li class="sidebar-menu__item">
+          <span class="text-gray-300 text-12 px-20 pt-16 pb-4 fw-semibold border-top border-gray-100 d-block text-uppercase">সেটিংস ও বিলিং</span>
         </li>
 
         <li class="sidebar-menu__item {% if request.GET.tab == 'staff' %}activePage{% endif %}">
           <a href="/dashboard/?tab=staff" class="sidebar-menu__link">
             <span class="icon"><i class="ph ph-shield-check"></i></span>
-            <span class="text">টিম ও রোল (RBAC)</span>
-          </a>
-        </li>
-
-        <li class="sidebar-menu__item {% if '/tenants/settings/' in request.path %}activePage{% endif %}">
-          <a href="{% url 'tenants:settings' %}" class="sidebar-menu__link">
-            <span class="icon"><i class="ph ph-paint-brush"></i></span>
-            <span class="text">ডিজাইন ও একাডেমি সেটিংস</span>
+            <span class="text">টিম ও রোল পারমিশন</span>
           </a>
         </li>
 
         <li class="sidebar-menu__item {% if request.GET.tab == 'domain' %}activePage{% endif %}">
           <a href="/dashboard/?tab=domain" class="sidebar-menu__link">
             <span class="icon"><i class="ph ph-globe"></i></span>
-            <span class="text">ডোমেন ও ওয়েব এড্রেস</span>
+            <span class="text">কাস্টম ডোমেন ও SSL</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'sms' %}activePage{% endif %}">
+          <a href="{% url 'tenants:settings' %}?tab=sms" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-chat-dots"></i></span>
+            <span class="text">SMS গেটওয়ে সেটিংস</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'payment' %}activePage{% endif %}">
+          <a href="{% url 'tenants:settings' %}?tab=payment" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-credit-card"></i></span>
+            <span class="text">পেমেন্ট গেটওয়ে সেটিংস</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'subscription' %}activePage{% endif %}">
+          <a href="{% url 'tenants:settings' %}?tab=subscription" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-crown"></i></span>
+            <span class="text">প্ল্যান ও সাবস্ক্রিপশন</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'backup' %}activePage{% endif %}">
+          <a href="{% url 'tenants:settings' %}?tab=backup" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-database"></i></span>
+            <span class="text">ডাটা ব্যাকআপ ও রিস্টোর</span>
           </a>
         </li>
       </ul>

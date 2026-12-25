@@ -77,15 +77,15 @@
                 অনলাইন কোর্স, পরীক্ষা, লাইভ ক্লাস ও শিক্ষার্থীদের অগ্রগতি এক জায়গা থেকেই পরিচালনা করুন।
               </p>
               <div class="d-flex flex-wrap gap-8">
-                <button type="button" @click="createCourseModalOpen = true" class="btn bg-white text-main-600 fw-semibold rounded-pill py-8 px-16 text-13 border-0">
+                <a href="/dashboard/?tab=courses" class="btn bg-white text-main-600 fw-semibold rounded-pill py-8 px-16 text-13 border-0 text-decoration-none">
                   <i class="ph ph-plus me-4"></i> নতুন কোর্স তৈরি
-                </button>
-                <button type="button" @click="scheduleLiveModalOpen = true" class="btn bg-main-800 text-white fw-semibold rounded-pill py-8 px-16 text-13 border border-white border-opacity-25">
+                </a>
+                <a href="/dashboard/?tab=live" class="btn bg-main-800 text-white fw-semibold rounded-pill py-8 px-16 text-13 border border-white border-opacity-25 text-decoration-none">
                   <i class="ph ph-video-camera me-4"></i> লাইভ শিডিউল
-                </button>
-                <button type="button" @click="addTransactionModalOpen = true" class="btn fw-semibold rounded-pill py-8 px-16 text-13" style="background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.35);">
+                </a>
+                <a href="/dashboard/?tab=finance" class="btn fw-semibold rounded-pill py-8 px-16 text-13 text-decoration-none" style="background: rgba(255,255,255,0.22); color: #ffffff; border: 1px solid rgba(255,255,255,0.45);">
                   <i class="ph ph-wallet me-4"></i> আয়/ব্যয় এন্ট্রি
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -386,7 +386,7 @@
             }
             new ApexCharts(chartEl, {
               series: [{ name: 'এনরোলমেন্ট', data: courseCounts }],
-              chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'Kalpurush, Hind Siliguri, sans-serif' },
+              chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'Hind Siliguri, sans-serif' },
               plotOptions: { bar: { borderRadius: 8, columnWidth: '45%' } },
               colors: ['#3D7FF9'],
               dataLabels: { enabled: true },
@@ -1437,7 +1437,7 @@
             <i class="ph-fill ph-shield-check"></i>
           </span>
           <div>
-            <h4 class="mb-0 text-gray-900">টিম ও রোল পারমিশন (RBAC)</h4>
+            <h4 class="mb-0 text-gray-900">টিম ও রোল পারমিশন</h4>
           </div>
         </div>
       </div>

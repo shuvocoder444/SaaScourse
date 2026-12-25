@@ -80,8 +80,7 @@
 
   <!-- Locally hosted icon font fallback for legacy icon classes -->
   <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
-  <!-- Kalpurush Webfont (with self-hosted Hind Siliguri fallback in app.css for all Bangla & English PCs) -->
-  <link rel="stylesheet" href="https://fonts.maateen.me/kalpurush/font.css">
+  <!-- Self-hosted Hind Siliguri Webfont for all Bangla & English PCs -->
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -92,8 +91,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Kalpurush"', '"Hind Siliguri"', 'system-ui', '-apple-system', '"Segoe UI"', 'Arial', 'sans-serif'],
-            mono: ['"Kalpurush"', '"Hind Siliguri"', 'Consolas', '"Courier New"', 'monospace'],
+            sans: ['"Hind Siliguri"', 'system-ui', '-apple-system', '"Segoe UI"', 'Arial', 'sans-serif'],
+            mono: ['"Hind Siliguri"', 'Consolas', '"Courier New"', 'monospace'],
           },
           colors: {
             brand: {

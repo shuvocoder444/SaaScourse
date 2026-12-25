@@ -2,21 +2,20 @@
 <section id="mcq-tests" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
   <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 border-b border-slate-200 dark:border-slate-800 pb-4">
     <div>
-      <h2 class="text-xs font-bold tracking-widest text-emerald-600 dark:text-emerald-400 uppercase mb-1">অনলাইন পরীক্ষা ও মূল্যায়ন</h2>
       <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">MCQ ও মডেল টেস্টসমূহ</h3>
     </div>
-    <a href="/dashboard/?tab=exams" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline mt-2 sm:mt-0 flex items-center gap-1">
+    <a href="{% url 'mcq_list' %}" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline mt-2 sm:mt-0 flex items-center gap-1">
       <span>সকল পরীক্ষা দেখুন</span>
       <i class="fa-solid fa-arrow-right text-[10px]"></i>
     </a>
   </div>
 
-  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  <div class="flex overflow-x-auto snap-x snap-mandatory scroll-pl-4 gap-3.5 pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-5 no-scrollbar">
     {% for grp in frontend_exam_groups %}
-      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/90 overflow-hidden hover:border-emerald-500/50 hover:shadow-sm transition-all duration-300 flex flex-col group">
-        <div class="h-44 bg-slate-800 keep-dark relative overflow-hidden flex items-center justify-center">
+      <div class="w-[62vw] max-w-[260px] sm:w-auto sm:max-w-none snap-start shrink-0 min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/90 overflow-hidden hover:border-emerald-500/50 hover:shadow-sm transition-all duration-300 flex flex-col group">
+        <div class="aspect-square w-full bg-slate-900 keep-dark relative overflow-hidden flex items-center justify-center">
           {% if grp.get_thumbnail_url %}
-            <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
           {% else %}
             <div class="text-center p-4 space-y-2">
               <i class="fa-solid fa-layer-group text-3xl text-emerald-400"></i>
@@ -24,7 +23,7 @@
             </div>
           {% endif %}
           <div class="absolute top-3 left-3">
-            <span class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-amber-500 text-slate-950 shadow-md">MCQ গ্রুপ</span>
+            <span class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-amber-500 text-slate-950 shadow-md">{% if grp.category %}{{ grp.category.name }}{% else %}MCQ গ্রুপ{% endif %}</span>
           </div>
           <div class="absolute top-3 right-3">
             {% if grp.is_free %}
@@ -34,15 +33,15 @@
             {% endif %}
           </div>
         </div>
-        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-          <div>
-            <div class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mb-1">
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4 min-w-0">
+          <div class="min-w-0">
+            <div class="text-[13px] font-semibold text-emerald-600 dark:text-emerald-400 mb-1.5">
               <i class="fa-solid fa-list-check mr-1"></i>{{ grp.exams.count }}টি পরীক্ষা
             </div>
-            <h4 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug">
+            <h4 class="text-[18px] font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug break-words">
               <a href="/exams/groups/{{ grp.slug }}/">{{ grp.title }}</a>
             </h4>
-            <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mt-1.5 leading-relaxed">
+            <p class="text-[14px] font-semibold text-black dark:text-slate-200 line-clamp-2 mt-1.5 leading-relaxed break-words">
               {{ grp.description|default:"বিষয়ভিত্তিক মডেল টেস্ট, লাইভ র্যাংক ও বিস্তারিত সল্যুশন।" }}
             </p>
           </div>
@@ -60,10 +59,10 @@
     {% endfor %}
 
     {% for ex in frontend_single_exams %}
-      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/90 overflow-hidden hover:border-emerald-500/50 hover:shadow-sm transition-all duration-300 flex flex-col group">
-        <div class="h-44 bg-slate-800 keep-dark relative overflow-hidden flex items-center justify-center">
+      <div class="w-[62vw] max-w-[260px] sm:w-auto sm:max-w-none snap-start shrink-0 min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/90 overflow-hidden hover:border-emerald-500/50 hover:shadow-sm transition-all duration-300 flex flex-col group">
+        <div class="aspect-square w-full bg-slate-900 keep-dark relative overflow-hidden flex items-center justify-center">
           {% if ex.get_thumbnail_url %}
-            <img src="{{ ex.get_thumbnail_url }}" alt="{{ ex.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            <img src="{{ ex.get_thumbnail_url }}" alt="{{ ex.title }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
           {% else %}
             <div class="text-center p-4 space-y-2">
               <i class="fa-solid fa-file-pen text-3xl text-emerald-400"></i>
@@ -81,15 +80,15 @@
             {% endif %}
           </div>
         </div>
-        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-          <div>
-            <div class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mb-1">
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4 min-w-0">
+          <div class="min-w-0">
+            <div class="text-[13px] font-semibold text-emerald-600 dark:text-emerald-400 mb-1.5">
               <i class="fa-solid fa-clock mr-1"></i>{{ ex.duration_minutes }} মিনিট • {{ ex.questions_count }} প্রশ্ন
             </div>
-            <h4 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug">
+            <h4 class="text-[18px] font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug break-words">
               <a href="{{ ex.get_absolute_url }}">{{ ex.title }}</a>
             </h4>
-            <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mt-1.5 leading-relaxed">
+            <p class="text-[14px] font-semibold text-black dark:text-slate-200 line-clamp-2 mt-1.5 leading-relaxed break-words">
               {{ ex.description|default:"টাইমার ও নেগেটিভ মার্কিংসহ অনলাইন MCQ পরীক্ষা।" }}
             </p>
           </div>

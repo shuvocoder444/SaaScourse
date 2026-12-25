@@ -3,21 +3,21 @@
 
   <!-- 1. Top Announcement & Hotline Bar -->
   {% if current_tenant and current_tenant.branding.show_header_notice != False %}
-    <div class="bg-emerald-700 dark:bg-slate-900 text-white text-xs py-1.5 px-4 sm:px-6 lg:px-8 shadow-inner">
+    <div class="bg-emerald-700 dark:bg-slate-900 text-white text-[13px] py-1.5 px-4 sm:px-6 lg:px-8 shadow-inner">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
 
         <!-- Left: Dynamic Notice / Announcement -->
         <div class="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
-          <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-400 text-slate-950 uppercase tracking-wide">
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-extrabold bg-amber-400 text-slate-950 uppercase tracking-wide">
             নোটিশ
           </span>
-          <span class="font-medium text-emerald-50 text-[11px] sm:text-xs">
+          <span class="font-medium text-emerald-50 text-[13px]">
             {{ current_tenant.branding.notice_text|default:" ভর্তি চলছে! লাইভ ক্লাসের নতুন ব্যাচে যুক্ত হতে আজই এনরোল করুন।" }}
           </span>
         </div>
 
         <!-- Right: Support Hotline & Quick Links -->
-        <div class="flex items-center gap-4 text-xs text-white font-semibold flex-shrink-0">
+        <div class="flex items-center gap-4 text-[13px] text-white font-semibold flex-shrink-0">
           {% if current_tenant.branding.contact_phone %}
             <a href="tel:{{ current_tenant.branding.contact_phone }}" class="flex items-center gap-1 hover:text-white font-bold transition-colors">
               <span> হেল্পলাইন:</span>
@@ -38,16 +38,16 @@
 
   <!-- 2. Main Navigation Bar -->
   <div class=" bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors header-nav-container">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
 
       <!-- Brand Logo / Name -->
-      <div class="flex items-center gap-3">
-        <a href="{% url 'home' %}" class="flex items-center gap-2.5 group">
+      <div class="flex items-center shrink-0">
+        <a href="{% url 'home' %}" class="flex items-center gap-2 group">
           {% if current_tenant and current_tenant.get_logo_url %}
             <img
               src="{{ current_tenant.get_logo_url }}"
               alt="{{ current_tenant.name }}"
-              class="h-10 sm:h-11 max-w-[170px] object-contain bg-transparent group-hover:scale-105 transition-transform"
+              class="h-12 sm:h-14 w-auto max-w-[180px] object-contain object-left bg-transparent group-hover:scale-105 transition-transform"
             >
           {% else %}
             <div class="w-10 h-10 rounded-xl bg-brand-primary flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
@@ -76,7 +76,7 @@
             <a
               href="{{ item.url }}"
               {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
-              class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all"
+              class="px-3.5 py-2 rounded-xl text-[15px] font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all"
             >
               {{ item.title }}
             </a>
@@ -84,41 +84,41 @@
         </nav>
       {% else %}
         <nav class="hidden lg:flex items-center gap-1.5">
-          <a href="{% url 'home' %}" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+          <a href="{% url 'home' %}" class="px-3.5 py-2 rounded-xl text-[15px] font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
             হোম
           </a>
-          <a href="/#features" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+          <a href="/#features" class="px-3.5 py-2 rounded-xl text-[15px] font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
             ফিচারসমূহ
           </a>
-          <a href="/#pricing" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+          <a href="/#pricing" class="px-3.5 py-2 rounded-xl text-[15px] font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
             প্রাইসিং
           </a>
-          <a href="/#showcase" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+          <a href="/#showcase" class="px-3.5 py-2 rounded-xl text-[15px] font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
             কোচিং ডেমো
           </a>
-          <a href="{% url 'signup' %}" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
+          <a href="{% url 'signup' %}" class="px-3.5 py-2 rounded-xl text-[15px] font-bold text-slate-800 dark:text-slate-100 hover:text-brand-primary dark:hover:text-emerald-400 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-all">
             ফ্রি ট্রায়াল
           </a>
         </nav>
       {% endif %}
 
       <!-- Right Action Items & Theme Switcher -->
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         {% if user.is_authenticated %}
-          <!-- Compact Dashboard Dropdown & Dark Mode Group -->
-          <div class="flex items-center p-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 shadow-sm gap-1 ">
+          <!-- Separate Dashboard Dropdown & Light/Dark Mode Buttons (No heavy background) -->
+          <div class="flex items-center gap-2">
 
             <!-- 1. ড্যাশবোর্ড ড্রপডাউন বাটন -->
             <div class="relative" x-data="{ userMenuOpen: false }" @click.outside="userMenuOpen = false">
               <button
                 type="button"
                 @click="userMenuOpen = !userMenuOpen"
-                class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-black bg-brand-primary text-white hover:opacity-95 shadow-sm shadow-brand-primary/20 transition-all cursor-pointer"
+                class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-sm sm:text-[15px] font-bold bg-transparent border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-500 dark:hover:border-slate-500 transition-all cursor-pointer"
                 title="অ্যাকাউন্ট মেনু"
               >
-                <i class="fa-solid fa-chart-pie text-xs"></i>
+                <i class="fa-solid fa-chart-pie text-sm"></i>
                 <span>ড্যাশবোর্ড</span>
-                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" :class="userMenuOpen ? 'rotate-180' : ''"></i>
+                <i class="fa-solid fa-chevron-down text-[11px] transition-transform duration-200" :class="userMenuOpen ? 'rotate-180' : ''"></i>
               </button>
 
               <!-- Dropdown Menu under Dashboard Button -->
@@ -131,52 +131,52 @@
                 x-transition:leave="transition ease-in duration-100"
                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                 x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                class="absolute right-0 mt-2 w-48 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm py-1 z-50 text-xs font-bold divide-y divide-slate-100 dark:divide-slate-800"
+                class="absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg py-1.5 z-50 text-[15px] font-semibold divide-y divide-slate-100 dark:divide-slate-800"
               >
                 <!-- Navigation Links List -->
                 <div class="py-1">
-                  <!-- 1. ড্যাশবোর্ড (Dashboard) -->
+                  <!-- 1. ড্যাশবোর্ড -->
                   <a
                     href="{% url 'dashboard' %}"
-                    class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors"
+                    class="flex items-center gap-2.5 px-4 py-2 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors"
                   >
                     <i class="fa-solid fa-chart-pie w-4 text-center text-emerald-600 dark:text-emerald-400"></i>
-                    <span>ড্যাশবোর্ড (Dashboard)</span>
+                    <span>ড্যাশবোর্ড</span>
                   </a>
 
-                  <!-- 2. মাই একাউন্ট (My Account) -->
+                  <!-- 2. মাই একাউন্ট -->
                   <a
                     href="{% url 'dashboard' %}?tab=profile"
-                    class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors"
+                    class="flex items-center gap-2.5 px-4 py-2 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors"
                   >
                     <i class="fa-solid fa-user-gear w-4 text-center text-blue-500"></i>
-                    <span>মাই একাউন্ট (My Account)</span>
+                    <span>মাই একাউন্ট</span>
                   </a>
 
-                  <!-- 3. পরীক্ষা (Exam) -->
+                  <!-- 3. পরীক্ষা -->
                   <a
                     href="{% if current_tenant and current_tenant.owner == user or user.is_superuser %}{% url 'courses:manage_exams' %}{% else %}{% url 'dashboard' %}?tab=results{% endif %}"
-                    class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors"
+                    class="flex items-center gap-2.5 px-4 py-2 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-primary dark:hover:text-emerald-400 transition-colors"
                   >
                     <i class="fa-solid fa-file-pen w-4 text-center text-amber-500"></i>
-                    <span>পরীক্ষা (Exam)</span>
+                    <span>পরীক্ষা</span>
                   </a>
                 </div>
 
-                <!-- 4. লগআউট (Logout) -->
+                <!-- 4. লগআউট -->
                 <div class="pt-1">
                   <a
                     href="{% url 'users:logout' %}"
-                    class="flex items-center gap-2.5 px-3.5 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors font-bold"
+                    class="flex items-center gap-2.5 px-4 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors font-bold"
                   >
                     <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
-                    <span>লগআউট (Logout)</span>
+                    <span>লগআউট</span>
                   </a>
                 </div>
               </div>
             </div>
 
-            <!-- 2. Dark Mode Toggle (Compact, Right Beside Dashboard) -->
+            <!-- 2. Separate Light / Dark Mode Toggle -->
             <button
               type="button"
               @click="
@@ -189,7 +189,7 @@
                   localStorage.theme = 'light';
                 }
               "
-              class="p-1.5 sm:p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-amber-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-all flex items-center justify-center cursor-pointer"
+              class="w-9 h-9 rounded-full bg-transparent border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center justify-center cursor-pointer"
               title="থিম পরিবর্তন করুন"
               aria-label="Theme toggle"
             >
@@ -198,12 +198,12 @@
             </button>
           </div>
         {% else %}
-          <a href="{% url 'users:login' %}" class="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-bold transition-all shadow-sm">
+          <a href="{% url 'users:login' %}" class="px-4 py-1.5 rounded-full border border-slate-300 dark:border-slate-700 bg-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-[15px] font-bold transition-all">
             লগইন
           </a>
           <a
             href="{% if current_tenant %}{{ current_tenant.branding.header_cta_link|default:'/courses/' }}{% else %}/courses/{% endif %}"
-            class="hidden sm:inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-brand-primary hover:opacity-90 text-white text-xs font-bold shadow-md shadow-brand-primary/20 transition-all"
+            class="hidden sm:inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-brand-primary hover:opacity-90 text-white text-[15px] font-bold shadow-md shadow-brand-primary/20 transition-all"
           >
             <span>{% if current_tenant %}{{ current_tenant.branding.header_cta_text|default:'ভর্তি আবেদন' }}{% else %}ভর্তি আবেদন{% endif %}</span>
             <span>→</span>

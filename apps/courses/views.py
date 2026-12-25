@@ -6,6 +6,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -278,11 +279,15 @@ def course_list(request):
     """
 
     tenant = getattr(request, "tenant", None)
+    search_query = request.GET.get("q", "").strip()
+    price_filter = request.GET.get("price", "all").strip()
+    sort_by = request.GET.get("sort", "newest").strip()
+
     if tenant:
         courses_qs = (
             Course.objects.filter(status=Course.Status.PUBLISHED)
             .select_related("instructor", "tenant")
-            .order_by("-created_at")
+            .prefetch_related("enrollments", "modules")
         )
         showcase_academies = []
     else:
@@ -293,7 +298,7 @@ def course_list(request):
                 status=Course.Status.PUBLISHED, tenant__is_active=True
             )
             .select_related("instructor", "tenant")
-            .order_by("-created_at")
+            .prefetch_related("enrollments", "modules")
         )
 
         showcase_academies = list(
@@ -305,9 +310,27 @@ def course_list(request):
                 tenant=ac, status=Course.Status.PUBLISHED
             ).count()
 
+    if search_query:
+        courses_qs = courses_qs.filter(
+            Q(title__icontains=search_query) | Q(description__icontains=search_query)
+        )
+    if price_filter == "free":
+        courses_qs = courses_qs.filter(is_free=True)
+    elif price_filter == "paid":
+        courses_qs = courses_qs.filter(is_free=False)
+
+    if sort_by == "popular":
+        courses_qs = courses_qs.annotate(enroll_total=Count("enrollments")).order_by(
+            "-enroll_total", "-created_at"
+        )
+    elif sort_by == "price_low":
+        courses_qs = courses_qs.order_by("price", "-created_at")
+    else:
+        courses_qs = courses_qs.order_by("-created_at")
+
     from django.core.paginator import Paginator
 
-    paginator = Paginator(courses_qs, 9)
+    paginator = Paginator(courses_qs, 15)
     page_obj = paginator.get_page(request.GET.get("page"))
 
     if not tenant:
@@ -338,6 +361,9 @@ def course_list(request):
             "showcase_academies": showcase_academies,
             "categories": ExamCategory.objects.all().order_by("order", "id"),
             "enrolled_course_ids": enrolled_course_ids,
+            "search_query": search_query,
+            "price_filter": price_filter,
+            "sort_by": sort_by,
         },
     )
 
@@ -2868,13 +2894,26 @@ def book_list(request):
     """Public catalog of all published books for the active tenant."""
 
     search_query = request.GET.get("q", "").strip()
+    price_filter = request.GET.get("price", "all").strip()
+    sort_by = request.GET.get("sort", "featured").strip()
 
-    books = Book.objects.all().order_by("-is_featured", "-created_at")
+    books = Book.objects.all()
 
     if search_query:
-        books = books.filter(title__icontains=search_query) | books.filter(
-            author__icontains=search_query
+        books = books.filter(
+            Q(title__icontains=search_query) | Q(author__icontains=search_query)
         )
+    if price_filter == "free":
+        books = books.filter(price=0)
+    elif price_filter == "paid":
+        books = books.filter(price__gt=0)
+
+    if sort_by == "newest":
+        books = books.order_by("-created_at")
+    elif sort_by == "price_low":
+        books = books.order_by("price", "-created_at")
+    else:
+        books = books.order_by("-is_featured", "-created_at")
 
     return render(
         request,
@@ -2882,6 +2921,71 @@ def book_list(request):
         {
             "books": books,
             "search_query": search_query,
+            "price_filter": price_filter,
+            "sort_by": sort_by,
+        },
+    )
+
+
+def mcq_list_view(request):
+    """Public storefront catalog of all published MCQ Exam Groups & Single MCQs with filters."""
+
+    search_query = request.GET.get("q", "").strip()
+    category_id = request.GET.get("category", "").strip()
+    item_type = request.GET.get("type", "all").strip()
+    price_filter = request.GET.get("price", "all").strip()
+
+    exam_groups = (
+        ExamGroup.objects.filter(
+            is_published=True, show_on_frontend=True, parent__isnull=True
+        )
+        .select_related("category")
+        .prefetch_related("exams")
+        .order_by("-created_at")
+    )
+    single_exams = (
+        Exam.objects.filter(is_published=True, show_on_frontend=True)
+        .prefetch_related("questions")
+        .order_by("-created_at")
+    )
+
+    if search_query:
+        exam_groups = exam_groups.filter(
+            Q(title__icontains=search_query) | Q(description__icontains=search_query)
+        )
+        single_exams = single_exams.filter(
+            Q(title__icontains=search_query) | Q(description__icontains=search_query)
+        )
+
+    if category_id and category_id.isdigit():
+        exam_groups = exam_groups.filter(category_id=int(category_id))
+        single_exams = single_exams.none()
+
+    if price_filter == "free":
+        exam_groups = exam_groups.filter(is_free=True)
+        single_exams = single_exams.filter(is_free=True)
+    elif price_filter == "paid":
+        exam_groups = exam_groups.filter(is_free=False)
+        single_exams = single_exams.filter(is_free=False)
+
+    if item_type == "group":
+        single_exams = single_exams.none()
+    elif item_type == "single":
+        exam_groups = exam_groups.none()
+
+    categories = ExamCategory.objects.all().order_by("order", "id")
+
+    return render(
+        request,
+        "courses/frontend/mcq_list.html",
+        {
+            "exam_groups": exam_groups,
+            "single_exams": single_exams,
+            "categories": categories,
+            "search_query": search_query,
+            "category_id": category_id,
+            "item_type": item_type,
+            "price_filter": price_filter,
         },
     )
 
@@ -4137,6 +4241,24 @@ def exam_group_form_page_view(request, group_id=None):
             "categories": categories,
             "selected_exam_ids": selected_exam_ids,
         },
+    )
+
+
+@login_required
+def written_exam_form_page_view(request, exam_id=None):
+    """Dedicated full-page form for creating or editing a Written Exam."""
+    tenant = getattr(request, "tenant", None)
+    if not tenant:
+        return HttpResponseForbidden("Valid tenant domain required.")
+    if not _check_tenant_admin(request):
+        return HttpResponseForbidden("Admin or Instructor permission required.")
+
+    exam = get_object_or_404(Exam, id=exam_id, exam_type="written") if exam_id else None
+    courses = Course.objects.all().order_by("-created_at")
+    return render(
+        request,
+        "courses/backend/written_exam_form.html",
+        {"exam": exam, "courses": courses},
     )
 
 

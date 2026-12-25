@@ -331,6 +331,10 @@ def tenant_branding_settings_view(request):
             "hero_badge",
             "hero_headline",
             "hero_subheadline",
+            "hero_bg_start",
+            "hero_bg_mid",
+            "hero_bg_end",
+            "hero_cta_color",
             "cta_text",
             "cta_link",
             "cta_secondary_text",
@@ -455,7 +459,7 @@ def tenant_branding_settings_view(request):
             )
             branding["show_footer_apps"] = request.POST.get("show_footer_apps") == "on"
 
-        # 4. Update Brand Image Files (Logo, Banner, Favicon, Android APK)
+        # 4. Update Brand Image Files (Logo, Banner, Favicon, Android APK, Pill & Feature Icons)
         if "logo" in request.FILES:
             tenant.logo = request.FILES["logo"]
         if "banner" in request.FILES:
@@ -466,6 +470,19 @@ def tenant_branding_settings_view(request):
             tenant.android_apk = request.FILES["android_apk"]
         if request.POST.get("clear_android_apk") == "on":
             tenant.android_apk = None
+
+        from django.core.files.storage import default_storage
+        for icon_key in [
+            "hero_pill_1_icon", "hero_pill_2_icon", "hero_pill_3_icon", "hero_pill_4_icon",
+            "subfeat_1_icon", "subfeat_2_icon", "subfeat_3_icon", "subfeat_4_icon",
+        ]:
+            file_field = f"{icon_key}_file"
+            if file_field in request.FILES:
+                uploaded = request.FILES[file_field]
+                saved_path = default_storage.save(f"tenants/icons/{tenant.slug}/{icon_key}_{uploaded.name}", uploaded)
+                branding[f"{icon_key}_url"] = default_storage.url(saved_path)
+            if request.POST.get(f"clear_{icon_key}_url") == "on":
+                branding[f"{icon_key}_url"] = ""
 
         tenant.branding = branding
         tenant.save()

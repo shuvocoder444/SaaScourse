@@ -568,7 +568,7 @@ input[type=number] {
 
 .form-check .form-check-label {
     font-weight: 500;
-    width: calc(100% - 18px);
+
     padding-inline-start: 12px;
     cursor: pointer;
     color: hsl(var(--heading-color));

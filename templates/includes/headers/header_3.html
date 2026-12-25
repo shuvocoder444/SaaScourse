@@ -105,11 +105,11 @@
             <button
               type="button"
               @click="userMenuOpen = !userMenuOpen"
-              class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm font-sans transition-all cursor-pointer"
+              class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[15px] font-bold bg-transparent border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-500 transition-all cursor-pointer"
             >
-              <i class="fa-solid fa-chart-pie text-xs"></i>
+              <i class="fa-solid fa-chart-pie text-sm"></i>
               <span>ড্যাশবোর্ড</span>
-              <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" :class="userMenuOpen ? 'rotate-180' : ''"></i>
+              <i class="fa-solid fa-chevron-down text-[11px] transition-transform duration-200" :class="userMenuOpen ? 'rotate-180' : ''"></i>
             </button>
 
             <!-- Dropdown Menu under Dashboard Button -->
@@ -122,26 +122,26 @@
               x-transition:leave="transition ease-in duration-100"
               x-transition:leave-start="opacity-100 scale-100 translate-y-0"
               x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-              class="absolute right-0 mt-2 w-48 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm py-1 z-50 text-xs font-bold divide-y divide-slate-100 dark:divide-slate-800"
+              class="absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg py-1.5 z-50 text-[15px] font-semibold divide-y divide-slate-100 dark:divide-slate-800"
             >
               <div class="py-1">
-                <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5 px-4 py-2 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
                   <i class="fa-solid fa-chart-pie w-4 text-center text-amber-500"></i>
-                  <span>ড্যাশবোর্ড (Dashboard)</span>
+                  <span>ড্যাশবোর্ড</span>
                 </a>
-                <a href="{% url 'dashboard' %}?tab=profile" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                <a href="{% url 'dashboard' %}?tab=profile" class="flex items-center gap-2.5 px-4 py-2 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
                   <i class="fa-solid fa-user-gear w-4 text-center text-blue-500"></i>
-                  <span>মাই একাউন্ট (My Account)</span>
+                  <span>মাই একাউন্ট</span>
                 </a>
-                <a href="{% if current_tenant and current_tenant.owner == user or user.is_superuser %}{% url 'courses:manage_exams' %}{% else %}{% url 'dashboard' %}?tab=results{% endif %}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                <a href="{% if current_tenant and current_tenant.owner == user or user.is_superuser %}{% url 'courses:manage_exams' %}{% else %}{% url 'dashboard' %}?tab=results{% endif %}" class="flex items-center gap-2.5 px-4 py-2 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
                   <i class="fa-solid fa-file-pen w-4 text-center text-emerald-500"></i>
-                  <span>পরীক্ষা (Exam)</span>
+                  <span>পরীক্ষা</span>
                 </a>
               </div>
               <div class="pt-1">
-                <a href="{% url 'users:logout' %}" class="flex items-center gap-2.5 px-3.5 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors font-bold">
+                <a href="{% url 'users:logout' %}" class="flex items-center gap-2.5 px-4 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors font-bold">
                   <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
-                  <span>লগআউট (Logout)</span>
+                  <span>লগআউট</span>
                 </a>
               </div>
             </div>

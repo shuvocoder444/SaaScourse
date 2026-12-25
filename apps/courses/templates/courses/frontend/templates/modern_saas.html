@@ -5,61 +5,115 @@
 {% block content %}
 <div class="space-y-12 pb-20">
 
-  <!-- 1. Modern SaaS Gradient Hero with Video/Platform Mockup -->
-  <section class="relative overflow-hidden py-16 lg:py-24 border-b border-slate-200 dark:border-slate-800">
-    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] h-[450px] bg-brand-primary/10 opacity-70 pointer-events-none"></div>
+  <!-- 1. Vibrant Purple-Indigo Gradient Hero (PerfectFutureIT Style) -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-indigo-700 via-purple-700 to-violet-800 text-white pt-14 pb-24 lg:pt-20 lg:pb-28">
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-fuchsia-500/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
 
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-brand-primary/10 text-brand-primary border border-brand-primary/25 mb-6">
-        <span class="w-2 h-2 rounded-full bg-brand-primary animate-pulse"></span>
-        {{ current_tenant.name }} • Course library
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <!-- Left Content -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold bg-white text-indigo-700 shadow-md">
+            <span class="text-amber-500">✨</span>
+            <span>{{ branding.hero_badge|default:current_tenant.name|upper }}</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-black leading-[1.2] tracking-tight">
+            {{ branding.hero_headline|default:"আপনার পছন্দের লার্নিং প্ল্যাটফর্ম, আস্থায় শতভাগ" }}
+          </h1>
+          <div class="w-48 h-1.5 bg-amber-400 rounded-full"></div>
+
+          <p class="text-base sm:text-lg text-indigo-100/90 max-w-xl leading-relaxed">
+            {{ branding.hero_subheadline|default:"অভিজ্ঞ মেন্টর, লাইভ ক্লাস ও স্মার্ট এক্সাম প্র্যাকটিসের মাধ্যমে নিজেকে গড়ে তুলুন সেরা প্রস্তুতির জন্য।" }}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#courses" class="px-7 py-3.5 rounded-xl text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg shadow-amber-500/25 transition-all">
+              {{ branding.cta_text|default:"কোর্সসমূহ দেখুন" }} →
+            </a>
+            <a href="{% url 'resources' %}" class="px-7 py-3.5 rounded-xl text-sm font-bold bg-white hover:bg-indigo-50 text-indigo-900 shadow-md transition-all">
+              {{ branding.cta_secondary_text|default:"আমাদের সাথে জয়েন করুন" }}
+            </a>
+          </div>
+
+          <!-- Trust Badges -->
+          <div class="flex flex-wrap items-center gap-6 pt-2 text-xs font-bold text-indigo-100">
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-amber-400"></i> নিরাপদ পেমেন্ট</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-headset text-amber-400"></i> দ্রুত সাপোর্ট</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-award text-amber-400"></i> দক্ষ মেন্টর</span>
+          </div>
+        </div>
+
+        <!-- Right Visual Card / Banner -->
+        <div class="lg:col-span-5">
+          {% if branding.banner_url %}
+            <div class="rounded-3xl overflow-hidden border-4 border-white/20 shadow-2xl">
+              <img src="{{ branding.banner_url }}" alt="{{ current_tenant.name }}" class="w-full h-80 object-cover">
+            </div>
+          {% else %}
+            <div class="p-6 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl space-y-5">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">LIVE ACADEMY</span>
+                <span class="text-xs font-bold text-indigo-100">{{ courses.count }}+ কোর্স</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-4 rounded-2xl bg-white/10 text-center">
+                  <div class="text-2xl font-black text-amber-300">১০০%</div>
+                  <div class="text-[11px] text-indigo-100 mt-1">প্র্যাকটিক্যাল গাইড</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/10 text-center">
+                  <div class="text-2xl font-black text-emerald-300">৪.৯★</div>
+                  <div class="text-[11px] text-indigo-100 mt-1">স্টুডেন্ট রেটিং</div>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white text-slate-900 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-indigo-600">ফ্রি মডেল টেস্ট</div>
+                  <div class="text-sm font-black">আজই প্রস্তুতি যাচাই করুন</div>
+                </div>
+                <a href="/courses/" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">শুরু করুন</a>
+              </div>
+            </div>
+          {% endif %}
+        </div>
       </div>
-
-      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight max-w-4xl mx-auto">
-        {{ branding.hero_headline|default:"Manage courses and student progress online" }}
-      </h1>
-
-      <p class="mt-6 text-base sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-        {{ branding.hero_subheadline|default:"Publish video lessons, share class resources, and track student progress from one dashboard." }}
-      </p>
-
-      <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
-        <a
-          href="#courses"
-          class="px-8 py-4 rounded-lg text-sm font-bold bg-brand-primary text-white shadow-sm shadow-brand-primary/25 hover:opacity-90 transition-all transform hover:-translate-y-0.5"
-        >
-          {{ branding.cta_text|default:"Explore All Courses" }} ↓
-        </a>
-        <a
-          href="{% url 'resources' %}"
-          class="px-7 py-4 rounded-lg text-sm font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-sm transition-all"
-        >
-          ফ্রি রিসোর্স ও নোট
-        </a>
-      </div>
-
-      <!-- Live Academy Stats -->
-      <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 p-6 rounded-lg bg-white/70 dark:bg-slate-850/70 border border-slate-200 dark:border-slate-800  shadow-sm max-w-4xl mx-auto">
-        <div>
-          <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{{ courses.count }}+</div>
-          <div class="text-xs text-slate-500 mt-1">কোর্স ও ওয়ার্কশপ</div>
-        </div>
-        <div>
-          <div class="text-2xl sm:text-3xl font-extrabold text-brand-primary">১০০%</div>
-          <div class="text-xs text-slate-500 mt-1">প্র্যাকটিক্যাল লার্নিং</div>
-        </div>
-        <div>
-          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-500">৪.৯/৫</div>
-          <div class="text-xs text-slate-500 mt-1">স্টুডেন্ট স্যাটিসফ্যাকশন</div>
-        </div>
-        <div>
-          <div class="text-2xl sm:text-3xl font-extrabold text-cyan-500">২৪/৭</div>
-          <div class="text-xs text-slate-500 mt-1">ডাউট সলভিং সাপোর্ট</div>
-        </div>
-      </div>
-
     </div>
   </section>
+
+  <!-- 4 Floating Category Cards Overlapping Bottom Edge -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-20">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="{{ branding.hero_pill_1_url|default:'/courses/?category=du' }}" class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-lg hover:-translate-y-1 transition-all flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-building-columns"></i></span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">{{ branding.hero_pill_1_title|default:"ভর্তি প্রস্তুতি" }}</span>
+        </div>
+        <span class="text-slate-400">→</span>
+      </a>
+      <a href="{{ branding.hero_pill_2_url|default:'/courses/?category=hsc' }}" class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-lg hover:-translate-y-1 transition-all flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-graduation-cap"></i></span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">{{ branding.hero_pill_2_title|default:"একাডেমিক ক্লাস" }}</span>
+        </div>
+        <span class="text-slate-400">→</span>
+      </a>
+      <a href="{{ branding.hero_pill_3_url|default:'/courses/' }}" class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-lg hover:-translate-y-1 transition-all flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-file-circle-check"></i></span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">{{ branding.hero_pill_3_title|default:"এক্সাম প্রিপারেশন" }}</span>
+        </div>
+        <span class="text-slate-400">→</span>
+      </a>
+      <a href="{{ branding.hero_pill_4_url|default:'/books/' }}" class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-lg hover:-translate-y-1 transition-all flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-book"></i></span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">{{ branding.hero_pill_4_title|default:"প্রকাশনা ও বই" }}</span>
+        </div>
+        <span class="text-slate-400">→</span>
+      </a>
+    </div>
+  </div>
 
   <!-- Post Hero Sections -->
   <div class="space-y-16 py-12 pb-20">

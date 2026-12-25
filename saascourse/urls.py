@@ -45,6 +45,7 @@ urlpatterns = [
     path("signup/", tenant_registration_view, name="signup"),
     # Direct Public Routes for Custom Navbar
     path("courses/", courses_views.course_list, name="courses"),
+    path("mcq-tests/", courses_views.mcq_list_view, name="mcq_list"),
     path("books/", courses_views.book_list, name="books"),
     path("books/<str:slug>/", courses_views.book_detail, name="book_detail"),
     path("resources/", courses_views.resource_list, name="resources"),

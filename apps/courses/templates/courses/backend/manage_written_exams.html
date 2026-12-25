@@ -7,40 +7,46 @@
   x-data="{
     sidebarOpen: false,
     activeTab: 'exams',
-    createModalOpen: false,
-    editModalOpen: false,
+    writtenSearch: '',
+    writtenStatusFilter: 'all',
     gradeModalOpen: false,
-    activeExam: { id: null, title: '', slug: '', course_id: '', description: '', duration_minutes: 60, pass_mark: 40, is_published: true, thumbnail_url: '' },
-    activeAttempt: { id: null, student_name: '', exam_title: '', file_url: '', answers_text: '', current_score: 0, feedback: '', max_marks: 100 }
+    activeAttempt: { id: null, student_name: '', exam_title: '', file_url: '', answers_text: '', current_score: 0, feedback: '', max_marks: 100 },
+    matchWrittenRow(title, isPub) {
+      const q = this.writtenSearch.trim().toLowerCase();
+      if (q && !title.toLowerCase().includes(q)) return false;
+      if (this.writtenStatusFilter === 'live' && !isPub) return false;
+      if (this.writtenStatusFilter === 'draft' && isPub) return false;
+      return true;
+    }
   }"
   @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
   @close-sidebar.window="sidebarOpen = false"
   class="w-full space-y-6"
 >
 
-    <!-- Top Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
-      <div>
-        <div class="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
-          <a href="{% url 'courses:manage_dashboard' %}" class="hover:text-brand-primary">← স্টুডিও ড্যাশবোর্ড</a>
-          <span>/</span>
-          <span class="text-slate-900 dark:text-white font-bold">Writing Exam</span>
+    <!-- Top Header (Edmate Clean Layout matching manage_exams.html) -->
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+      <div class="d-flex align-items-center gap-12">
+        <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+          <i class="ph-fill ph-pencil-line"></i>
+        </span>
+        <div>
+          <div class="text-12 text-gray-500 mb-2">
+            <a href="{% url 'courses:manage_dashboard' %}" class="text-main-600 fw-semibold">← স্টুডিও ড্যাশবোর্ড</a>
+            <span class="mx-4">/</span>
+            <span>Writing Exam</span>
+          </div>
+          <h4 class="mb-0 text-gray-900">Writing Exam (লিখিত পরীক্ষা) ম্যানেজার</h4>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>Writing Exam (লিখিত পরীক্ষা) ম্যানেজার</span>
-        </h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          @click="createModalOpen = true"
-          class="px-5 py-2.5 rounded-xl bg-brand-primary hover:opacity-90 text-white text-xs font-black shadow-lg shadow-brand-primary/25 transition-all flex items-center gap-2"
+      <div class="d-flex flex-wrap align-items-center gap-8">
+        <a
+          href="{% url 'courses:written_exam_create' %}"
+          class="btn btn-main rounded-pill py-8 px-16 text-13 fw-semibold"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>নতুন লিখিত পরীক্ষা তৈরি করুন</span>
-        </button>
+          <i class="ph ph-plus me-4"></i> নতুন লিখিত পরীক্ষা তৈরি করুন
+        </a>
       </div>
     </div>
 
@@ -48,562 +54,314 @@
     {% if messages %}
       <div class="space-y-2">
         {% for message in messages %}
-          <div class="p-4 rounded-lg text-xs font-semibold flex items-center gap-2 border {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400{% else %}bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400{% endif %}">
-            <span>{% if message.tags == 'error' %}{% else %}{% endif %}</span>
-            <span>{{ message }}</span>
+          <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} text-13 fw-semibold mb-0 py-10 px-16 rounded-12">
+            {{ message }}
           </div>
         {% endfor %}
       </div>
     {% endif %}
 
-    <!-- Top KPI Statistics Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="p-5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-2">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-xs font-bold">মোট লিখিত পরীক্ষা</span>
-          <span class="text-xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
-        </div>
-        <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-          {{ total_written_exams }}টি
-        </div>
-        <span class="text-[11px] text-slate-500 font-medium">সৃজনশীল ও রিটেন এক্সাম</span>
-      </div>
-
-      <div class="p-5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-2">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-xs font-bold">মোট লিখিত প্রশ্ন</span>
-          <span class="text-xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
-        </div>
-        <div class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
-          {{ total_written_questions }}টি
-        </div>
-        <span class="text-[11px] text-slate-500 font-medium">সকল লিখিত প্রশ্নে যুক্ত</span>
-      </div>
-
-      <div class="p-5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-2">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-xs font-bold">জমাকৃত খাতা / স্ক্রিপ্ট</span>
-          <span class="text-xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
-        </div>
-        <div class="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400">
-          {{ total_scripts_submitted }}টি
-        </div>
-        <span class="text-[11px] text-slate-500 font-medium">শিক্ষার্থীদের জমা দেওয়া খাতা</span>
-      </div>
-
-      <div class="p-5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-2">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-xs font-bold">অপেক্ষমাণ মূল্যায়ন</span>
-          <span class="text-xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M6 2h12M6 22h12M8 2v5l4 5 4-5V2M8 22v-5l4-5 4 5v5"/></svg></span>
-        </div>
-        <div class="text-2xl sm:text-3xl font-black {% if pending_evaluation > 0 %}text-amber-500 animate-pulse{% else %}text-slate-900 dark:text-white{% endif %}">
-          {{ pending_evaluation }}টি
-        </div>
-        <span class="text-[11px] text-slate-500 font-medium">খাতা দেখা বাকি আছে</span>
-      </div>
-    </div>
-
-    <!-- Navigation Subtabs -->
-    <div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
-      <button
-        type="button"
-        @click="activeTab = 'exams'"
-        :class="activeTab === 'exams' ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/20' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'"
-        class="px-5 py-2.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-2"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>লিখিত পরীক্ষাসমূহ ({{ total_written_exams }})</span>
-      </button>
-
-      <button
-        type="button"
-        @click="activeTab = 'submissions'"
-        :class="activeTab === 'submissions' ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/20' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'"
-        class="px-5 py-2.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-2"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>জমাকৃত খাতা মূল্যায়ন ও নম্বর প্রদান</span>
-        {% if pending_evaluation > 0 %}
-          <span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">{{ pending_evaluation }}</span>
-        {% endif %}
-      </button>
-    </div>
-
-    <!-- ============================================== -->
-    <!-- TAB 1: WRITTEN EXAMS LIST                      -->
-    <!-- ============================================== -->
-    <div x-show="activeTab === 'exams'" class="space-y-6">
-
-      {% if written_exams %}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {% for exam in written_exams %}
-            <div class="p-6 rounded-lg bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5 group">
-
-              <div class="space-y-3">
-                <!-- Top Badge & Publish Status -->
-                <div class="flex items-center justify-between gap-2">
-                  <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                    <span>লিখিত পরীক্ষা</span>
-                  </span>
-
-                  {% if exam.is_published %}
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                      লাইভ (পাবলিশড)
-                    </span>
-                  {% else %}
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
-                      ড্রাফট
-                    </span>
-                  {% endif %}
-                </div>
-
-                <!-- Exam Title -->
-                <h3 class="font-black text-lg text-slate-900 dark:text-white group-hover:text-brand-primary transition-colors line-clamp-2">
-                  {{ exam.title }}
-                </h3>
-
-                <!-- Meta Details -->
-                <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  <span class="flex items-center gap-1">
-                    <i class="fa-regular fa-clock text-slate-400"></i>
-                    <span>{{ exam.duration_minutes }} মিনিট</span>
-                  </span>
-                  <span>•</span>
-                  <span class="flex items-center gap-1">
-                    <i class="fa-solid fa-list-check text-slate-400"></i>
-                    <span>{{ exam.questions.count }}টি প্রশ্ন</span>
-                  </span>
-                  <span>•</span>
-                  <span class="flex items-center gap-1">
-                    <i class="fa-solid fa-bullseye text-slate-400"></i>
-                    <span>পাস: {{ exam.pass_mark }}</span>
-                  </span>
-                </div>
-
-                {% if exam.course %}
-                  <div class="text-[11px] font-bold text-slate-400">
-                    কোর্স: <span class="text-slate-700 dark:text-slate-300">{{ exam.course.title }}</span>
-                  </div>
-                {% endif %}
-
-                {% if exam.description %}
-                  <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
-                    {{ exam.description }}
-                  </p>
-                {% endif %}
-              </div>
-
-              <!-- Action Buttons -->
-              <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <div class="grid grid-cols-2 gap-2">
-                  <a
-                    href="{% url 'courses:exam_builder' exam.id %}"
-                    class="py-2.5 px-3 rounded-xl bg-brand-primary hover:opacity-90 text-white font-extrabold text-xs text-center shadow-sm flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                    <span>প্রশ্নপত্র তৈরি</span>
-                  </a>
-
-                  <a
-                    href="{% url 'courses:exam_take' exam.slug %}"
-                    target="_blank"
-                    class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs text-center flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                    <span>প্রিভিউ</span>
-                  </a>
-                </div>
-
-                <div class="flex items-center justify-between gap-2 pt-1 text-xs">
-                  <button
-                    type="button"
-                    @click="
-                      activeExam = {
-                        id: '{{ exam.id }}',
-                        title: `{{ exam.title|escapejs }}`,
-                        slug: `{{ exam.slug|escapejs }}`,
-                        course_id: '{{ exam.course_id|default:'' }}',
-                        description: `{{ exam.description|escapejs }}`,
-                        duration_minutes: {{ exam.duration_minutes }},
-                        pass_mark: {{ exam.pass_mark }},
-                        is_published: {{ exam.is_published|yesno:'true,false' }},
-                        thumbnail_url: `{{ exam.thumbnail_url|escapejs }}`
-                      };
-                      editModalOpen = true;
-                    "
-                    class="text-slate-500 hover:text-slate-900 dark:hover:text-white font-bold flex items-center gap-1"
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                    <span>সেটিংস এডিট</span>
-                  </button>
-
-                  <form method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই লিখিত পরীক্ষাটি মুছে ফেলতে চান?');" class="inline">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="delete_written_exam">
-                    <input type="hidden" name="exam_id" value="{{ exam.id }}">
-                    <button type="submit" class="text-rose-500 hover:text-rose-600 font-bold flex items-center gap-1">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                      <span>মুছুন</span>
-                    </button>
-                  </form>
-                </div>
-              </div>
-
+    <!-- Edmate Metrics Cards -->
+    <div class="row g-3">
+      <div class="col-md-3 col-6">
+        <div class="card h-100">
+          <div class="card-body p-20 d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-13 text-gray-500 d-block mb-4">মোট লিখিত পরীক্ষা</span>
+              <h3 class="mb-0 text-main-600">{{ total_written_exams }} টি</h3>
             </div>
-          {% endfor %}
+            <span class="w-48 h-48 rounded-circle bg-main-50 text-main-600 flex-center text-2xl">
+              <i class="ph-fill ph-file-text"></i>
+            </span>
+          </div>
         </div>
-      {% else %}
-        <div class="p-12 text-center rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 space-y-4">
-          <div class="text-5xl"></div>
-          <h3 class="text-base font-black text-slate-900 dark:text-white">এখনো কোনো লিখিত পরীক্ষা তৈরি করা হয়নি</h3>
-          <p class="text-xs text-slate-500 max-w-md mx-auto">
-            আপনার শিক্ষার্থীদের জন্য বর্ণনামূলক বা সৃজনশীল লিখিত পরীক্ষা তৈরি করুন। শিক্ষার্থীরা সরাসরি হাতে লিখে খাতার ছবি তুলে বা টেক্সট লিখে জমা দিতে পারবে।
-          </p>
-          <button
-            type="button"
-            @click="createModalOpen = true"
-            class="px-6 py-3 rounded-lg bg-brand-primary text-white text-xs font-black shadow-lg shadow-brand-primary/25 hover:opacity-90 transition-all inline-flex items-center gap-2"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>প্রথম লিখিত পরীক্ষা তৈরি করুন</span>
-          </button>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="card h-100">
+          <div class="card-body p-20 d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-13 text-gray-500 d-block mb-4">মোট লিখিত প্রশ্ন</span>
+              <h3 class="mb-0 text-success-600">{{ total_written_questions }} টি</h3>
+            </div>
+            <span class="w-48 h-48 rounded-circle bg-success-50 text-success-600 flex-center text-2xl">
+              <i class="ph-fill ph-list-checks"></i>
+            </span>
+          </div>
         </div>
-      {% endif %}
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="card h-100">
+          <div class="card-body p-20 d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-13 text-gray-500 d-block mb-4">জমাকৃত খাতা</span>
+              <h3 class="mb-0 text-info-600">{{ total_scripts_submitted }} টি</h3>
+            </div>
+            <span class="w-48 h-48 rounded-circle bg-info-50 text-info-600 flex-center text-2xl">
+              <i class="ph-fill ph-notebook"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="card h-100">
+          <div class="card-body p-20 d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-13 text-gray-500 d-block mb-4">অপেক্ষমাণ মূল্যায়ন</span>
+              <h3 class="mb-0 {% if pending_evaluation > 0 %}text-warning-600{% else %}text-gray-900{% endif %}">{{ pending_evaluation }} টি</h3>
+            </div>
+            <span class="w-48 h-48 rounded-circle bg-warning-50 text-warning-600 flex-center text-2xl">
+              <i class="ph-fill ph-hourglass-medium"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
 
+    <!-- Navigation Pill Switcher + Search/Filter Bar -->
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-12">
+      <div class="d-inline-flex p-4 rounded-pill bg-white border border-gray-100">
+        <button
+          type="button"
+          @click="activeTab = 'exams'"
+          :class="activeTab === 'exams' ? 'bg-main-600 text-white shadow-sm' : 'text-gray-600'"
+          class="px-16 py-8 rounded-pill text-13 fw-semibold border-0 transition-2 d-flex align-items-center gap-6"
+        >
+          <span>লিখিত পরীক্ষাসমূহ</span>
+          <span class="badge rounded-pill" :class="activeTab === 'exams' ? 'bg-white text-main-600' : 'bg-gray-200 text-gray-700'">{{ total_written_exams }}</span>
+        </button>
+        <button
+          type="button"
+          @click="activeTab = 'submissions'"
+          :class="activeTab === 'submissions' ? 'bg-main-600 text-white shadow-sm' : 'text-gray-600'"
+          class="px-16 py-8 rounded-pill text-13 fw-semibold border-0 transition-2 d-flex align-items-center gap-6"
+        >
+          <span>জমাকৃত খাতা মূল্যায়ন</span>
+          <span class="badge rounded-pill" :class="activeTab === 'submissions' ? 'bg-white text-main-600' : 'bg-danger text-white'">{{ pending_evaluation }}</span>
+        </button>
+      </div>
+
+      <div x-show="activeTab === 'exams'" class="d-flex flex-wrap align-items-center gap-8">
+        <div style="position: relative; min-width: 220px;">
+          <span class="text-gray-400 d-flex" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 2;">
+            <i class="ph ph-magnifying-glass text-16"></i>
+          </span>
+          <input type="text" x-model="writtenSearch" placeholder="পরীক্ষার নাম খুঁজুন..." class="form-control rounded-pill text-13" style="padding-left: 38px; height: 38px;">
+        </div>
+        <select x-model="writtenStatusFilter" class="form-select rounded-pill text-13 w-auto" style="height: 38px;">
+          <option value="all">সব স্ট্যাটাস</option>
+          <option value="live">লাইভ</option>
+          <option value="draft">ড্রাফট</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB 1: WRITTEN EXAMS TABLE (Edmate style-two)  -->
+    <!-- ============================================== -->
+    <div x-show="activeTab === 'exams'" class="card overflow-hidden">
+      <div class="card-body p-0 overflow-x-auto scroll-sm">
+        <table class="table style-two mb-0 w-100">
+          <thead>
+            <tr>
+              <th>লিখিত পরীক্ষার নাম</th>
+              <th>সময় ও প্রশ্ন</th>
+              <th>পাস মার্ক</th>
+              <th>স্ট্যাটাস</th>
+              <th class="text-end">অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exam in written_exams %}
+              <tr x-show="matchWrittenRow('{{ exam.title|escapejs }}', {{ exam.is_published|yesno:'true,false' }})">
+                <td>
+                  <div class="fw-semibold text-gray-900">{{ exam.title }}</div>
+                  {% if exam.course %}
+                    <div class="text-12 text-gray-500">কোর্স: {{ exam.course.title }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="text-13 text-gray-700">{{ exam.duration_minutes }} মিনিট • {{ exam.questions.count }} টি প্রশ্ন</span>
+                </td>
+                <td>
+                  <span class="font-monospace text-13 text-gray-700">{{ exam.pass_mark }}</span>
+                </td>
+                <td>
+                  {% if exam.is_published %}
+                    <span class="text-12 py-4 px-10 rounded-pill bg-success-50 text-success-600 fw-semibold">লাইভ</span>
+                  {% else %}
+                    <span class="text-12 py-4 px-10 rounded-pill bg-gray-100 text-gray-500 fw-semibold">ড্রাফট</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex align-items-center gap-6">
+                    <a href="{% url 'courses:exam_builder' exam.id %}" class="btn btn-sm btn-main rounded-pill px-12 py-4 text-12 fw-semibold">
+                      <i class="ph ph-list-plus me-2"></i> প্রশ্ন ম্যানেজ
+                    </a>
+                    <a href="{% url 'courses:written_exam_edit' exam.id %}" class="btn btn-sm btn-outline-main rounded-pill px-12 py-4 text-12 fw-semibold">
+                      <i class="ph ph-pencil-simple me-2"></i> এডিট
+                    </a>
+                    <form method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই লিখিত পরীক্ষাটি মুছে ফেলতে চান?');" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_written_exam">
+                      <input type="hidden" name="exam_id" value="{{ exam.id }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-10 py-4 text-12">
+                        <i class="ph ph-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center py-40">
+                  <div class="text-gray-500 text-13 mb-12">এখনো কোনো লিখিত পরীক্ষা তৈরি করা হয়নি।</div>
+                  <a href="{% url 'courses:written_exam_create' %}" class="btn btn-main rounded-pill py-8 px-20 text-13 fw-semibold">
+                    <i class="ph ph-plus me-4"></i> প্রথম লিখিত পরীক্ষা তৈরি করুন
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <!-- ============================================== -->
     <!-- TAB 2: STUDENT SCRIPTS & EVALUATION            -->
     <!-- ============================================== -->
-    <div x-show="activeTab === 'submissions'" x-cloak class="space-y-4">
-      <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
-
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="font-black text-base text-slate-900 dark:text-white">শিক্ষার্থীদের জমা দেওয়া খাতা ও উত্তরপত্র</h3>
-            <p class="text-xs text-slate-500">হাতে লেখা খাতার ছবি ও লিখিত উত্তর দেখে নম্বর প্রদান করুন।</p>
-          </div>
-          <span class="text-xs font-mono font-bold text-slate-500">মোট জমা: {{ all_written_attempts.count }}টি</span>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-            <thead class="bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-mono uppercase text-[10px]">
+    <div x-show="activeTab === 'submissions'" x-cloak class="card overflow-hidden">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-12">
+        <h5 class="mb-0">শিক্ষার্থীদের জমা দেওয়া খাতা ও উত্তরপত্র</h5>
+        <span class="text-12 font-monospace text-gray-500">মোট জমা: {{ all_written_attempts.count }} টি</span>
+      </div>
+      <div class="card-body p-0 overflow-x-auto scroll-sm">
+        <table class="table style-two mb-0 w-100">
+          <thead>
+            <tr>
+              <th>শিক্ষার্থী</th>
+              <th>পরীক্ষার নাম</th>
+              <th>জমাকৃত উত্তরপত্র / খাতা</th>
+              <th>মূল্যায়ন স্ট্যাটাস</th>
+              <th>প্রাপ্ত নম্বর</th>
+              <th class="text-end">অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for att in all_written_attempts %}
               <tr>
-                <th class="p-4">শিক্ষার্থী</th>
-                <th class="p-4">পরীক্ষার নাম</th>
-                <th class="p-4">জমাকৃত উত্তরপত্র / খাতা</th>
-                <th class="p-4">মূল্যায়ন স্ট্যাটাস</th>
-                <th class="p-4">প্রাপ্ত নম্বর</th>
-                <th class="p-4 text-right">অ্যাকশন</th>
+                <td>
+                  <div class="fw-semibold text-gray-900">{{ att.student.get_full_name|default:att.student.email }}</div>
+                  <div class="text-11 font-monospace text-gray-500">{{ att.completed_at|default:att.started_at|date:"d M Y, h:i A" }}</div>
+                </td>
+                <td><span class="fw-semibold text-gray-800">{{ att.exam.title }}</span></td>
+                <td>
+                  {% if att.written_file %}
+                    <a href="{{ att.written_file.url }}" target="_blank" class="btn btn-sm btn-outline-main rounded-pill px-12 py-4 text-12">হাতে লেখা স্ক্রিপ্ট দেখুন ↗</a>
+                  {% elif att.written_answers %}
+                    <span class="text-12 text-gray-600">{{ att.written_answers|truncatechars:40 }}</span>
+                  {% else %}
+                    <span class="text-12 text-gray-400">কোনো ফাইল নেই</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if att.is_evaluated %}
+                    <span class="text-12 py-4 px-10 rounded-pill bg-success-50 text-success-600 fw-semibold">মূল্যায়িত</span>
+                  {% else %}
+                    <span class="text-12 py-4 px-10 rounded-pill bg-warning-50 text-warning-600 fw-semibold">অপেক্ষমাণ</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="font-monospace fw-bold text-14 {% if att.is_evaluated %}text-success-600{% else %}text-gray-400{% endif %}">
+                    {% if att.is_evaluated %}{{ att.score }}{% else %}—{% endif %}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <button
+                    type="button"
+                    @click="
+                      activeAttempt = {
+                        id: '{{ att.id }}',
+                        student_name: `{{ att.student.get_full_name|default:att.student.email|escapejs }}`,
+                        exam_title: `{{ att.exam.title|escapejs }}`,
+                        file_url: '{% if att.written_file %}{{ att.written_file.url }}{% endif %}',
+                        answers_text: `{{ att.written_answers|escapejs }}`,
+                        current_score: {{ att.score|default:0 }},
+                        feedback: `{{ att.instructor_feedback|default:''|escapejs }}`,
+                        max_marks: {{ att.exam.total_marks|default:100 }}
+                      };
+                      gradeModalOpen = true;
+                    "
+                    class="btn btn-sm btn-main rounded-pill px-12 py-4 text-12 fw-semibold"
+                  >
+                    নম্বর ও মূল্যায়ন দিন
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-              {% for att in all_written_attempts %}
-                <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                  <!-- Student Info -->
-                  <td class="p-4">
-                    <div class="flex items-center gap-3">
-                      <div class="w-8 h-8 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-xs shrink-0">
-                        {{ att.student.first_name|default:att.student.email|slice:":1"|upper }}
-                      </div>
-                      <div class="min-w-0">
-                        <div class="font-extrabold text-slate-900 dark:text-white truncate">
-                          {{ att.student.get_full_name|default:att.student.email }}
-                        </div>
-                        <div class="text-[10px] text-slate-400 font-mono">
-                          {{ att.completed_at|default:att.started_at|date:"d M Y, h:i A" }}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-
-                  <!-- Exam Title -->
-                  <td class="p-4 font-bold text-slate-900 dark:text-white">
-                    {{ att.exam.title }}
-                  </td>
-
-                  <!-- Submitted File / Text -->
-                  <td class="p-4">
-                    <div class="flex items-center gap-2">
-                      {% if att.written_file %}
-                        <a
-                          href="{{ att.written_file.url }}"
-                          target="_blank"
-                          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-                        >
-                          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                          <span>হাতে লেখা স্ক্রিপ্ট দেখুন</span>
-                        </a>
-                      {% elif att.written_answers %}
-                        <span class="inline-flex items-center gap-1 text-slate-500 font-semibold truncate max-w-[200px]" title="{{ att.written_answers }}">
-                          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                          <span class="truncate">{{ att.written_answers|truncatechars:35 }}</span>
-                        </span>
-                      {% else %}
-                        <span class="text-slate-400 italic">কোনো ফাইল নেই</span>
-                      {% endif %}
-                    </div>
-                  </td>
-
-                  <!-- Status -->
-                  <td class="p-4">
-                    {% if att.is_evaluated %}
-                      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                        <span>মূল্যায়িত</span>
-                      </span>
-                    {% else %}
-                      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-500/10 text-amber-600 border border-amber-500/20 animate-pulse">
-                        <span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M6 2h12M6 22h12M8 2v5l4 5 4-5V2M8 22v-5l4-5 4 5v5"/></svg></span>
-                        <span>অপেক্ষমাণ</span>
-                      </span>
-                    {% endif %}
-                  </td>
-
-                  <!-- Score -->
-                  <td class="p-4 font-mono font-extrabold text-sm {% if att.is_evaluated %}text-emerald-600 dark:text-emerald-400{% else %}text-slate-400{% endif %}">
-                    {% if att.is_evaluated %}
-                      {{ att.score }}
-                    {% else %}
-                      —
-                    {% endif %}
-                  </td>
-
-                  <!-- Action -->
-                  <td class="p-4 text-right">
-                    <button
-                      type="button"
-                      @click="
-                        activeAttempt = {
-                          id: '{{ att.id }}',
-                          student_name: `{{ att.student.get_full_name|default:att.student.email|escapejs }}`,
-                          exam_title: `{{ att.exam.title|escapejs }}`,
-                          file_url: '{% if att.written_file %}{{ att.written_file.url }}{% endif %}',
-                          answers_text: `{{ att.written_answers|escapejs }}`,
-                          current_score: {{ att.score|default:0 }},
-                          feedback: `{{ att.instructor_feedback|default:''|escapejs }}`,
-                          max_marks: {{ att.exam.total_marks|default:100 }}
-                        };
-                        gradeModalOpen = true;
-                      "
-                      class="px-3.5 py-1.5 rounded-xl bg-brand-primary text-white font-extrabold text-xs shadow-sm hover:opacity-90 transition-all inline-flex items-center gap-1"
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                      <span>নম্বর ও মূল্যায়ন দিন</span>
-                    </button>
-                  </td>
-                </tr>
-              {% empty %}
-                <tr>
-                  <td colspan="6" class="p-8 text-center text-slate-400 font-bold">
-                    এখনো কোনো শিক্ষার্থী লিখিত খাতা জমা দেয়নি।
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-    </div>
-
-  
-
-  <!-- ============================================== -->
-  <!-- MODAL 1: CREATE NEW WRITTEN EXAM               -->
-  <!-- ============================================== -->
-  <div x-show="createModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 ">
-    <div @click.away="createModalOpen = false" class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-        <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>নতুন লিখিত পরীক্ষা তৈরি করুন</span>
-        </h3>
-        <button @click="createModalOpen = false" class="text-slate-400 hover:text-slate-900 dark:hover:text-white" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
-
-      <form method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="create_written_exam">
-
-        <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">লিখিত পরীক্ষার শিরোনাম *</label>
-          <input type="text" name="title" required placeholder="যেমন: বুয়েট ও ইঞ্জিনিয়ারিং লিখিত মডেল টেস্ট - ০১" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500">
-        </div>
-
-        <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">কোর্স নির্বাচন করুন (ঐচ্ছিক)</label>
-          <select name="course_id" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
-            <option value="">— কোনো কোর্স নির্দিষ্ট নয় (সার্বজনীন) —</option>
-            {% for c in courses %}
-              <option value="{{ c.id }}">{{ c.title }}</option>
+            {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-32 text-gray-500 text-13">
+                  এখনো কোনো শিক্ষার্থী লিখিত খাতা জমা দেয়নি।
+                </td>
+              </tr>
             {% endfor %}
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">সময়কাল (মিনিট) *</label>
-            <input type="number" name="duration_minutes" value="60" required min="1" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
-          </div>
-          <div>
-            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">পাস মার্ক *</label>
-            <input type="number" name="pass_mark" value="40" step="0.5" required min="0" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
-          </div>
-        </div>
-
-        <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">পরীক্ষার নির্দেশনাবলী ও সিলেবাস</label>
-          <textarea name="description" rows="3" placeholder="পরীক্ষার্থীদের জন্য করণীয় নির্দেশনাবলী, যেমন: খাতায় স্পষ্ট করে লিখুন এবং শেষ পাতায় রোল নম্বর দিন..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"></textarea>
-        </div>
-
-        <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">থাম্বনেইল কভার ইমেজ (ঐচ্ছিক)</label>
-          <input type="file" name="thumbnail" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-primary file:text-white">
-        </div>
-
-        <div class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-          <input type="checkbox" name="is_published" id="create_is_published" checked class="rounded border-slate-300 text-brand-primary focus:ring-emerald-500">
-          <label for="create_is_published" class="font-bold text-slate-800 dark:text-slate-200 cursor-pointer">
-            সরাসরি শিক্ষার্থীদের ড্যাশবোর্ডে লাইভ (পাবলিশ) করুন
-          </label>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-          <button type="button" @click="createModalOpen = false" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-bold">বাতিল</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-primary text-white font-bold hover:opacity-90">তৈরি করুন ও প্রশ্ন যোগ করুন →</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ============================================== -->
-  <!-- MODAL 2: EDIT WRITTEN EXAM                     -->
-  <!-- ============================================== -->
-  <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 ">
-    <div @click.away="editModalOpen = false" class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-        <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>লিখিত পরীক্ষা সেটিংস এডিট</span>
-        </h3>
-        <button @click="editModalOpen = false" class="text-slate-400 hover:text-slate-900 dark:hover:text-white" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </tbody>
+        </table>
       </div>
-
-      <form method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="update_written_exam">
-        <input type="hidden" name="exam_id" :value="activeExam.id">
-
-        <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">শিরোনাম *</label>
-          <input type="text" name="title" required x-model="activeExam.title" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">সময়কাল (মিনিট) *</label>
-            <input type="number" name="duration_minutes" required x-model="activeExam.duration_minutes" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
-          </div>
-          <div>
-            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">পাস মার্ক *</label>
-            <input type="number" name="pass_mark" step="0.5" required x-model="activeExam.pass_mark" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
-          </div>
-        </div>
-
-        <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">নির্দেশনাবলী</label>
-          <textarea name="description" rows="3" x-model="activeExam.description" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"></textarea>
-        </div>
-
-        <div class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-          <input type="checkbox" name="is_published" id="edit_is_published" x-model="activeExam.is_published" class="rounded border-slate-300 text-brand-primary">
-          <label for="edit_is_published" class="font-bold text-slate-800 dark:text-slate-200 cursor-pointer">
-            পাবলিশড (শিক্ষার্থীরা দেখতে পাবে)
-          </label>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-          <button type="button" @click="editModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-bold">বাতিল</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-primary text-white font-bold hover:opacity-90">আপডেট করুন</button>
-        </div>
-      </form>
     </div>
-  </div>
 
-  <!-- ============================================== -->
-  <!-- MODAL 3: GRADE STUDENT SCRIPT                  -->
-  <!-- ============================================== -->
-  <div x-show="gradeModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 ">
-    <div @click.away="gradeModalOpen = false" class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-        <div>
-          <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>খাতা মূল্যায়ন ও নম্বর প্রদান</span>
-          </h3>
-          <p class="text-xs text-slate-500 mt-0.5">
-            শিক্ষার্থী: <span class="font-bold text-slate-800 dark:text-slate-200" x-text="activeAttempt.student_name"></span>
-          </p>
+    <!-- MODAL: GRADE STUDENT SCRIPT (Only for Grading Script Preview) -->
+    <div x-show="gradeModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+      <div @click.away="gradeModalOpen = false" class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-16 border border-gray-200 p-24 shadow-lg space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="d-flex align-items-center justify-content-between border-bottom border-gray-100 pb-12">
+          <div>
+            <h5 class="mb-0">খাতা মূল্যায়ন ও নম্বর প্রদান</h5>
+            <span class="text-12 text-gray-500">শিক্ষার্থী: <strong x-text="activeAttempt.student_name"></strong></span>
+          </div>
+          <button type="button" @click="gradeModalOpen = false" class="btn btn-sm btn-outline-gray rounded-circle w-32 h-32 p-0 flex-center">
+            <i class="ph ph-x"></i>
+          </button>
         </div>
-        <button @click="gradeModalOpen = false" class="text-slate-400 hover:text-slate-900 dark:hover:text-white" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
 
-      <!-- Script File Preview / Link -->
-      <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
-        <div class="font-bold text-xs text-slate-700 dark:text-slate-300">জমাকৃত খাতা বা উত্তর:</div>
-
-        <template x-if="activeAttempt.file_url">
-          <div class="space-y-2">
-            <a
-              :href="activeAttempt.file_url"
-              target="_blank"
-              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              <span>নতুন উইন্ডোতে বড় করে খাতা দেখুন (View Full Script)</span>
-            </a>
-            <div class="max-h-64 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 p-1 bg-black/5 dark:bg-black/40">
-              <img :src="activeAttempt.file_url" alt="Student Handwritten Script" class="max-w-full h-auto mx-auto rounded-lg">
+        <div class="p-16 rounded-12 bg-main-25 border border-gray-100 space-y-3">
+          <div class="fw-semibold text-13">জমাকৃত খাতা বা উত্তর:</div>
+          <template x-if="activeAttempt.file_url">
+            <div class="space-y-2">
+              <a :href="activeAttempt.file_url" target="_blank" class="btn btn-sm btn-main rounded-pill px-16 py-6 text-12">নতুন উইন্ডোতে বড় করে খাতা দেখুন ↗</a>
+              <div class="max-h-64 overflow-y-auto rounded-12 border border-gray-100 p-4 bg-white">
+                <img :src="activeAttempt.file_url" alt="Student Handwritten Script" class="max-w-full h-auto mx-auto rounded-8">
+              </div>
             </div>
+          </template>
+          <template x-if="!activeAttempt.file_url && activeAttempt.answers_text">
+            <div class="p-12 rounded-8 bg-white border border-gray-100 text-13 font-monospace whitespace-pre-wrap max-h-48 overflow-y-auto" x-text="activeAttempt.answers_text"></div>
+          </template>
+          <template x-if="!activeAttempt.file_url && !activeAttempt.answers_text">
+            <p class="text-12 text-gray-500 mb-0">কোনো উত্তর বা ফাইল পাওয়া যায়নি।</p>
+          </template>
+        </div>
+
+        <form method="POST" class="row g-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="grade_attempt">
+          <input type="hidden" name="attempt_id" :value="activeAttempt.id">
+
+          <div class="col-12">
+            <label class="form-label text-13 fw-semibold">প্রাপ্ত নম্বর *</label>
+            <input type="number" step="0.25" name="score" required x-model="activeAttempt.current_score" class="form-control font-monospace fw-bold">
           </div>
-        </template>
 
-        <template x-if="!activeAttempt.file_url && activeAttempt.answers_text">
-          <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono whitespace-pre-wrap text-slate-800 dark:text-slate-200 max-h-48 overflow-y-auto" x-text="activeAttempt.answers_text"></div>
-        </template>
+          <div class="col-12">
+            <label class="form-label text-13 fw-semibold">শিক্ষকের মন্তব্য ও ফিডব্যাক (ঐচ্ছিক)</label>
+            <textarea name="instructor_feedback" rows="3" x-model="activeAttempt.feedback" placeholder="মন্তব্য লিখুন..." class="form-control"></textarea>
+          </div>
 
-        <template x-if="!activeAttempt.file_url && !activeAttempt.answers_text">
-          <p class="text-xs text-slate-400 italic">কোনো উত্তর বা ফাইল পাওয়া যায়নি।</p>
-        </template>
+          <div class="col-12 d-flex justify-content-end gap-8 pt-8 border-top border-gray-100">
+            <button type="button" @click="gradeModalOpen = false" class="btn btn-outline-gray rounded-pill py-8 px-16 text-13">বাতিল</button>
+            <button type="submit" class="btn btn-success rounded-pill py-8 px-20 text-13 fw-semibold">নম্বর সংরক্ষণ ও রেজাল্ট প্রকাশ করুন</button>
+          </div>
+        </form>
       </div>
-
-      <!-- Grade Input Form -->
-      <form method="POST" class="space-y-4 text-xs">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="grade_attempt">
-        <input type="hidden" name="attempt_id" :value="activeAttempt.id">
-
-        <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">প্রাপ্ত নম্বর *</label>
-          <input type="number" step="0.25" name="score" required x-model="activeAttempt.current_score" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-mono font-bold text-base">
-        </div>
-
-        <div>
-          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">শিক্ষকের মন্তব্য ও ফিডব্যাক (ঐচ্ছিক)</label>
-          <textarea name="instructor_feedback" rows="3" x-model="activeAttempt.feedback" placeholder="যেমন: গণিতের ৩ নম্বর ধাপে কিছুটা ভুল হয়েছিল, বাকি সমাধান চমৎকার হয়েছে। শুভকামনা!" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"></textarea>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-          <button type="button" @click="gradeModalOpen = false" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-bold">বাতিল</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all shadow-md"> নম্বর সংরক্ষণ ও রেজাল্ট প্রকাশ করুন</button>
-        </div>
-      </form>
     </div>
-  </div>
 
 </div>
 {% endblock content %}
-

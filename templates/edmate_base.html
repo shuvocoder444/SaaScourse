@@ -13,8 +13,7 @@
     <link rel="shortcut icon" href="{% static 'edmate/images/logo/favicon.png' %}">
   {% endif %}
 
-  <!-- Bengali & English Webfonts (Kalpurush + Self-hosted Hind Siliguri fallback) -->
-  <link rel="stylesheet" href="https://fonts.maateen.me/kalpurush/font.css">
+  <!-- Self-hosted Hind Siliguri Webfont for Bangla & English -->
   <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
 
   <!-- Edmate Core CSS -->
@@ -69,18 +68,88 @@
     }
     [x-cloak] { display: none !important; }
     body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, .card, .table {
-      font-family: "Kalpurush", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+      font-family: "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body, .dashboard-body {
+      color: #0f172a;
+    }
+    html:not(.dark) .dashboard-body h1,
+    html:not(.dark) .dashboard-body h2,
+    html:not(.dark) .dashboard-body h3,
+    html:not(.dark) .dashboard-body h4,
+    html:not(.dark) .dashboard-body h5,
+    html:not(.dark) .dashboard-body h6,
+    html:not(.dark) .dashboard-body .form-label,
+    html:not(.dark) .dashboard-body label,
+    html:not(.dark) .table.style-two th {
+      color: #0f172a !important;
+    }
+    html:not(.dark) .dashboard-body p,
+    html:not(.dark) .dashboard-body td,
+    html:not(.dark) .dashboard-body .text-gray-600,
+    html:not(.dark) .dashboard-body .text-gray-500,
+    html:not(.dark) .dashboard-body .text-slate-600,
+    html:not(.dark) .dashboard-body .text-slate-500 {
+      color: #334155 !important;
+    }
+    html:not(.dark) .dashboard-body .text-gray-400,
+    html:not(.dark) .dashboard-body .text-slate-400 {
+      color: #475569 !important;
+    }
+    /* Crisp Black Sidebar Links & Clear Contrast */
+    html:not(.dark) .sidebar-menu__link {
+      color: #0f172a !important;
+      font-weight: 600 !important;
+    }
+    html:not(.dark) .sidebar-menu__link .icon {
+      color: #1e293b !important;
+    }
+    html:not(.dark) .sidebar-menu__item.activePage > .sidebar-menu__link,
+    html:not(.dark) .sidebar-menu__item.activePage > .sidebar-menu__link .icon {
+      color: #ffffff !important;
+    }
+    html:not(.dark) .sidebar-submenu__link {
+      color: #1e293b !important;
+      font-weight: 500 !important;
+    }
+    html:not(.dark) .sidebar-submenu__item.activePage > .sidebar-submenu__link {
+      color: #3D7FF9 !important;
+      font-weight: 700 !important;
+    }
+    html:not(.dark) .sidebar-menu__item .text-gray-300 {
+      color: #475569 !important;
     }
     .dashboard-body { min-height: calc(100vh - 140px); }
     /* Override Edmate 3-column table width:33.33% so 5-6 column tables fit cleanly */
-    .table.style-two td { width: auto !important; vertical-align: middle; padding: 14px 16px; }
-    .table.style-two th { vertical-align: middle; white-space: nowrap; padding: 14px 16px; }
+    .table.style-two td { width: auto !important; vertical-align: middle; padding: 14px 16px !important; }
+    .table.style-two th { vertical-align: middle; white-space: nowrap; padding: 14px 16px !important; }
+    .dashboard-body label.block { margin-bottom: 0.45rem !important; font-size: 13px !important; font-weight: 600 !important; }
+    .dashboard-body input.rounded-xl,
+    .dashboard-body textarea.rounded-xl,
+    .dashboard-body select.rounded-xl { padding: 0.55rem 0.875rem !important; font-size: 0.875rem !important; border-radius: 10px !important; }
 
-    /* Prevent Edmate pixel-gap classes from collapsing Tailwind grid forms */
-    .grid.gap-4 { gap: 1rem !important; }
-    .grid.gap-6 { gap: 1.5rem !important; }
-    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem !important; }
-    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem !important; }
+    /* Prevent Edmate pixel-gap/padding classes from collapsing Tailwind grid forms & sub-cards */
+    .dashboard-body .grid.gap-2 { gap: 0.5rem !important; }
+    .dashboard-body .grid.gap-3 { gap: 0.875rem !important; }
+    .dashboard-body .grid.gap-4 { gap: 1rem !important; }
+    .dashboard-body .grid.gap-6 { gap: 1.5rem !important; }
+    .dashboard-body .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem !important; }
+    .dashboard-body .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem !important; }
+    .dashboard-body .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem !important; }
+    .dashboard-body .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.125rem !important; }
+    .dashboard-body .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem !important; }
+    .dashboard-body .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 2rem !important; }
+    .dashboard-body .rounded-lg.border.p-3,
+    .dashboard-body .rounded-lg.border.p-3\.5,
+    .dashboard-body .rounded-lg.border.p-4,
+    .dashboard-body .rounded-xl.border.p-3,
+    .dashboard-body .rounded-xl.border.p-4 { padding: 1rem !important; }
+    .dashboard-body .rounded-lg.border.p-5,
+    .dashboard-body .rounded-xl.border.p-5 { padding: 1.25rem !important; }
+    .dashboard-body .rounded-lg.border.p-6,
+    .dashboard-body .rounded-xl.border.p-6 { padding: 1.5rem !important; }
 
     /* Unified Professional Edmate Form Controls (Light & Dark) */
     .dashboard-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(.bg-transparent),
@@ -122,10 +191,15 @@
       background-color: #f8fafc;
       width: 100%;
     }
-    .dashboard-body input[type="checkbox"],
-    .dashboard-body input[type="radio"] {
+    .dashboard-body input[type="checkbox"]:not(.sr-only),
+    .dashboard-body input[type="radio"]:not(.sr-only) {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px !important;
+      min-height: 18px !important;
       accent-color: #3D7FF9;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .dashboard-body button:not([class*="border"]) {
       border: 0;
@@ -235,6 +309,27 @@
   <script src="{% static 'edmate/js/apexcharts.min.js' %}"></script>
   <script src="{% static 'edmate/js/calendar.js' %}"></script>
   <script src="{% static 'edmate/js/main.js' %}"></script>
+  <script>
+    (function() {
+      var wrap = document.querySelector('.sidebar-menu-wrapper');
+      if (!wrap) return;
+      var saved = sessionStorage.getItem('edmate_sidebar_scroll');
+      if (saved !== null) {
+        wrap.scrollTop = parseInt(saved, 10) || 0;
+      } else {
+        var active = wrap.querySelector('.activePage');
+        if (active) active.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+      wrap.addEventListener('click', function(e) {
+        if (e.target.closest('a[href]') && !e.target.closest('a[href="javascript:void(0)"]')) {
+          sessionStorage.setItem('edmate_sidebar_scroll', wrap.scrollTop);
+        }
+      });
+      wrap.addEventListener('scroll', function() {
+        sessionStorage.setItem('edmate_sidebar_scroll', wrap.scrollTop);
+      }, { passive: true });
+    })();
+  </script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -22,46 +22,20 @@
 
 
   // =========================== Submenu Open & Close Js Start =======================
-  $('.has-dropdown').on('click', function () {
-    $('.has-dropdown').removeClass('activePage'); 
-    $('.has-dropdown').not($(this)).find('.sidebar-submenu').slideUp(400); 
-    
-    $(this).find('.sidebar-submenu').slideToggle(400); 
-    $(this).toggleClass('activePage'); 
-  }); 
-
-  // $('.sidebar-menu__item.activePage').find('.sidebar-submenu').slideDown(400);
+  $('.has-dropdown > a').on('click', function (e) {
+    e.preventDefault();
+    var parent = $(this).closest('.has-dropdown');
+    $('.has-dropdown').not(parent).removeClass('open').find('.sidebar-submenu').slideUp(300);
+    parent.toggleClass('open');
+    parent.find('.sidebar-submenu').slideToggle(300);
+  });
   // =========================== Submenu Open & Close Js End =======================
-    
-  
-  // ========================== add active class to ul>li top Active current page Js Start =====================
-  function dynamicActiveMenuClass(selector) {
-    let FileName = window.location.pathname.split("/").reverse()[0];
 
-    selector.find("li").each(function () {
-      let anchor = $(this).find("a");
-      if ($(anchor).attr("href") == FileName) {
-        $(this).addClass("activePage");
-      }
-    });
-    // if any li has activePage element add class
-    selector.children("li").each(function () {
-      if ($(this).find(".activePage").length) {
-        $(this).addClass("activePage");
-      }
-    });
+  // =========================== Submenu Open while page active ========================
+  if ($('.sidebar-menu__item.activePage').length) {
+    $('.sidebar-menu__item.activePage').addClass('open').find('.sidebar-submenu').show();
   }
-  if ($('ul').length) {
-    dynamicActiveMenuClass($('ul'));
-  }
-  // ========================== add active class to ul>li top Active current page Js End =====================
-  
-
-  //  =========================== Submenu Open & Active Dropdown menu while page active ========================
-    if ($('.sidebar-menu__item').hasClass('activePage')) {
-      $('.sidebar-menu__item.activePage').find('.sidebar-submenu').slideDown(400); 
-    }
-  //  =========================== Submenu Open & Active Dropdown menu while page active End ========================
+  // =========================== Submenu Open while page active End ========================
 
 
   //  =========================== Sidebar Open & Close Start ===============================
