@@ -1,0 +1,360 @@
+{% if current_tenant %}
+<!-- Tenant-Isolated Left-Side Floating Live Chat Widget -->
+<div
+  x-data="{
+    open: false,
+    hasIdentity: {{ livechat_has_identity|yesno:'true,false' }},
+    guestName: '',
+    guestPhone: '',
+    identityError: '',
+    startingChat: false,
+    inputMsg: '',
+    sending: false,
+    showCallbackForm: false,
+    lastUnansweredQuestion: '',
+    cbName: '',
+    cbPhone: '',
+    cbSending: false,
+    cbSavedMsg: '',
+    messages: [],
+    loaded: false,
+    init() {
+      setInterval(() => {
+        if (this.open && this.hasIdentity) {
+          this.pollMessages();
+        }
+      }, 4000);
+    },
+    toggle() {
+      this.open = !this.open;
+      if (this.open && this.hasIdentity && !this.loaded) {
+        this.loaded = true;
+        this.pollMessages();
+      }
+      if (this.open) {
+        this.scrollToBottom();
+      }
+    },
+    scrollToBottom() {
+      this.$nextTick(() => {
+        const box = document.getElementById('tenant-left-livechat-box');
+        if (box) box.scrollTop = box.scrollHeight;
+      });
+    },
+    async startChatWithIdentity() {
+      this.identityError = '';
+      const name = (this.guestName || '').trim();
+      const phone = (this.guestPhone || '').trim();
+      if (!name || phone.replace(/\D/g, '').length < 6) {
+        this.identityError = 'দয়া করে আপনার নাম এবং সঠিক মোবাইল নম্বর দিন।';
+        return;
+      }
+      this.startingChat = true;
+      try {
+        const res = await fetch('/courses/api/ai-support-chat/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+          },
+          body: JSON.stringify({
+            init_only: true,
+            guest_name: name,
+            guest_phone: phone
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          this.hasIdentity = true;
+          this.loaded = true;
+          if (data.messages && data.messages.length) {
+            this.messages = data.messages.map(m => ({
+              id: m.id,
+              text: m.message,
+              isStaff: m.is_staff_reply,
+              time: m.created_at
+            }));
+          }
+          this.scrollToBottom();
+        } else {
+          this.identityError = data.error || 'তথ্য যাচাই করা যায়নি।';
+        }
+      } catch (e) {
+        this.identityError = 'সার্ভারের সাথে সংযোগ করা যায়নি।';
+      } finally {
+        this.startingChat = false;
+      }
+    },
+    async pollMessages() {
+      if (!this.hasIdentity) return;
+      const lastId = this.messages.length ? this.messages[this.messages.length - 1].id : 0;
+      try {
+        const res = await fetch(`/courses/api/live-chat/poll/?after_id=${lastId}`);
+        const data = await res.json();
+        if (data.ok && data.messages && data.messages.length) {
+          data.messages.forEach(m => {
+            if (!this.messages.some(x => x.id === m.id)) {
+              this.messages.push({ id: m.id, text: m.message, isStaff: m.is_staff_reply, time: m.created_at });
+            }
+          });
+          this.scrollToBottom();
+        }
+      } catch (e) {}
+    },
+    async sendMessage(prefill) {
+      if (!this.hasIdentity) return;
+      const msg = (prefill || this.inputMsg || '').trim();
+      if (!msg || this.sending) return;
+      this.sending = true;
+      if (!prefill) this.inputMsg = '';
+      try {
+        const res = await fetch('/courses/api/ai-support-chat/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+          },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        if (data.require_identity) {
+          this.hasIdentity = false;
+          return;
+        }
+        if (data.ok && data.student_message) {
+          if (!this.messages.some(x => x.id === data.student_message.id)) {
+            this.messages.push({ id: data.student_message.id, text: data.student_message.message, isStaff: false, time: data.student_message.created_at });
+          }
+          if (data.ai_reply && !this.messages.some(x => x.id === data.ai_reply.id)) {
+            this.messages.push({ id: data.ai_reply.id, text: data.ai_reply.message, isStaff: true, time: data.ai_reply.created_at });
+          }
+          if (data.show_callback_form) {
+            this.showCallbackForm = true;
+            this.lastUnansweredQuestion = msg;
+            this.cbName = this.cbName || this.guestName || '';
+            this.cbPhone = this.cbPhone || this.guestPhone || '';
+            this.cbSavedMsg = '';
+          } else {
+            this.showCallbackForm = false;
+          }
+          this.scrollToBottom();
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        this.sending = false;
+      }
+    },
+    async submitCallbackLead() {
+      const phone = (this.cbPhone || '').trim();
+      if (!phone || phone.replace(/\D/g, '').length < 6 || this.cbSending) return;
+      this.cbSending = true;
+      try {
+        const res = await fetch('/courses/api/ai-support-chat/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+          },
+          body: JSON.stringify({
+            callback_lead: true,
+            student_name: (this.cbName || '').trim(),
+            student_phone: phone,
+            unanswered_question: this.lastUnansweredQuestion
+          })
+        });
+        const data = await res.json();
+        if (data.ok && data.lead_saved) {
+          this.showCallbackForm = false;
+          this.messages.push({
+            id: Date.now(),
+            text: data.message,
+            isStaff: true,
+            time: 'এইমাত্র'
+          });
+          this.scrollToBottom();
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        this.cbSending = false;
+      }
+    }
+  }"
+  class="fixed bottom-20 sm:bottom-6 left-4 sm:left-6 z-50 flex flex-col items-start pointer-events-auto select-none"
+>
+  <!-- Expanded Live Chat Box -->
+  <div
+    x-show="open"
+    x-transition:enter="transition ease-out duration-250 transform"
+    x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+    x-transition:leave="transition ease-in duration-200 transform"
+    x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+    x-transition:leave-end="opacity-0 translate-y-4 scale-95"
+    @click.away="open = false"
+    class="mb-3 w-80 sm:w-96 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl text-slate-800 dark:text-slate-100"
+    style="display: none;"
+  >
+    <!-- Header with crisp white logo badge -->
+    <div class="p-4 text-white flex items-center justify-between" style="background: linear-gradient(135deg, #2563eb, #4f46e5);">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="relative shrink-0">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm overflow-hidden shadow-sm" style="background: #ffffff; padding: 4px;">
+            {% if current_tenant.get_logo_url %}
+              <img src="{{ current_tenant.get_logo_url }}" alt="{{ current_tenant.name }}" class="w-full h-full object-contain">
+            {% else %}
+              <span class="text-indigo-700 font-black text-base">{{ current_tenant.name|slice:":1"|upper }}</span>
+            {% endif %}
+          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white"></span>
+        </div>
+        <div class="min-w-0">
+          <h4 class="font-extrabold text-sm leading-tight truncate text-white">{{ current_tenant.name }}</h4>
+          <span class="text-[11px] text-indigo-100 block">লাইভ চ্যাট ও সহায়তা</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        @click="open = false"
+        class="w-7 h-7 rounded-lg bg-black/15 hover:bg-black/25 text-white flex items-center justify-center transition-colors shrink-0"
+        aria-label="Close Live Chat"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Step 1: Pre-Chat Name & Phone Form (if not logged in / no identity) -->
+    <template x-if="!hasIdentity">
+      <form @submit.prevent="startChatWithIdentity()" class="p-4 space-y-3 bg-slate-50/70 dark:bg-slate-900">
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+          <strong class="block text-slate-900 dark:text-white mb-0.5">আসসালামু আলাইকুম!</strong>
+          {{ current_tenant.name }}-এর সাথে লাইভ চ্যাট শুরু করতে অনুগ্রহ করে আপনার নাম ও মোবাইল নম্বর দিন।
+        </div>
+
+        <template x-if="identityError">
+          <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold" x-text="identityError"></div>
+        </template>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">আপনার নাম <span class="text-rose-500">*</span></label>
+          <input
+            type="text"
+            x-model="guestName"
+            required
+            placeholder="যেমন: মো. রাফি"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">মোবাইল নম্বর <span class="text-rose-500">*</span></label>
+          <input
+            type="tel"
+            x-model="guestPhone"
+            required
+            placeholder="01XXXXXXXXX"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          >
+        </div>
+
+        <button
+          type="submit"
+          :disabled="startingChat"
+          class="w-full py-2.5 px-4 rounded-xl text-white font-extrabold text-xs shadow-md transition-all disabled:opacity-50"
+          style="background: linear-gradient(135deg, #2563eb, #4f46e5);"
+        >
+          <span x-show="!startingChat">চ্যাট শুরু করুন →</span>
+          <span x-show="startingChat" x-cloak>শুরু হচ্ছে...</span>
+        </button>
+      </form>
+    </template>
+
+    <!-- Step 2: Live Chat Conversation (after identity verified) -->
+    <template x-if="hasIdentity">
+      <div>
+        <!-- Quick Topics -->
+        <div class="px-3 pt-2.5 pb-2 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 flex flex-wrap gap-1.5">
+          <button type="button" @click="sendMessage('চলমান কোর্স ও ভর্তি ফি কত?')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">কোর্স ও ফি</button>
+          <button type="button" @click="sendMessage('MCQ ও মডেল টেস্ট সম্পর্কে জানতে চাই')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">মডেল টেস্ট</button>
+          <button type="button" @click="sendMessage('একাডেমির যোগাযোগের নম্বর ও ঠিকানা দিন')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">যোগাযোগ</button>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="tenant-left-livechat-box" class="p-3.5 space-y-2.5 overflow-y-auto bg-slate-50/70 dark:bg-slate-900" style="height: 260px;">
+          <template x-if="messages.length === 0">
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed shadow-xs">
+              <strong>আসসালামু আলাইকুম!</strong><br>
+              {{ current_tenant.name }}-এ স্বাগতম। কোর্স, ভর্তি বা পরীক্ষা সংক্রান্ত যেকোনো প্রশ্ন নিচে লিখুন।
+            </div>
+          </template>
+
+          <template x-for="m in messages" :key="m.id">
+            <div class="flex" :class="m.isStaff ? 'justify-start' : 'justify-end'">
+              <div
+                class="text-xs shadow-xs"
+                :style="m.isStaff ? 'max-width: 85%; padding: 9px 13px; line-height: 1.5; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 14px 14px 14px 4px; white-space: pre-line;' : 'max-width: 85%; padding: 9px 13px; line-height: 1.5; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff; border-radius: 14px 14px 4px 14px; white-space: pre-line;'"
+              >
+                <div x-text="m.text"></div>
+                <div class="text-[10px] mt-1" :style="m.isStaff ? 'color: #64748b;' : 'color: rgba(255,255,255,0.78);'" x-text="m.time"></div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Request Callback Mini-Form (Shown when bot cannot answer from KB) -->
+        <template x-if="showCallbackForm">
+          <form @submit.prevent="submitCallbackLead()" class="p-3 bg-indigo-50 dark:bg-slate-800 border-t border-indigo-200 dark:border-slate-700 space-y-2">
+            <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-200">কলব্যাক অনুরোধ (Request Callback)</div>
+            <div class="flex gap-1.5">
+              <input type="text" x-model="cbName" placeholder="আপনার নাম" class="w-1/2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]">
+              <input type="tel" x-model="cbPhone" required placeholder="মোবাইল নম্বর *" class="w-1/2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]">
+            </div>
+            <button type="submit" :disabled="cbSending" class="w-full py-1.5 rounded-lg text-white font-bold text-[11px]" style="background: #2563eb;">
+              <span x-show="!cbSending">কলব্যাক রিকোয়েস্ট পাঠান</span>
+              <span x-show="cbSending" x-cloak>পাঠানো হচ্ছে...</span>
+            </button>
+          </form>
+        </template>
+
+        <!-- Input Form -->
+        <form @submit.prevent="sendMessage()" class="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+          <input
+            type="text"
+            x-model="inputMsg"
+            placeholder="আপনার বার্তা লিখুন..."
+            class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          >
+          <button
+            type="submit"
+            :disabled="sending"
+            class="px-3.5 py-2 rounded-xl text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 shrink-0"
+            style="background: linear-gradient(135deg, #2563eb, #4f46e5);"
+          >
+            <span x-show="!sending">পাঠান</span>
+            <span x-show="sending" x-cloak>...</span>
+          </button>
+        </form>
+      </div>
+    </template>
+  </div>
+
+  <!-- Left Floating Live Chat Trigger Button -->
+  <button
+    type="button"
+    @click="toggle()"
+    class="relative group flex items-center gap-2 px-4 py-3 rounded-full text-white shadow-lg transition-all duration-300 transform hover:scale-105"
+    style="background: linear-gradient(135deg, #2563eb, #4f46e5); box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);"
+    aria-label="Live Chat"
+  >
+    <span class="relative flex h-2.5 w-2.5">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+    </span>
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+    </svg>
+    <span class="font-bold text-xs tracking-tight hidden sm:inline">লাইভ চ্যাট</span>
+  </button>
+</div>
+{% endif %}

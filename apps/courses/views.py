@@ -225,9 +225,13 @@ from apps.courses.mcq_importer import (
     to_bengali_numeral,
 )
 from apps.courses.models import (
+    AcademyBatch,
     BlogPost,
     Book,
     BookOrder,
+    ChatbotFAQ,
+    ChatbotLead,
+    ChatbotProfile,
     ClassRoutine,
     ClubComment,
     ClubLike,
@@ -250,6 +254,8 @@ from apps.courses.models import (
     Lesson,
     LessonProgress,
     LiveClassSession,
+    MasterMCQ,
+    MCQCategory,
     Module,
     PresetExam,
     QuestionSubject,
@@ -675,10 +681,31 @@ def course_checkout_view(request, slug):
             user=user,
             defaults={"role": TenantMembership.Role.STUDENT, "is_active": True},
         )
-        # If paid course, route to Webkoders Payment Gateway
+        # If paid course, route to active payment method (QR Code or Online Gateway)
         if not course.is_free and (course.price or 0) > 0:
             from apps.payments.models import PaymentOrder
             from apps.payments.services import GatewayError, create_gateway_checkout
+
+            t_branding = (tenant.branding or {}) if tenant else {}
+            gateway_active = bool(
+                t_branding.get("gateway_enabled", True) and t_branding.get("gateway_api_key")
+            )
+            qr_active = bool(
+                t_branding.get("qr_payment_enabled") and t_branding.get("qr_payment_image_url")
+            )
+            selected_method = request.POST.get("payment_method", "").strip()
+
+            if not gateway_active and not qr_active:
+                phone = t_branding.get("contact_phone") or t_branding.get("whatsapp_number") or ""
+                messages.error(
+                    request,
+                    f"এই মুহূর্তে অনলাইন পেমেন্ট মাধ্যম বন্ধ আছে। ভর্তির জন্য যোগাযোগ করুন: {phone}",
+                )
+                return render(
+                    request,
+                    "courses/frontend/checkout.html",
+                    {"course": course, "identifier": identifier, "current_tenant": tenant},
+                )
 
             order = PaymentOrder.objects.create(
                 tenant=tenant,
@@ -690,6 +717,10 @@ def course_checkout_view(request, slug):
                 customer_phone=getattr(user, "phone_number", "") or identifier,
                 customer_email=user.email,
             )
+
+            if selected_method == "qr" or (qr_active and not gateway_active):
+                return redirect(f"/payments/pay/{order.pk}/?method=qr")
+
             try:
                 invoice = create_gateway_checkout(order)
                 order.gateway_reference = invoice.get("reference_id", "")
@@ -697,11 +728,13 @@ def course_checkout_view(request, slug):
                 order.save(update_fields=["gateway_reference", "gateway_checkout_url"])
                 return redirect(invoice["checkout_url"])
             except GatewayError as exc:
+                if qr_active:
+                    return redirect(f"/payments/pay/{order.pk}/?method=qr")
                 messages.error(request, f"পেমেন্ট গেটওয়েতে সংযোগ করা যায়নি: {exc!s}")
                 return render(
                     request,
                     "courses/frontend/checkout.html",
-                    {"course": course, "identifier": identifier},
+                    {"course": course, "identifier": identifier, "current_tenant": tenant},
                 )
 
         # 2. Ensure Enrollment is ACTIVE (Free Course)
@@ -1209,6 +1242,8 @@ def instructor_course_dashboard(request):
         if action == "create_course":
             title = request.POST.get("title", "").strip()
 
+            instructor_name = request.POST.get("instructor_name", "").strip()
+
             description = request.POST.get("description", "").strip()
 
             intro_video_url = request.POST.get("intro_video_url", "").strip()
@@ -1239,6 +1274,7 @@ def instructor_course_dashboard(request):
                 course = Course.objects.create(
                     tenant=tenant,
                     instructor=request.user,
+                    instructor_name=instructor_name,
                     title=title,
                     slug=slug,
                     description=description,
@@ -1282,6 +1318,10 @@ def instructor_course_dashboard(request):
             course = get_object_or_404(Course, id=course_id)
 
             course.title = request.POST.get("title", course.title).strip()
+
+            course.instructor_name = request.POST.get(
+                "instructor_name", course.instructor_name
+            ).strip()
 
             course.description = request.POST.get(
                 "description", course.description
@@ -1522,10 +1562,16 @@ def instructor_course_dashboard(request):
 
             User = get_user_model()
 
-            student_user = User.objects.filter(id=student_id).first()
+            membership = (
+                TenantMembership.objects.unscoped()
+                .filter(tenant=tenant, user_id=student_id)
+                .select_related("user")
+                .first()
+            )
+            student_user = membership.user if membership else None
 
             if not student_user:
-                messages.error(request, "শিক্ষার্থী পাওয়া যায়নি।")
+                messages.error(request, "এই একাডেমিতে শিক্ষার্থী পাওয়া যায়নি।")
 
                 return redirect(f"{request.path}?tab=students")
 
@@ -1723,6 +1769,74 @@ def instructor_course_dashboard(request):
                 messages.success(request, f"টিম মেম্বার '{staff_user.get_full_name() or staff_user.email}' কে '{role}' রোলে যুক্ত করা হয়েছে।")
             return redirect(f"{request.path}?tab=staff")
 
+        elif action == "create_batch":
+            b_name = request.POST.get("name", "").strip()
+            b_session = request.POST.get("session", "").strip()
+            b_active = request.POST.get("is_active") in ["on", "true", "1"]
+            if b_name:
+                b = AcademyBatch.objects.create(
+                    tenant=tenant,
+                    name=b_name,
+                    session=b_session,
+                    is_active=b_active,
+                )
+                messages.success(request, f"ব্যাচ '{b.name}' (#{b.batch_serial}) তৈরি হয়েছে!")
+            return redirect(f"{request.path}?tab=batches")
+
+        elif action == "update_batch":
+            batch_id = request.POST.get("batch_id")
+            b = get_object_or_404(AcademyBatch, id=batch_id, tenant=tenant)
+            b.name = request.POST.get("name", b.name).strip() or b.name
+            b.session = request.POST.get("session", b.session).strip()
+            b.is_active = request.POST.get("is_active") in ["on", "true", "1"]
+            b.save()
+            messages.success(request, f"ব্যাচ '{b.name}' আপডেট করা হয়েছে!")
+            return redirect(f"{request.path}?tab=batches")
+
+        elif action == "delete_batch":
+            batch_id = request.POST.get("batch_id")
+            b = get_object_or_404(AcademyBatch, id=batch_id, tenant=tenant)
+            b_name = b.name
+            b.delete()
+            messages.success(request, f"ব্যাচ '{b_name}' মুছে ফেলা হয়েছে!")
+            return redirect(f"{request.path}?tab=batches")
+
+        elif action == "admin_reply_support":
+            thread_id = request.POST.get("thread_id")
+            reply_msg = request.POST.get("reply_message", "").strip()
+            is_ajax = (
+                request.headers.get("X-Requested-With") == "XMLHttpRequest"
+                or request.POST.get("ajax") == "1"
+            )
+            thread_obj = SupportThread.objects.filter(tenant=tenant, id=thread_id).first()
+            if thread_obj and reply_msg:
+                msg_obj = SupportChatMessage.objects.create(
+                    tenant=tenant,
+                    thread=thread_obj,
+                    sender=request.user,
+                    message=reply_msg,
+                    is_staff_reply=True,
+                )
+                thread_obj.status = SupportThread.Status.IN_PROGRESS
+                thread_obj.save(update_fields=["status", "updated_at"])
+                if is_ajax:
+                    return JsonResponse(
+                        {
+                            "ok": True,
+                            "status": thread_obj.get_status_display(),
+                            "message": {
+                                "id": msg_obj.id,
+                                "message": msg_obj.message,
+                                "is_staff_reply": True,
+                                "created_at": timezone.localtime(msg_obj.created_at).strftime("%d %b, %I:%M %p"),
+                            },
+                        }
+                    )
+                messages.success(request, "শিক্ষার্থীর প্রশ্নের উত্তর পাঠানো হয়েছে!")
+            elif is_ajax:
+                return JsonResponse({"ok": False, "error": "বার্তা লিখুন।"}, status=400)
+            return redirect(f"{request.path}?tab=support_chat")
+
         elif action == "update_staff_role":
             membership_id = request.POST.get("membership_id")
             new_role = request.POST.get("role")
@@ -1739,17 +1853,89 @@ def instructor_course_dashboard(request):
                 messages.success(request, "টিম মেম্বারের রোল আপডেট করা হয়েছে।")
             return redirect(f"{request.path}?tab=staff")
 
-    courses = Course.objects.all().prefetch_related("modules", "enrollments")
+        elif action == "save_chatbot_profile":
+            profile, _ = ChatbotProfile.objects.get_or_create(tenant=tenant)
+            profile.is_active = request.POST.get("is_active") in ["on", "true", "1"]
+            profile.established_info = request.POST.get("established_info", "").strip()
+            profile.teaching_style = request.POST.get("teaching_style", "").strip()
+            profile.courses_and_fees = request.POST.get("courses_and_fees", "").strip()
+            profile.results_and_reviews = request.POST.get("results_and_reviews", "").strip()
+            profile.support_phone = request.POST.get("support_phone", "").strip()
+            profile.office_address = request.POST.get("office_address", "").strip()
+            profile.save()
+            messages.success(request, "চ্যাটবট প্রোফাইল ও তথ্য সফলভাবে সংরক্ষণ করা হয়েছে!")
+            return redirect(f"{request.path}?tab=chatbot_setup")
+
+        elif action == "create_chatbot_faq":
+            q_text = request.POST.get("question", "").strip()
+            a_text = request.POST.get("answer", "").strip()
+            if q_text and a_text:
+                ChatbotFAQ.objects.create(
+                    tenant=tenant,
+                    question=q_text,
+                    answer=a_text,
+                    is_active=request.POST.get("is_active", "on") in ["on", "true", "1"],
+                )
+                messages.success(request, "নতুন প্রশ্ন ও উত্তর যুক্ত করা হয়েছে!")
+            else:
+                messages.error(request, "প্রশ্ন এবং উত্তর উভয়ই লিখুন।")
+            return redirect(f"{request.path}?tab=chatbot_setup")
+
+        elif action == "update_chatbot_faq":
+            faq_id = (request.POST.get("faq_id") or "").strip()
+            if not faq_id.isdigit():
+                messages.error(request, "অবৈধ প্রশ্ন আইডি।")
+                return redirect(f"{request.path}?tab=chatbot_setup")
+            faq = get_object_or_404(ChatbotFAQ, id=int(faq_id), tenant=tenant)
+            q_text = request.POST.get("question", "").strip()
+            a_text = request.POST.get("answer", "").strip()
+            if q_text and a_text:
+                faq.question = q_text
+                faq.answer = a_text
+                faq.is_active = request.POST.get("is_active") in ["on", "true", "1"]
+                faq.save()
+                messages.success(request, "প্রশ্ন ও উত্তর আপডেট করা হয়েছে!")
+            return redirect(f"{request.path}?tab=chatbot_setup")
+
+        elif action == "delete_chatbot_faq":
+            faq_id = (request.POST.get("faq_id") or "").strip()
+            if not faq_id.isdigit():
+                return redirect(f"{request.path}?tab=chatbot_setup")
+            faq = get_object_or_404(ChatbotFAQ, id=int(faq_id), tenant=tenant)
+            faq.delete()
+            messages.success(request, "প্রশ্ন ও উত্তর মুছে ফেলা হয়েছে।")
+            return redirect(f"{request.path}?tab=chatbot_setup")
+
+        elif action == "delete_chatbot_lead":
+            lead_id = (request.POST.get("lead_id") or "").strip()
+            if not lead_id.isdigit():
+                return redirect(f"{request.path}?tab=chatbot_setup")
+            lead = get_object_or_404(ChatbotLead, id=int(lead_id), tenant=tenant)
+            lead.delete()
+            messages.success(request, "লিড রেকর্ড মুছে ফেলা হয়েছে।")
+            return redirect(f"{request.path}?tab=chatbot_setup")
+
+    active_admin_session = _get_active_admin_session(request, tenant)
+
+    courses = _filter_qs_by_session(
+        Course.objects.all().prefetch_related("modules", "enrollments"),
+        active_admin_session,
+        has_batch=True,
+        date_field="created_at",
+    )
 
     total_modules = sum(c.modules.count() for c in courses)
 
     # 1. Fetch all TenantMemberships for students
 
-    student_memberships = (
+    student_memberships = _filter_qs_by_session(
         TenantMembership.objects.unscoped()
         .filter(tenant=tenant, role=TenantMembership.Role.STUDENT)
-        .select_related("user")
-        .order_by("-joined_at")
+        .select_related("user", "batch")
+        .order_by("-joined_at"),
+        active_admin_session,
+        has_batch=True,
+        date_field="joined_at",
     )
 
     membership_user_ids = set(student_memberships.values_list("user_id", flat=True))
@@ -1785,19 +1971,26 @@ def instructor_course_dashboard(request):
 
     # Re-fetch memberships to have the complete, unified student list
 
-    student_memberships = (
+    student_memberships = _filter_qs_by_session(
         TenantMembership.objects.unscoped()
         .filter(tenant=tenant, role=TenantMembership.Role.STUDENT)
-        .select_related("user")
-        .order_by("-joined_at")
+        .select_related("user", "batch")
+        .order_by("-joined_at"),
+        active_admin_session,
+        has_batch=True,
+        date_field="joined_at",
     )
 
     # Pre-fetch enrollments, exams, and invoices by student
 
-    tenant_enrollments = (
+    tenant_enrollments = _filter_qs_by_session(
         Enrollment.objects.filter(tenant=tenant)
         .select_related("user", "course")
-        .order_by("-enrolled_at")
+        .order_by("-enrolled_at"),
+        active_admin_session,
+        has_batch=False,
+        date_field="enrolled_at",
+        course_batch_relation="course__batch",
     )
 
     # Map user_id to enrollments list
@@ -1850,6 +2043,9 @@ def instructor_course_dashboard(request):
         registered_students_data.append(
             {
                 "membership_id": mem.id,
+                "student_serial": mem.student_serial or mem.id,
+                "batch_id": mem.batch_id,
+                "batch_label": f"{mem.batch.name} ({mem.batch.session})" if (mem.batch and mem.batch.session) else (mem.batch.name if mem.batch else ""),
                 "user_id": u.id,
                 "user": u,
                 "name": u.get_full_name() or u.email,
@@ -1881,8 +2077,13 @@ def instructor_course_dashboard(request):
 
     # Financial Ledger & Accounts Metrics
 
-    transactions = FinancialLedger.objects.filter(tenant=tenant).order_by(
-        "-transaction_date", "-id"
+    transactions = _filter_qs_by_session(
+        FinancialLedger.objects.filter(tenant=tenant).order_by(
+            "-transaction_date", "-id"
+        ),
+        active_admin_session,
+        has_batch=False,
+        date_field="transaction_date",
     )
 
     total_income = sum(
@@ -1949,11 +2150,34 @@ def instructor_course_dashboard(request):
         (TenantMembership.Role.ADMIN, "Admin / Owner (অ্যাডমিন)"),
     ]
 
+    batches_qs = AcademyBatch.objects.filter(tenant=tenant).order_by("-created_at")
+    if active_admin_session:
+        batches_qs = batches_qs.filter(session=active_admin_session)
+    batches = batches_qs
+    selected_batch_id = request.GET.get("batch", "").strip()
+
+    support_threads_admin = (
+        SupportThread.objects.filter(tenant=tenant)
+        .select_related("student")
+        .prefetch_related("messages__sender")
+        .order_by("-updated_at")[:50]
+    )
+
+    chatbot_profile, _ = ChatbotProfile.objects.get_or_create(tenant=tenant)
+    chatbot_faqs = ChatbotFAQ.objects.filter(tenant=tenant).order_by("-id")
+    chatbot_leads = ChatbotLead.objects.filter(tenant=tenant).order_by("-created_at")[:100]
+
     return render(
         request,
         "courses/backend/dashboard.html",
         {
             "courses": courses,
+            "batches": batches,
+            "selected_batch_id": selected_batch_id,
+            "support_threads_admin": support_threads_admin,
+            "chatbot_profile": chatbot_profile,
+            "chatbot_faqs": chatbot_faqs,
+            "chatbot_leads": chatbot_leads,
             "enrollments": tenant_enrollments,
             "registered_students": registered_students_data,
             "leads": leads_data,
@@ -4157,17 +4381,30 @@ def manage_exams_view(request):
 
             return redirect("courses:manage_exams")
 
-    exams = Exam.objects.all().prefetch_related(
-        "questions", "attempts", "course", "groups"
+    active_admin_session = _get_active_admin_session(request, tenant)
+
+    exams = _filter_qs_by_session(
+        Exam.objects.all().prefetch_related("questions", "attempts", "course", "groups"),
+        active_admin_session,
+        has_batch=True,
+        date_field="created_at",
     )
 
-    exam_groups = ExamGroup.objects.all().prefetch_related(
-        "exams__questions", "enrollments"
+    exam_groups = _filter_qs_by_session(
+        ExamGroup.objects.all().prefetch_related("exams__questions", "enrollments"),
+        active_admin_session,
+        has_batch=True,
+        date_field="created_at",
     )
 
     total_questions = sum(e.questions.count() for e in exams)
 
-    courses = Course.objects.all()
+    courses = _filter_qs_by_session(
+        Course.objects.all(),
+        active_admin_session,
+        has_batch=True,
+        date_field="created_at",
+    )
 
     return render(
         request,
@@ -4387,10 +4624,15 @@ def manage_written_exams_view(request):
             )
             return redirect("courses:manage_written_exams")
 
-    written_exams = (
+    active_admin_session = _get_active_admin_session(request, tenant)
+
+    written_exams = _filter_qs_by_session(
         Exam.objects.filter(exam_type__in=["written", "both"])
         .prefetch_related("questions", "attempts__student", "course")
-        .order_by("-id")
+        .order_by("-id"),
+        active_admin_session,
+        has_batch=True,
+        date_field="created_at",
     )
     total_written_exams = written_exams.count()
     total_written_questions = sum(e.questions.count() for e in written_exams)
@@ -4403,7 +4645,12 @@ def manage_written_exams_view(request):
     total_scripts_submitted = all_written_attempts.count()
     pending_evaluation = all_written_attempts.filter(is_evaluated=False).count()
 
-    courses = Course.objects.all()
+    courses = _filter_qs_by_session(
+        Course.objects.all(),
+        active_admin_session,
+        has_batch=True,
+        date_field="created_at",
+    )
 
     return render(
         request,
@@ -4445,7 +4692,9 @@ def exam_builder_view(request, exam_id):
     tenant = getattr(request, "tenant", None)
 
     exam = get_object_or_404(
-        Exam.objects.prefetch_related("questions", "attempts__student"), id=exam_id
+        Exam.objects.prefetch_related("questions", "attempts__student"),
+        id=exam_id,
+        tenant=tenant,
     )
 
     if request.method == "POST":
@@ -6082,3 +6331,1025 @@ def admin_exam_merit_list_csv_view(request, exam_id):
         )
 
     return response
+
+
+def course_form_page_view(request, course_id=None):
+    """Dedicated full-page Course Create / Edit form (replaces modal popup)."""
+    if not getattr(request, "user", None) or not request.user.is_authenticated:
+        return redirect(f"/login/?next={request.path}")
+    if not _check_tenant_admin(request):
+        return HttpResponseForbidden("Admin or Instructor permission required.")
+
+    tenant = getattr(request, "tenant", None)
+    batches = AcademyBatch.objects.filter(tenant=tenant, is_active=True).order_by("-created_at")
+    course = None
+    if course_id:
+        course = get_object_or_404(Course, id=course_id, tenant=tenant)
+
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip()
+        instructor_name = request.POST.get("instructor_name", "").strip()
+        batch_id = request.POST.get("batch_id", "").strip()
+        batch_obj = AcademyBatch.objects.filter(tenant=tenant, id=int(batch_id)).first() if batch_id.isdigit() else None
+        description = request.POST.get("description", "").strip()
+        intro_video_url = request.POST.get("intro_video_url", "").strip()
+        is_free = request.POST.get("is_free") in ["on", "true", "1"]
+        price = 0.00 if is_free else (request.POST.get("price", "0") or "0")
+        status = request.POST.get("status", Course.Status.PUBLISHED)
+
+        if not title:
+            messages.error(request, "কোর্সের শিরোনাম আবশ্যক।")
+        elif course:
+            course.title = title
+            course.instructor_name = instructor_name
+            course.batch = batch_obj
+            course.description = description
+            course.intro_video_url = intro_video_url
+            course.is_free = is_free
+            course.price = price
+            course.status = status
+            if "thumbnail" in request.FILES:
+                course.thumbnail = request.FILES["thumbnail"]
+            course.save()
+            messages.success(request, f"কোর্স '{course.title}' সফলভাবে আপডেট করা হয়েছে!")
+            return redirect("/dashboard/?tab=courses")
+        else:
+            base_slug = slugify(title) or f"course-{int(timezone.now().timestamp())}"
+            slug = base_slug
+            counter = 1
+            while Course.objects.filter(tenant=tenant, slug=slug).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+
+            new_course = Course.objects.create(
+                tenant=tenant,
+                instructor=request.user,
+                instructor_name=instructor_name,
+                batch=batch_obj,
+                title=title,
+                slug=slug,
+                description=description,
+                intro_video_url=intro_video_url,
+                price=price,
+                is_free=is_free,
+                status=status,
+            )
+            if "thumbnail" in request.FILES:
+                new_course.thumbnail = request.FILES["thumbnail"]
+                new_course.save(update_fields=["thumbnail"])
+
+            Module.objects.create(
+                tenant=tenant,
+                course=new_course,
+                title="মডিউল ০১: পরিচিতি ও বেসিক শুরু",
+                description="কোর্সের প্রাথমিক আলোচনা ও মৌলিক ধারণা",
+                order=1,
+            )
+            messages.success(request, f"কোর্স '{title}' (#{new_course.course_serial}) সফলভাবে তৈরি হয়েছে!")
+            return redirect(reverse("courses:course_curriculum", kwargs={"course_id": new_course.id}))
+
+    return render(
+        request,
+        "courses/backend/course_form.html",
+        {
+            "tenant": tenant,
+            "course": course,
+            "batches": batches,
+            "active_tab": "courses",
+        },
+    )
+
+
+def student_admit_page_view(request):
+    """Dedicated page for Coaching Admin to admit/enroll a student with strict tenant isolation."""
+    if not getattr(request, "user", None) or not request.user.is_authenticated:
+        return redirect(f"/login/?next={request.path}")
+    if not _check_tenant_admin(request):
+        return HttpResponseForbidden("Admin or Instructor permission required.")
+
+    tenant = getattr(request, "tenant", None)
+    batches = AcademyBatch.objects.filter(tenant=tenant, is_active=True).order_by("-created_at")
+    courses = Course.objects.filter(tenant=tenant).order_by("-created_at")
+    exam_groups = ExamGroup.objects.filter(tenant=tenant, parent__isnull=True).order_by("-created_at")
+
+    if request.method == "POST":
+        full_name = request.POST.get("full_name", "").strip()
+        phone_or_email = request.POST.get("phone_or_email", "").strip()
+        password = request.POST.get("password", "").strip()
+        institution_name = request.POST.get("institution_name", "").strip()
+        guardian_phone = request.POST.get("guardian_phone", "").strip()
+        batch_id = request.POST.get("batch_id", "").strip()
+        course_id = request.POST.get("course_id", "").strip()
+        exam_group_id = request.POST.get("exam_group_id", "").strip()
+
+        if not full_name or not phone_or_email:
+            messages.error(request, "শিক্ষার্থীর নাম এবং মোবাইল নম্বর বা ইমেইল প্রদান করুন।")
+        else:
+            User = get_user_model()
+            cleaned = re.sub(r"\s+", "", phone_or_email)
+            is_phone = cleaned.isdigit() or (cleaned.startswith("+") and cleaned[1:].isdigit())
+            phone_digits = re.sub(r"\D", "", cleaned) if is_phone else ""
+            email = f"{phone_digits}@student.academy" if is_phone else cleaned.lower()
+
+            student_user = (
+                User.objects.filter(email=email).first()
+                or (User.objects.filter(phone_number=phone_digits).first() if phone_digits else None)
+            )
+            if not student_user:
+                name_parts = full_name.split(" ", 1)
+                student_user = User.objects.create_user(
+                    email=email,
+                    password=password if len(password) >= 6 else (phone_digits or "123456"),
+                    first_name=name_parts[0],
+                    last_name=name_parts[1] if len(name_parts) > 1 else "",
+                    phone_number=phone_digits,
+                    institution_name=institution_name,
+                    guardian_phone=guardian_phone,
+                )
+            else:
+                updated_fields = []
+                if full_name and not student_user.first_name:
+                    name_parts = full_name.split(" ", 1)
+                    student_user.first_name = name_parts[0]
+                    student_user.last_name = name_parts[1] if len(name_parts) > 1 else ""
+                    updated_fields.extend(["first_name", "last_name"])
+                if institution_name and not student_user.institution_name:
+                    student_user.institution_name = institution_name
+                    updated_fields.append("institution_name")
+                if guardian_phone and not student_user.guardian_phone:
+                    student_user.guardian_phone = guardian_phone
+                    updated_fields.append("guardian_phone")
+                if updated_fields:
+                    student_user.save(update_fields=updated_fields)
+
+            batch_obj = AcademyBatch.objects.filter(tenant=tenant, id=int(batch_id)).first() if batch_id.isdigit() else None
+            mem, _ = TenantMembership.objects.unscoped().get_or_create(
+                tenant=tenant,
+                user=student_user,
+                defaults={"role": TenantMembership.Role.STUDENT, "is_active": True, "batch": batch_obj},
+            )
+            if batch_obj and mem.batch_id != batch_obj.id:
+                mem.batch = batch_obj
+                mem.save(update_fields=["batch"])
+            if not mem.is_active:
+                mem.is_active = True
+                mem.save(update_fields=["is_active"])
+
+            enrolled_notes = []
+            if course_id and course_id.isdigit():
+                course_obj = Course.objects.filter(tenant=tenant, id=int(course_id)).first()
+                if course_obj:
+                    Enrollment.objects.get_or_create(
+                        tenant=tenant,
+                        user=student_user,
+                        course=course_obj,
+                        defaults={"status": Enrollment.Status.ACTIVE},
+                    )
+                    enrolled_notes.append(f"কোর্স: {course_obj.title}")
+
+            if exam_group_id and exam_group_id.isdigit():
+                group_obj = ExamGroup.objects.filter(tenant=tenant, id=int(exam_group_id)).first()
+                if group_obj:
+                    ExamGroupEnrollment.objects.get_or_create(
+                        tenant=tenant,
+                        student=student_user,
+                        group=group_obj,
+                        defaults={"is_active": True},
+                    )
+                    enrolled_notes.append(f"MCQ গ্রুপ: {group_obj.title}")
+
+            extra = f" ({', '.join(enrolled_notes)})" if enrolled_notes else ""
+            messages.success(
+                request,
+                f"শিক্ষার্থী '{full_name}' (সিরিয়াল #{mem.student_serial}) সফলভাবে ভর্তি হয়েছেন{extra}!",
+            )
+            return redirect("/dashboard/?tab=students")
+
+    return render(
+        request,
+        "courses/backend/student_admit.html",
+        {
+            "tenant": tenant,
+            "batches": batches,
+            "courses": courses,
+            "exam_groups": exam_groups,
+            "active_tab": "students",
+        },
+    )
+
+
+def _build_tenant_ai_reply(tenant, question: str) -> str:
+    """Generates a strictly tenant-isolated AI/Chatbot response using only this academy's data."""
+    q = (question or "").lower()
+    name = tenant.name if tenant else "একাডেমি"
+    branding = (tenant.branding or {}) if tenant else {}
+
+    courses = list(
+        Course.objects.filter(tenant=tenant, status=Course.Status.PUBLISHED).order_by("-created_at")[:6]
+    )
+    groups = list(
+        ExamGroup.objects.filter(tenant=tenant, is_published=True, parent__isnull=True).order_by("-created_at")[:6]
+    )
+    books = list(Book.objects.filter(tenant=tenant).order_by("-is_featured", "-created_at")[:5])
+
+    phone = branding.get("contact_phone") or branding.get("whatsapp_number") or ""
+    address = branding.get("contact_address") or ""
+
+    if any(k in q for k in ["কোর্স", "course", "ভর্তি", "ব্যাচ", "ফি", "price", "টাকা", "কত"]):
+        if courses:
+            lines = [
+                f"• {c.title} — {'সম্পূর্ণ ফ্রি' if c.is_free else f'৳{c.price}'}"
+                for c in courses
+            ]
+            return (
+                f"[লাইভ সহায়ক] {name}-এর চলমান কোর্সসমূহ:\n"
+                + "\n".join(lines)
+                + "\n\nযেকোনো কোর্সে ভর্তি হতে 'প্রিমিয়াম' বা 'কোর্সসমূহ' পেজ থেকে বিস্তারিত দেখুন। আমাদের এডমিন টিম শীঘ্রই আপনাকে সরাসরি উত্তর দেবেন।"
+            )
+        return f"[লাইভ সহায়ক] {name}-এ নতুন কোর্স শীঘ্রই যুক্ত হচ্ছে। বিস্তারিত জানতে {phone or 'এডমিনের সাথে'} যোগাযোগ করুন।"
+
+    if any(k in q for k in ["পরীক্ষা", "mcq", "মডেল", "exam", "টেস্ট", "রুটিন"]):
+        if groups:
+            lines = [
+                f"• {g.title} ({'ফ্রি' if g.is_free else f'৳{g.effective_price}'})"
+                for g in groups
+            ]
+            return (
+                f"[লাইভ সহায়ক] {name}-এর সক্রিয় MCQ ও মডেল টেস্টসমূহ:\n"
+                + "\n".join(lines)
+                + "\n\nআপনার ড্যাশবোর্ডের 'পরীক্ষা' বা 'মডেল টেস্ট' ট্যাব থেকে সরাসরি পরীক্ষায় অংশ নিতে পারবেন।"
+            )
+        return f"[লাইভ সহায়ক] {name}-এর পরীক্ষা সংক্রান্ত তথ্য ড্যাশবোর্ডের 'পরীক্ষা' ট্যাবে পাবেন।"
+
+    if any(k in q for k in ["বই", "book", "নোট", "পিডিএফ", "pdf", "লেকচার"]):
+        if books:
+            lines = [f"• {b.title} (৳{b.price})" for b in books]
+            return f"[লাইভ সহায়ক] {name}-এর প্রকাশিত বইসমূহ:\n" + "\n".join(lines)
+        return f"[লাইভ সহায়ক] {name}-এর বই ও ফ্রি নোটস ওয়েবসাইটের 'বইসমূহ' ও 'ফ্রি রিসোর্স' সেকশনে পাবেন।"
+
+    if any(k in q for k in ["যোগাযোগ", "নাম্বার", "ফোন", "whatsapp", "ঠিকানা", "কোথায়", "contact", "number"]):
+        parts = [f"[লাইভ সহায়ক] {name}-এর সাথে যোগাযোগের তথ্য:"]
+        if phone:
+            parts.append(f"• হেল্পলাইন / WhatsApp: {phone}")
+        if address:
+            parts.append(f"• ঠিকানা: {address}")
+        if not phone and not address:
+            parts.append("• আপনার বার্তাটি এডমিনের কাছে পাঠানো হয়েছে, শীঘ্রই উত্তর পাবেন।")
+        return "\n".join(parts)
+
+    summary_parts = [f"[লাইভ সহায়ক] আসসালামু আলাইকুম! {name}-এ আপনাকে স্বাগতম।"]
+    if courses:
+        summary_parts.append(f"আমাদের {len(courses)}+ টি কোর্স ও {len(groups)}টি মডেল টেস্ট সিরিজ চালু আছে।")
+    if phone:
+        summary_parts.append(f"জরুরি প্রয়োজনে কল/WhatsApp করুন: {phone}।")
+    summary_parts.append("আপনার প্রশ্নটি সংরক্ষিত হয়েছে — আমাদের একাডেমি এডমিন অনলাইনে এলে সরাসরি উত্তর দেবেন।")
+    return " ".join(summary_parts)
+
+
+def ai_support_chat_api(request):
+    """Student/Visitor -> Academy Live Chat API (100% tenant-isolated)."""
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    tenant = getattr(request, "tenant", None)
+    if not tenant:
+        return JsonResponse({"error": "Academy context required"}, status=400)
+
+    body_data = {}
+    if request.body:
+        try:
+            import json as _json
+            body_data = _json.loads(request.body.decode("utf-8"))
+        except Exception:
+            body_data = {}
+
+    msg_text = (request.POST.get("message") or body_data.get("message") or "").strip()
+    guest_name = (request.POST.get("guest_name") or body_data.get("guest_name") or "").strip()
+    guest_phone = (request.POST.get("guest_phone") or body_data.get("guest_phone") or "").strip()
+    init_only = bool(body_data.get("init_only") or request.POST.get("init_only"))
+    is_callback_lead = bool(body_data.get("callback_lead") or request.POST.get("callback_lead"))
+
+    if is_callback_lead:
+        lead_name = (body_data.get("student_name") or guest_name or "").strip()
+        lead_phone = (body_data.get("student_phone") or guest_phone or "").strip()
+        unanswered_q = (body_data.get("unanswered_question") or msg_text or "").strip()
+        if not lead_phone or len(re.sub(r"\D", "", lead_phone)) < 6:
+            return JsonResponse({"ok": False, "error": "সঠিক মোবাইল নম্বর দিন।"}, status=400)
+        ChatbotLead.objects.create(
+            tenant=tenant,
+            student_name=lead_name,
+            student_phone=lead_phone,
+            unanswered_question=unanswered_q,
+        )
+        return JsonResponse(
+            {
+                "ok": True,
+                "lead_saved": True,
+                "message": "ধন্যবাদ! আপনার নাম ও মোবাইল নম্বর সংরক্ষণ করা হয়েছে। আমাদের একাডেমি টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে।",
+            }
+        )
+
+    chat_user = request.user if request.user.is_authenticated else None
+    if not chat_user:
+        User = get_user_model()
+        guest_uid = request.session.get(f"livechat_guest_user_id_{tenant.id}")
+        if guest_uid:
+            chat_user = User.objects.filter(id=guest_uid).first()
+
+        if not chat_user:
+            phone_digits = re.sub(r"\D", "", guest_phone)
+            if not guest_name or len(phone_digits) < 6:
+                return JsonResponse(
+                    {
+                        "ok": False,
+                        "require_identity": True,
+                        "error": "চ্যাট শুরু করতে আপনার নাম এবং সঠিক মোবাইল নম্বর দিন।",
+                    },
+                    status=400,
+                )
+            email = f"{phone_digits}@student.academy"
+            chat_user = (
+                User.objects.filter(email=email).first()
+                or User.objects.filter(phone_number=phone_digits).first()
+            )
+            if not chat_user:
+                chat_user = User.objects.create_user(
+                    email=email,
+                    password=None,
+                    first_name=guest_name,
+                    phone_number=phone_digits,
+                )
+            elif not chat_user.first_name:
+                chat_user.first_name = guest_name
+                chat_user.save(update_fields=["first_name"])
+
+            TenantMembership.objects.unscoped().get_or_create(
+                tenant=tenant,
+                user=chat_user,
+                defaults={"role": TenantMembership.Role.STUDENT, "is_active": True},
+            )
+            request.session[f"livechat_guest_user_id_{tenant.id}"] = chat_user.id
+
+    thread, _ = SupportThread.objects.get_or_create(
+        tenant=tenant,
+        student=chat_user,
+        defaults={
+            "subject": f"{tenant.name} লাইভ চ্যাট",
+            "category": "একাডেমি সাপোর্ট",
+            "status": SupportThread.Status.OPEN,
+        },
+    )
+
+    if init_only:
+        existing_msgs = [
+            {
+                "id": m.id,
+                "message": m.message,
+                "is_staff_reply": m.is_staff_reply,
+                "created_at": timezone.localtime(m.created_at).strftime("%d %b, %I:%M %p"),
+            }
+            for m in thread.messages.order_by("id")
+        ]
+        return JsonResponse(
+            {
+                "ok": True,
+                "identity_saved": True,
+                "guest_name": chat_user.first_name or chat_user.email,
+                "messages": existing_msgs,
+            }
+        )
+
+    if not msg_text:
+        return JsonResponse({"error": "বার্তা লিখুন।"}, status=400)
+
+    student_msg = SupportChatMessage.objects.create(
+        tenant=tenant,
+        thread=thread,
+        sender=chat_user,
+        message=msg_text,
+        is_staff_reply=False,
+    )
+
+    # Check if a human admin replied in the last 5 minutes; if not, auto-reply
+    five_min_ago = timezone.now() - timedelta(minutes=5)
+    recent_human_admin_reply = (
+        thread.messages.filter(is_staff_reply=True, created_at__gte=five_min_ago)
+        .exclude(message__startswith="[AI সহায়ক]")
+        .exclude(message__startswith="[লাইভ সহায়ক]")
+        .exists()
+    )
+
+    ai_reply_data = None
+    show_callback_form = False
+    if not recent_human_admin_reply:
+        from apps.courses.chatbot_service import generate_chatbot_reply
+
+        # Auto-capture phone number if student replies with a phone number after an unanswered question
+        phone_match = re.search(r"(?:\+?88)?01[3-9]\d{8}", re.sub(r"[\s\-]", "", msg_text))
+        if phone_match:
+            last_bot_msg = thread.messages.filter(is_staff_reply=True).order_by("-id").first()
+            if last_bot_msg and ("সুনির্দিষ্ট উত্তর" in last_bot_msg.message or "do not have that" in last_bot_msg.message.lower()):
+                prev_q = thread.messages.filter(is_staff_reply=False, id__lt=student_msg.id).order_by("-id").first()
+                ChatbotLead.objects.create(
+                    tenant=tenant,
+                    student_name=chat_user.first_name or "",
+                    student_phone=phone_match.group(0),
+                    unanswered_question=prev_q.message if prev_q else msg_text,
+                )
+                ai_text = "ধন্যবাদ! আপনার মোবাইল নম্বরটি সংরক্ষণ করা হয়েছে। আমাদের টিম শীঘ্রই আপনাকে কল বা মেসেজ করবে।"
+                is_answered = True
+            else:
+                ai_text, is_answered = generate_chatbot_reply(tenant, msg_text)
+        else:
+            ai_text, is_answered = generate_chatbot_reply(tenant, msg_text)
+
+        show_callback_form = not is_answered
+        if not is_answered:
+            request.session[f"last_unanswered_q_{tenant.id}"] = msg_text
+
+        ai_sender = tenant.owner or chat_user
+        ai_msg = SupportChatMessage.objects.create(
+            tenant=tenant,
+            thread=thread,
+            sender=ai_sender,
+            message=ai_text,
+            is_staff_reply=True,
+        )
+        ai_reply_data = {
+            "id": ai_msg.id,
+            "message": ai_msg.message,
+            "is_staff_reply": True,
+            "created_at": timezone.localtime(ai_msg.created_at).strftime("%d %b, %I:%M %p"),
+        }
+
+    thread.save(update_fields=["updated_at"])
+
+    return JsonResponse(
+        {
+            "ok": True,
+            "is_guest": not request.user.is_authenticated,
+            "show_callback_form": show_callback_form,
+            "student_message": {
+                "id": student_msg.id,
+                "message": student_msg.message,
+                "is_staff_reply": False,
+                "created_at": timezone.localtime(student_msg.created_at).strftime("%d %b, %I:%M %p"),
+            },
+            "ai_reply": ai_reply_data,
+        }
+    )
+
+
+def live_chat_poll_api(request):
+    """Real-time polling endpoint for student live chat and admin support inbox."""
+    tenant = getattr(request, "tenant", None)
+    if not tenant:
+        return JsonResponse({"ok": True, "messages": []})
+
+    try:
+        after_id = int(request.GET.get("after_id", 0) or 0)
+    except ValueError:
+        after_id = 0
+
+    thread_id = request.GET.get("thread_id")
+    if thread_id:
+        if not request.user.is_authenticated:
+            return JsonResponse({"ok": False, "messages": []}, status=403)
+        is_staff = (
+            request.user.is_superuser
+            or tenant.owner_id == request.user.id
+            or TenantMembership.objects.unscoped().filter(
+                tenant=tenant,
+                user=request.user,
+                role__in=[
+                    TenantMembership.Role.ADMIN,
+                    TenantMembership.Role.INSTRUCTOR,
+                    TenantMembership.Role.MODERATOR,
+                ],
+                is_active=True,
+            ).exists()
+        )
+        if not is_staff:
+            return JsonResponse({"ok": False, "messages": []}, status=403)
+        thread = SupportThread.objects.filter(tenant=tenant, id=thread_id).first()
+    elif request.user.is_authenticated:
+        thread = SupportThread.objects.filter(tenant=tenant, student=request.user).first()
+    else:
+        guest_uid = request.session.get(f"livechat_guest_user_id_{tenant.id}")
+        thread = (
+            SupportThread.objects.filter(tenant=tenant, student_id=guest_uid).first()
+            if guest_uid
+            else None
+        )
+
+    if not thread:
+        return JsonResponse({"ok": True, "messages": []})
+
+    qs = thread.messages.filter(id__gt=after_id).order_by("id")
+    msgs = [
+        {
+            "id": m.id,
+            "message": m.message,
+            "is_staff_reply": m.is_staff_reply,
+            "created_at": timezone.localtime(m.created_at).strftime("%d %b, %I:%M %p"),
+        }
+        for m in qs
+    ]
+    return JsonResponse({"ok": True, "thread_id": thread.id, "messages": msgs})
+
+
+def _get_active_admin_session(request, tenant):
+    if not tenant or not hasattr(request, "session"):
+        return ""
+    return (request.session.get(f"admin_active_session_{tenant.id}", "") or "").strip()
+
+
+def _filter_qs_by_session(
+    qs,
+    session_val,
+    has_batch=True,
+    date_field="created_at",
+    course_batch_relation=None,
+):
+    """Filter a queryset globally by the header-selected academy session/year."""
+    if not session_val:
+        return qs
+    is_year = session_val.isdigit() and len(session_val) == 4
+    if has_batch:
+        cond = Q(batch__session=session_val)
+        if is_year:
+            cond = cond | Q(batch__session__startswith=session_val) | Q(
+                batch__isnull=True, **{f"{date_field}__year": int(session_val)}
+            )
+        return qs.filter(cond)
+    if course_batch_relation:
+        cond = Q(**{f"{course_batch_relation}__session": session_val})
+        if is_year:
+            cond = cond | Q(
+                **{f"{course_batch_relation}__session__startswith": session_val}
+            ) | Q(
+                **{
+                    f"{course_batch_relation}__isnull": True,
+                    f"{date_field}__year": int(session_val),
+                }
+            )
+        return qs.filter(cond)
+    if is_year:
+        return qs.filter(**{f"{date_field}__year": int(session_val)})
+    return qs
+
+
+@login_required
+def set_admin_session_view(request):
+    """Globally switches the active session/year for the coaching admin studio."""
+    tenant = getattr(request, "tenant", None)
+    if tenant and request.method == "POST":
+        session_val = (request.POST.get("session") or "").strip()
+        key = f"admin_active_session_{tenant.id}"
+        if session_val:
+            request.session[key] = session_val
+        else:
+            request.session.pop(key, None)
+    next_url = (
+        request.POST.get("next")
+        or request.GET.get("next")
+        or request.META.get("HTTP_REFERER")
+        or "/dashboard/"
+    )
+    return redirect(next_url)
+
+
+def _get_master_bank_meta():
+    """Return cached category counts and subject lists for the Master Question Bank."""
+    from django.core.cache import cache
+
+    ver = cache.get("master_mcq_bank_version", 1)
+    cache_key = f"master_mcq_meta_v{ver}"
+    meta = cache.get(cache_key)
+    if meta is not None:
+        return meta
+
+    categories = list(
+        MCQCategory.objects.filter(is_active=True)
+        .annotate(mcq_count=Count("master_mcqs"))
+        .order_by("order", "name")
+        .values("id", "name", "slug", "mcq_count")
+    )
+    subjects = list(
+        MasterMCQ.objects.values_list("subject", flat=True)
+        .distinct()
+        .order_by("subject")
+    )
+    total_count = MasterMCQ.objects.count()
+    meta = {
+        "categories": categories,
+        "subjects": [s for s in subjects if s],
+        "total_count": total_count,
+    }
+    cache.set(cache_key, meta, 900)
+    return meta
+
+
+def _filter_master_mcqs_cached(category_id="", subject="", topic="", difficulty="", q="", page=1, per_page=25):
+    """Filter MasterMCQ with versioned Redis/Django cache for fast pagination."""
+    from django.core.cache import cache
+    from django.core.paginator import Paginator
+    import hashlib
+
+    ver = cache.get("master_mcq_bank_version", 1)
+    raw_key = f"v{ver}|{category_id}|{subject}|{topic}|{difficulty}|{q}|{page}|{per_page}"
+    cache_key = "master_mcq_filter_" + hashlib.md5(raw_key.encode("utf-8")).hexdigest()
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    qs = MasterMCQ.objects.select_related("category").all()
+    if category_id:
+        qs = qs.filter(category_id=category_id)
+    if subject:
+        qs = qs.filter(subject__iexact=subject)
+    if topic:
+        qs = qs.filter(topic__icontains=topic)
+    if difficulty:
+        qs = qs.filter(difficulty=difficulty)
+    if q:
+        qs = qs.filter(
+            Q(question_text__icontains=q)
+            | Q(topic__icontains=q)
+            | Q(subject__icontains=q)
+        )
+
+    paginator = Paginator(qs.order_by("-id"), per_page)
+    page_obj = paginator.get_page(page)
+    result = {
+        "items": list(page_obj.object_list),
+        "total": paginator.count,
+        "num_pages": paginator.num_pages,
+        "page": page_obj.number,
+        "has_next": page_obj.has_next(),
+        "has_prev": page_obj.has_previous(),
+        "next_page": page_obj.next_page_number() if page_obj.has_next() else None,
+        "prev_page": page_obj.previous_page_number() if page_obj.has_previous() else None,
+    }
+    cache.set(cache_key, result, 600)
+    return result
+
+
+@login_required
+def master_bank_hub_view(request):
+    """Coaching Admin Master Question Bank browser & exam selector from sidebar."""
+    if not _check_tenant_admin(request):
+        return HttpResponseForbidden("Admin or Instructor permission required.")
+
+    tenant = getattr(request, "tenant", None)
+    exams = Exam.objects.filter(tenant=tenant).order_by("-id")
+    meta = _get_master_bank_meta()
+    bank_data = _filter_master_mcqs_cached(page=1)
+    used_master_ids = set(
+        ExamQuestion.objects.filter(tenant=tenant, source_master_id__isnull=False)
+        .values_list("source_master_id", flat=True)
+    )
+
+    return render(
+        request,
+        "courses/backend/exam_master_bank.html",
+        {
+            "exam": None,
+            "tenant_exams": exams,
+            "tenant": tenant,
+            "categories": meta["categories"],
+            "subjects": meta["subjects"],
+            "total_master_count": meta["total_count"],
+            "bank": bank_data,
+            "used_master_ids": used_master_ids,
+            "exam_question_count": 0,
+        },
+    )
+
+
+@login_required
+def exam_master_bank_view(request, exam_id):
+    """Coaching Admin page to browse, filter, manually pick, or auto-generate MCQs from MasterMCQ."""
+    if not _check_tenant_admin(request):
+        return HttpResponseForbidden("Admin or Instructor permission required.")
+
+    tenant = getattr(request, "tenant", None)
+    exam = get_object_or_404(Exam, id=exam_id, tenant=tenant)
+    meta = _get_master_bank_meta()
+    bank_data = _filter_master_mcqs_cached(page=1)
+    used_master_ids = set(
+        ExamQuestion.objects.filter(tenant=tenant, source_master_id__isnull=False)
+        .values_list("source_master_id", flat=True)
+    )
+
+    return render(
+        request,
+        "courses/backend/exam_master_bank.html",
+        {
+            "exam": exam,
+            "tenant": tenant,
+            "categories": meta["categories"],
+            "subjects": meta["subjects"],
+            "total_master_count": meta["total_count"],
+            "bank": bank_data,
+            "used_master_ids": used_master_ids,
+            "exam_question_count": exam.questions.count(),
+        },
+    )
+
+
+@login_required
+def exam_master_bank_filter_htmx(request, exam_id=None):
+    """HTMX partial returning filtered & paginated MasterMCQ rows."""
+    if not _check_tenant_admin(request):
+        return HttpResponseForbidden("Admin or Instructor permission required.")
+
+    tenant = getattr(request, "tenant", None)
+    exam = get_object_or_404(Exam, id=exam_id, tenant=tenant) if exam_id else None
+
+    category_id = request.GET.get("category", "").strip()
+    subject = request.GET.get("subject", "").strip()
+    topic = request.GET.get("topic", "").strip()
+    difficulty = request.GET.get("difficulty", "").strip()
+    q = request.GET.get("q", "").strip()
+    try:
+        page = int(request.GET.get("page", 1) or 1)
+    except ValueError:
+        page = 1
+
+    bank_data = _filter_master_mcqs_cached(
+        category_id=category_id,
+        subject=subject,
+        topic=topic,
+        difficulty=difficulty,
+        q=q,
+        page=page,
+    )
+    used_master_ids = set(
+        ExamQuestion.objects.filter(tenant=tenant, source_master_id__isnull=False)
+        .values_list("source_master_id", flat=True)
+    )
+
+    return render(
+        request,
+        "courses/backend/partials/master_bank_table.html",
+        {
+            "exam": exam,
+            "bank": bank_data,
+            "used_master_ids": used_master_ids,
+            "filters": {
+                "category": category_id,
+                "subject": subject,
+                "topic": topic,
+                "difficulty": difficulty,
+                "q": q,
+            },
+        },
+    )
+
+
+def _copy_master_mcqs_to_exam(tenant, exam, master_mcqs):
+    """Copy MasterMCQ rows into tenant-isolated ExamQuestion rows."""
+    last_q = exam.questions.order_by("-order").first()
+    next_order = (last_q.order if last_q else 0) + 1
+    new_rows = []
+    for m in master_mcqs:
+        new_rows.append(
+            ExamQuestion(
+                tenant=tenant,
+                exam=exam,
+                question_type="mcq",
+                question_text=m.question_text,
+                option_a=m.option_a,
+                option_b=m.option_b,
+                option_c=m.option_c,
+                option_d=m.option_d,
+                correct_option=m.correct_option,
+                explanation=m.explanation,
+                marks=1.00,
+                order=next_order,
+                source_master_id=m.id,
+            )
+        )
+        next_order += 1
+    if new_rows:
+        ExamQuestion.objects.bulk_create(new_rows)
+    return len(new_rows)
+
+
+@login_required
+def exam_master_bank_import_selected_htmx(request, exam_id):
+    """HTMX endpoint to copy checked MasterMCQ items into this tenant's Exam."""
+    if request.method != "POST":
+        return HttpResponseForbidden("POST required.")
+    if not _check_tenant_admin(request):
+        return HttpResponseForbidden("Admin or Instructor permission required.")
+
+    tenant = getattr(request, "tenant", None)
+    exam = get_object_or_404(Exam, id=exam_id, tenant=tenant)
+    selected_ids = request.POST.getlist("master_ids")
+    clean_ids = [int(x) for x in selected_ids if str(x).isdigit()]
+
+    if not clean_ids:
+        return HttpResponse(
+            '<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">'
+            "অনুগ্রহ করে অন্তত একটি প্রশ্ন সিলেক্ট করুন।"
+            "</div>"
+        )
+
+    master_qs = list(MasterMCQ.objects.filter(id__in=clean_ids))
+    added_count = _copy_master_mcqs_to_exam(tenant, exam, master_qs)
+    total_q = exam.questions.count()
+
+    return HttpResponse(
+        f'<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">'
+        f'<span>সফলভাবে {added_count}টি প্রশ্ন আপনার পরীক্ষায় কপি করা হয়েছে (মোট প্রশ্ন: {total_q}টি)।</span>'
+        f'<a href="/courses/manage/exams/{exam.id}/builder/" class="underline font-bold">বিল্ডারে ফিরে যান →</a>'
+        f"</div>"
+        f'<span id="exam-q-count-badge" hx-swap-oob="true">{total_q}</span>'
+    )
+
+
+@login_required
+def exam_master_bank_auto_generate_htmx(request, exam_id):
+    """HTMX endpoint to randomly auto-generate Easy/Medium/Hard MCQs from MasterMCQ."""
+    if request.method != "POST":
+        return HttpResponseForbidden("POST required.")
+    if not _check_tenant_admin(request):
+        return HttpResponseForbidden("Admin or Instructor permission required.")
+
+    import random
+
+    tenant = getattr(request, "tenant", None)
+    exam = get_object_or_404(Exam, id=exam_id, tenant=tenant)
+
+    category_id = request.POST.get("category", "").strip()
+    subject = request.POST.get("subject", "").strip()
+    avoid_duplicates = request.POST.get("avoid_duplicates") in ["on", "true", "1"]
+
+    def _to_int(val):
+        try:
+            return max(0, min(200, int(val or 0)))
+        except ValueError:
+            return 0
+
+    easy_n = _to_int(request.POST.get("easy_count"))
+    med_n = _to_int(request.POST.get("medium_count"))
+    hard_n = _to_int(request.POST.get("hard_count"))
+
+    if easy_n + med_n + hard_n == 0:
+        return HttpResponse(
+            '<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">'
+            "Easy, Medium অথবা Hard প্রশ্নের সংখ্যা উল্লেখ করুন।"
+            "</div>"
+        )
+
+    base_qs = MasterMCQ.objects.all()
+    if category_id:
+        base_qs = base_qs.filter(category_id=category_id)
+    if subject:
+        base_qs = base_qs.filter(subject__iexact=subject)
+    if avoid_duplicates:
+        used_ids = ExamQuestion.objects.filter(
+            tenant=tenant, source_master_id__isnull=False
+        ).values_list("source_master_id", flat=True)
+        base_qs = base_qs.exclude(id__in=used_ids)
+
+    picked = []
+    for diff_label, want_n in [("Easy", easy_n), ("Medium", med_n), ("Hard", hard_n)]:
+        if want_n <= 0:
+            continue
+        pool = list(base_qs.filter(difficulty=diff_label))
+        if len(pool) > want_n:
+            picked.extend(random.sample(pool, want_n))
+        else:
+            picked.extend(pool)
+
+    added_count = _copy_master_mcqs_to_exam(tenant, exam, picked)
+    total_q = exam.questions.count()
+
+    if added_count == 0:
+        return HttpResponse(
+            '<div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">'
+            "নির্বাচিত ফিল্টারে নতুন কোনো প্রশ্ন পাওয়া যায়নি (Avoid Duplicates চালু থাকলে তা বাদ দেয়া হয়েছে)।"
+            "</div>"
+        )
+
+    return HttpResponse(
+        f'<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">'
+        f'<span>অটো-জেনারেট সম্পন্ন! {added_count}টি প্রশ্ন পরীক্ষায় যুক্ত হয়েছে (মোট প্রশ্ন: {total_q}টি)।</span>'
+        f'<a href="/courses/manage/exams/{exam.id}/builder/" class="underline font-bold">কাস্টমাইজ ও পাবলিশ করুন →</a>'
+        f"</div>"
+        f'<span id="exam-q-count-badge" hx-swap-oob="true">{total_q}</span>'
+    )
+
+
+@login_required
+def superadmin_master_mcq_import_view(request):
+    """Super Admin bulk JSON/CSV uploader for 2,000-3,000+ global MasterMCQs."""
+    if not request.user.is_superuser:
+        return HttpResponseForbidden("Super Admin permission required.")
+
+    import csv
+    import io
+    import json as _json
+    from django.utils.text import slugify
+
+    categories = MCQCategory.objects.annotate(mcq_count=Count("master_mcqs")).order_by("order", "name")
+    total_master = MasterMCQ.objects.count()
+
+    if request.method == "POST":
+        upload_file = request.FILES.get("file")
+        raw_json = request.POST.get("raw_json", "").strip()
+        default_cat_id = request.POST.get("default_category_id", "").strip()
+
+        rows = []
+        try:
+            if upload_file:
+                fname = upload_file.name.lower()
+                text_data = upload_file.read().decode("utf-8-sig")
+                if fname.endswith(".json"):
+                    rows = _json.loads(text_data)
+                elif fname.endswith(".csv"):
+                    reader = csv.DictReader(io.StringIO(text_data))
+                    rows = list(reader)
+                else:
+                    messages.error(request, "শুধুমাত্র .json অথবা .csv ফাইল আপলোড করুন।")
+                    return redirect("courses:superadmin_master_mcq_import")
+            elif raw_json:
+                rows = _json.loads(raw_json)
+        except Exception as exc:
+            messages.error(request, f"ফাইল/JSON পার্স করতে সমস্যা হয়েছে: {exc}")
+            return redirect("courses:superadmin_master_mcq_import")
+
+        if not isinstance(rows, list) or not rows:
+            messages.error(request, "কোনো বৈধ MCQ ডেটা পাওয়া যায়নি।")
+            return redirect("courses:superadmin_master_mcq_import")
+
+        cat_by_slug = {c.slug: c for c in MCQCategory.objects.all()}
+        cat_by_name = {c.name.lower(): c for c in MCQCategory.objects.all()}
+        default_cat = MCQCategory.objects.filter(id=default_cat_id).first() if default_cat_id else None
+
+        existing_pairs = set(MasterMCQ.objects.values_list("category_id", "question_text"))
+        to_create = []
+        skipped = 0
+
+        for item in rows:
+            cat_val = (item.get("category") or item.get("category_slug") or "").strip()
+            cat = cat_by_slug.get(cat_val) or cat_by_name.get(cat_val.lower()) or default_cat
+            if not cat and cat_val:
+                s = slugify(cat_val) or "general"
+                cat, _ = MCQCategory.objects.get_or_create(slug=s, defaults={"name": cat_val})
+                cat_by_slug[cat.slug] = cat
+                cat_by_name[cat.name.lower()] = cat
+            if not cat:
+                skipped += 1
+                continue
+
+            q_text = (item.get("question_text") or "").strip()
+            if not q_text or (cat.id, q_text) in existing_pairs:
+                skipped += 1
+                continue
+
+            existing_pairs.add((cat.id, q_text))
+            diff = (item.get("difficulty") or "Medium").strip().title()
+            if diff not in ("Easy", "Medium", "Hard"):
+                diff = "Medium"
+            corr = (item.get("correct_option") or "A").strip().upper()[:1]
+            if corr not in ("A", "B", "C", "D"):
+                corr = "A"
+
+            to_create.append(
+                MasterMCQ(
+                    category=cat,
+                    subject=(item.get("subject") or "General").strip()[:120],
+                    topic=(item.get("topic") or "").strip()[:160],
+                    question_text=q_text,
+                    option_a=(item.get("option_a") or "").strip()[:500],
+                    option_b=(item.get("option_b") or "").strip()[:500],
+                    option_c=(item.get("option_c") or "").strip()[:500],
+                    option_d=(item.get("option_d") or "").strip()[:500],
+                    correct_option=corr,
+                    explanation=(item.get("explanation") or "").strip(),
+                    difficulty=diff,
+                )
+            )
+
+        if to_create:
+            MasterMCQ.objects.bulk_create(to_create, batch_size=500)
+            MasterMCQ.bump_cache_version()
+
+        messages.success(
+            request,
+            f"সফলভাবে {len(to_create)}টি নতুন Master MCQ যুক্ত হয়েছে! ({skipped}টি ডুপ্লিকেট/অবৈধ বাদ দেওয়া হয়েছে)",
+        )
+        return redirect("courses:superadmin_master_mcq_import")
+
+    return render(
+        request,
+        "courses/backend/superadmin_master_mcq_import.html",
+        {
+            "categories": categories,
+            "total_master": total_master,
+        },
+    )

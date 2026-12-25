@@ -111,40 +111,40 @@
             </span>
           </div>
 
-          <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+          <h1 class="text-[26px] font-extrabold text-black dark:text-white tracking-tight leading-snug">
             {{ course.title }}
           </h1>
 
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p class="text-[15px] sm:text-base font-semibold text-black dark:text-slate-100 leading-relaxed">
             {{ course.description|default:"এই কোর্সে প্র্যাকটিক্যাল প্রজেক্ট ও রিয়েল-ওয়ার্ল্ড উদাহরণের মাধ্যমে সম্পূর্ণ স্কিল শেখানো হবে।" }}
           </p>
 
           <!-- Instructor & Info Bar -->
-          <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-full bg-brand-primary/20 text-brand-primary flex items-center justify-center font-black text-xs">
-                {{ course.instructor.first_name|default:course.instructor.email|slice:":1"|upper }}
+          <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-sm font-semibold text-black dark:text-slate-200">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-black text-sm">
+                {{ course.instructor_name|default:course.instructor.first_name|default:course.instructor.email|slice:":1"|upper }}
               </div>
               <div>
-                <span class="text-slate-400 text-[10px] block">কোর্স ইন্সট্রাক্টর:</span>
-                <strong class="text-slate-800 dark:text-slate-200 font-bold">
-                  {{ course.instructor.get_full_name|default:course.instructor.email }}
+                <span class="text-slate-600 dark:text-slate-400 text-xs font-semibold block">কোর্স ইন্সট্রাক্টর:</span>
+                <strong class="text-black dark:text-white font-bold text-sm">
+                  {{ course.instructor_name|default:course.instructor.get_full_name|default:course.instructor.email }}
                 </strong>
               </div>
             </div>
 
-            <div class="hidden sm:block h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+            <div class="hidden sm:block h-7 w-px bg-slate-200 dark:bg-slate-800"></div>
 
             <div>
-              <span class="text-slate-400 text-[10px] block">কোর্স ল্যাঙ্গুয়েজ:</span>
-              <span class="font-bold text-slate-800 dark:text-slate-200">বাংলা (Bengali)</span>
+              <span class="text-slate-600 dark:text-slate-400 text-xs font-semibold block">কোর্স ল্যাঙ্গুয়েজ:</span>
+              <span class="font-bold text-black dark:text-white text-sm">বাংলা (Bengali)</span>
             </div>
 
-            <div class="hidden sm:block h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+            <div class="hidden sm:block h-7 w-px bg-slate-200 dark:bg-slate-800"></div>
 
             <div>
-              <span class="text-slate-400 text-[10px] block">অ্যাক্সেস সময়সীমা:</span>
-              <span class="font-bold text-emerald-600 dark:text-emerald-400">আজীবন অ্যাক্সেস (Lifetime)</span>
+              <span class="text-slate-600 dark:text-slate-400 text-xs font-semibold block">অ্যাক্সেস সময়সীমা:</span>
+              <span class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">আজীবন অ্যাক্সেস (Lifetime)</span>
             </div>
           </div>
         </div>
@@ -234,27 +234,27 @@
           </div>
 
           <div class="grid sm:grid-cols-2 gap-3.5 pt-1">
-            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
-              <span class="text-emerald-500 font-bold text-base mt-0.5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
-              <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/70">
+              <span class="text-emerald-600 font-bold text-base mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+              <span class="text-sm sm:text-[15px] text-black dark:text-slate-100 leading-relaxed font-semibold">
                 বেসিক থেকে অ্যাডভান্সড লেভেলের সম্পূর্ণ কনসেপ্ট ও রিয়েল-লাইফ প্রজেক্ট।
               </span>
             </div>
-            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
-              <span class="text-emerald-500 font-bold text-base mt-0.5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
-              <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/70">
+              <span class="text-emerald-600 font-bold text-base mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+              <span class="text-sm sm:text-[15px] text-black dark:text-slate-100 leading-relaxed font-semibold">
                 প্রতিটি লেকচারের সাথে সোর্স কোড, নোট ও প্র্যাকটিস ফাইল ডাউনলোড সুবিধা।
               </span>
             </div>
-            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
-              <span class="text-emerald-500 font-bold text-base mt-0.5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
-              <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/70">
+              <span class="text-emerald-600 font-bold text-base mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+              <span class="text-sm sm:text-[15px] text-black dark:text-slate-100 leading-relaxed font-semibold">
                 অনলাইন MCQ পরীক্ষা ও কুইজের মাধ্যমে নিজের অগ্রগতি যাচাইয়ের সুযোগ।
               </span>
             </div>
-            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800/70">
-              <span class="text-emerald-500 font-bold text-base mt-0.5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m5 12 4 4L19 6"/></svg></span>
-              <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/70">
+              <span class="text-emerald-600 font-bold text-base mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+              <span class="text-sm sm:text-[15px] text-black dark:text-slate-100 leading-relaxed font-semibold">
                 কোর্স সম্পন্ন করার পর ভেরিফায়েড অফিসিয়াল সার্টিফিকেট অর্জন।
               </span>
             </div>
@@ -302,10 +302,7 @@
                       {{ forloop.counter }}
                     </span>
                     <div>
-                      <span class="text-xs font-mono uppercase tracking-wider text-brand-primary block font-bold">
-                        মডিউল {{ forloop.counter }}
-                      </span>
-                      <span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                      <span class="block text-base sm:text-lg font-extrabold text-black dark:text-white">
                         {{ module.title }}
                       </span>
                     </div>
@@ -341,7 +338,7 @@
                           <span class="text-amber-500 text-sm font-bold" title="লক করা"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                         {% endif %}
 
-                        <span class="font-bold text-slate-800 dark:text-slate-200 truncate">
+                        <span class="font-semibold text-sm sm:text-[15px] text-black dark:text-slate-100 truncate">
                           {{ lesson.title }}
                         </span>
 
@@ -401,25 +398,22 @@
         </div>
 
         <!-- 5. Instructor Profile Bio Card -->
-        <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-4">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-4">
           <div class="flex items-center gap-2">
-            <span class="text-xl"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
-            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">ইন্সট্রাক্টর পরিচিতি</h3>
+            <span class="text-xl text-emerald-600"><i class="fa-solid fa-chalkboard-user"></i></span>
+            <h3 class="text-lg font-extrabold text-black dark:text-white">ইন্সট্রাক্টর পরিচিতি</h3>
           </div>
 
           <div class="flex items-center gap-4 pt-2">
-            <div class="w-16 h-16 rounded-lg bg-brand-primary flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-brand-primary/20 shrink-0">
-              {{ course.instructor.first_name|default:course.instructor.email|slice:":1"|upper }}
+            <div class="w-16 h-16 rounded-2xl bg-emerald-600 flex items-center justify-center text-white text-2xl font-black shadow-md shrink-0">
+              {{ course.instructor_name|default:course.instructor.first_name|default:course.instructor.email|slice:":1"|upper }}
             </div>
             <div>
-              <h4 class="text-base font-extrabold text-slate-900 dark:text-white">
-                {{ course.instructor.get_full_name|default:course.instructor.email }}
+              <h4 class="text-lg font-extrabold text-black dark:text-white">
+                {{ course.instructor_name|default:course.instructor.get_full_name|default:course.instructor.email }}
               </h4>
-              <p class="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">
+              <p class="text-sm text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">
                 {{ current_tenant.name }} — সিনিয়র মেন্টর ও প্রশিক্ষক
-              </p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                অভিজ্ঞ শিক্ষক মণ্ডলীর তত্ত্বাবধানে শিক্ষার্থীদের বাস্তবমুখী দক্ষতায় গড়ে তোলাই মূল লক্ষ্য।
               </p>
             </div>
           </div>
@@ -436,9 +430,9 @@
         <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-6">
 
           <!-- Course Thumbnail / Visual -->
-          <div class="h-44 rounded-lg bg-slate-800 keep-dark overflow-hidden relative flex items-center justify-center border border-slate-200 dark:border-slate-800">
+          <div class="aspect-video rounded-xl bg-slate-900 keep-dark overflow-hidden relative flex items-center justify-center border border-slate-200 dark:border-slate-800">
             {% if course.thumbnail %}
-              <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover">
+              <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-contain">
             {% else %}
               <div class="text-center p-4">
                 <div class="text-4xl mb-2"></div>

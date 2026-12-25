@@ -3,16 +3,18 @@
 {% block title %}ব্লগ ও আর্টিকেল - {{ current_tenant.name }}{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-
-  <!-- Header -->
-  <div class="border-b border-slate-200 dark:border-slate-800 pb-6 text-center max-w-2xl mx-auto">
-    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-2">
-       অফিসিয়াল ব্লগ
+<!-- Full-Width Advance Blog Banner -->
+<section class="w-full text-white py-10 sm:py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-800" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);">
+  <div class="max-w-7xl mx-auto text-center space-y-2">
+    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-emerald-300 border border-white/15">
+      অফিসিয়াল ব্লগ ও গাইডলাইন
     </div>
-    <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">ভর্তি পরামর্শ ও পড়াশোনার কৌশল</h1>
-    <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">সেরা মেন্টর ও সফল শিক্ষার্থীদের দিকনির্দেশনামূলক আর্টিকেল এবং ভর্তি পরীক্ষার সর্বশেষ তথ্য।</p>
+    <h1 class="text-3xl sm:text-4xl font-black text-white">ভর্তি পরামর্শ ও পড়াশোনার কৌশল</h1>
+    <p class="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto">সেরা মেন্টর ও সফল শিক্ষার্থীদের দিকনির্দেশনামূলক আর্টিকেল এবং ভর্তি পরীক্ষার সর্বশেষ তথ্য।</p>
   </div>
+</section>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
 
   <!-- Featured Blog Post (if available) -->
   {% if featured_post %}

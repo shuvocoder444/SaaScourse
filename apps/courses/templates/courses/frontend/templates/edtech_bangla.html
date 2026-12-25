@@ -22,7 +22,7 @@
     scrollbar-width: none;
   }
 </style>
-<div id="tenant-homepage-root" class="space-y-16 pb-20">
+<div id="tenant-homepage-root" class="space-y-16 pb-6">
 <div>
 
   <!-- 1. Top Notice Announcement Bar (Only when checkbox is enabled) -->
@@ -181,8 +181,8 @@
           {% if branding.hero_pill_1_icon_url %}<img src="{{ branding.hero_pill_1_icon_url }}" alt="{{ branding.hero_pill_1_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% elif branding.hero_pill_1_icon %}{{ branding.hero_pill_1_icon }}{% else %}<i class="fa-solid fa-building-columns"></i>{% endif %}
         </div>
         <div>
-          <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-orange-600 transition-colors">{{ branding.hero_pill_1_title|default:"DU (খ/গ ইউনিট)" }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ branding.hero_pill_1_sub|default:"লাইভ ও এক্সাম ব্যাচ" }}</div>
+          <div class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-orange-600 transition-colors">{{ branding.hero_pill_1_title|default:"DU (খ/গ ইউনিট)" }}</div>
+          {% if branding.show_hero_pill_subtitles != False %}<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ branding.hero_pill_1_sub|default:"লাইভ ও এক্সাম ব্যাচ" }}</div>{% endif %}
         </div>
       </a>
 
@@ -191,8 +191,8 @@
           {% if branding.hero_pill_2_icon_url %}<img src="{{ branding.hero_pill_2_icon_url }}" alt="{{ branding.hero_pill_2_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% elif branding.hero_pill_2_icon %}{{ branding.hero_pill_2_icon }}{% else %}<i class="fa-solid fa-stethoscope"></i>{% endif %}
         </div>
         <div>
-          <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-rose-600 transition-colors">{{ branding.hero_pill_2_title|default:"মেডিকেল ভর্তি" }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ branding.hero_pill_2_sub|default:"মেগা প্র্যাকটিস কোর্স" }}</div>
+          <div class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-rose-600 transition-colors">{{ branding.hero_pill_2_title|default:"মেডিকেল ভর্তি" }}</div>
+          {% if branding.show_hero_pill_subtitles != False %}<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ branding.hero_pill_2_sub|default:"মেগা প্র্যাকটিস কোর্স" }}</div>{% endif %}
         </div>
       </a>
 
@@ -201,8 +201,8 @@
           {% if branding.hero_pill_3_icon_url %}<img src="{{ branding.hero_pill_3_icon_url }}" alt="{{ branding.hero_pill_3_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% elif branding.hero_pill_3_icon %}{{ branding.hero_pill_3_icon }}{% else %}<i class="fa-solid fa-microchip"></i>{% endif %}
         </div>
         <div>
-          <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors">{{ branding.hero_pill_3_title|default:"ইঞ্জিনিয়ারিং" }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ branding.hero_pill_3_sub|default:"BUET & CKET ব্যাচ" }}</div>
+          <div class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors">{{ branding.hero_pill_3_title|default:"ইঞ্জিনিয়ারিং" }}</div>
+          {% if branding.show_hero_pill_subtitles != False %}<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ branding.hero_pill_3_sub|default:"BUET & CKET ব্যাচ" }}</div>{% endif %}
         </div>
       </a>
 
@@ -211,8 +211,8 @@
           {% if branding.hero_pill_4_icon_url %}<img src="{{ branding.hero_pill_4_icon_url }}" alt="{{ branding.hero_pill_4_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% elif branding.hero_pill_4_icon %}{{ branding.hero_pill_4_icon }}{% else %}<i class="fa-solid fa-graduation-cap"></i>{% endif %}
         </div>
         <div>
-          <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-600 transition-colors">{{ branding.hero_pill_4_title|default:"HSC ও আলিম" }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ branding.hero_pill_4_sub|default:"একাডেমিক পূর্ণাঙ্গ কোর্স" }}</div>
+          <div class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-600 transition-colors">{{ branding.hero_pill_4_title|default:"HSC ও আলিম" }}</div>
+          {% if branding.show_hero_pill_subtitles != False %}<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ branding.hero_pill_4_sub|default:"একাডেমিক পূর্ণাঙ্গ কোর্স" }}</div>{% endif %}
         </div>
       </a>
     </div>
@@ -233,9 +233,9 @@
     <!-- 2 Main Cards: Live Batches & Recorded Courses -->
     <div class="grid sm:grid-cols-2 gap-6 mb-8">
       <div class="p-5 sm:p-6 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500 text-white">{{ branding.features_live_badge|default:" লাইভ ব্যাচসমূহ" }}</span>
-          <h4 class="text-lg font-bold text-slate-900 dark:text-white mt-2">{{ branding.features_live_title|default:"ইন্টারেক্টিভ লাইভ ক্লাসে অংশ নিন" }}</h4>
+        <div class="space-y-1.5">
+          <span class="inline-block mb-2 px-3 py-1 rounded-full text-xs font-bold bg-rose-500 text-white">{{ branding.features_live_badge|default:"লাইভ ব্যাচসমূহ" }}</span>
+          <h4 class="text-lg font-bold text-slate-900 dark:text-white">{{ branding.features_live_title|default:"ইন্টারেক্টিভ লাইভ ক্লাসে অংশ নিন" }}</h4>
           <p class="text-xs text-slate-600 dark:text-slate-400">{{ branding.features_live_desc|default:"সরাসরি মেন্টরদের সাথে প্রশ্ন করার সুযোগ" }}</p>
         </div>
         <a href="{{ branding.features_live_url|default:'/courses/' }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white transition-colors shrink-0 self-start sm:self-center">
@@ -244,9 +244,9 @@
       </div>
 
       <div class="p-5 sm:p-6 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white">{{ branding.features_rec_badge|default:" রেকর্ডেড কোর্সসমূহ" }}</span>
-          <h4 class="text-lg font-bold text-slate-900 dark:text-white mt-2">{{ branding.features_rec_title|default:"নিজের সুবিধাজনক সময়ে শিখুন" }}</h4>
+        <div class="space-y-1.5">
+          <span class="inline-block mb-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white">{{ branding.features_rec_badge|default:"রেকর্ডেড কোর্সসমূহ" }}</span>
+          <h4 class="text-lg font-bold text-slate-900 dark:text-white">{{ branding.features_rec_title|default:"নিজের সুবিধাজনক সময়ে শিখুন" }}</h4>
           <p class="text-xs text-slate-600 dark:text-slate-400">{{ branding.features_rec_desc|default:"লাইফটাইম এক্সেস ও আনলিমিটেড রিভিশন" }}</p>
         </div>
         <a href="{{ branding.features_rec_url|default:'/courses/' }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors shrink-0 self-start sm:self-center">
@@ -258,27 +258,27 @@
     <!-- 4 Sub Features -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <div class="p-4 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-center space-y-1.5 shadow-sm hover:border-emerald-500 transition-colors">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold overflow-hidden">{% if branding.subfeat_1_icon_url %}<img src="{{ branding.subfeat_1_icon_url }}" alt="{{ branding.subfeat_1_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% elif branding.subfeat_1_icon %}{{ branding.subfeat_1_icon }}{% else %}<i class="fa-solid fa-mobile-screen-button"></i>{% endif %}</div>
-        <h5 class="text-sm font-bold text-slate-900 dark:text-white">{{ branding.subfeat_1_title|default:"মোবাইল অ্যাপ" }}</h5>
-        <p class="text-[11px] text-slate-500">{{ branding.subfeat_1_desc|default:"যেকোনো ডিভাইসে পড়া" }}</p>
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold overflow-hidden">{% if branding.subfeat_1_icon_url %}<img src="{{ branding.subfeat_1_icon_url }}" alt="{{ branding.subfeat_1_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% else %}<i class="fa-solid fa-mobile-screen-button"></i>{% endif %}</div>
+        <h5 class="text-base font-bold text-slate-900 dark:text-white">{{ branding.subfeat_1_title|default:"মোবাইল অ্যাপ" }}</h5>
+        {% if branding.show_subfeat_subtitles != False %}<p class="text-[11px] text-slate-500">{{ branding.subfeat_1_desc|default:"যেকোনো ডিভাইসে পড়া" }}</p>{% endif %}
       </div>
 
       <div class="p-4 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-center space-y-1.5 shadow-sm hover:border-emerald-500 transition-colors">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold overflow-hidden">{% if branding.subfeat_2_icon_url %}<img src="{{ branding.subfeat_2_icon_url }}" alt="{{ branding.subfeat_2_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% elif branding.subfeat_2_icon %}{{ branding.subfeat_2_icon }}{% else %}<i class="fa-solid fa-file-pen"></i>{% endif %}</div>
-        <h5 class="text-sm font-bold text-slate-900 dark:text-white">{{ branding.subfeat_2_title|default:"ডেইলি মডেল টেস্ট" }}</h5>
-        <p class="text-[11px] text-slate-500">{{ branding.subfeat_2_desc|default:"মেধা যাচাই ও র্যাঙ্কিং" }}</p>
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold overflow-hidden">{% if branding.subfeat_2_icon_url %}<img src="{{ branding.subfeat_2_icon_url }}" alt="{{ branding.subfeat_2_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% else %}<i class="fa-solid fa-file-pen"></i>{% endif %}</div>
+        <h5 class="text-base font-bold text-slate-900 dark:text-white">{{ branding.subfeat_2_title|default:"ডেইলি মডেল টেস্ট" }}</h5>
+        {% if branding.show_subfeat_subtitles != False %}<p class="text-[11px] text-slate-500">{{ branding.subfeat_2_desc|default:"মেধা যাচাই ও র্যাঙ্কিং" }}</p>{% endif %}
       </div>
 
       <div class="p-4 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-center space-y-1.5 shadow-sm hover:border-emerald-500 transition-colors">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold overflow-hidden">{% if branding.subfeat_3_icon_url %}<img src="{{ branding.subfeat_3_icon_url }}" alt="{{ branding.subfeat_3_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% elif branding.subfeat_3_icon %}{{ branding.subfeat_3_icon }}{% else %}<i class="fa-solid fa-file-pdf"></i>{% endif %}</div>
-        <h5 class="text-sm font-bold text-slate-900 dark:text-white">{{ branding.subfeat_3_title|default:"পিডিএফ লেকচার শিট" }}</h5>
-        <p class="text-[11px] text-slate-500">{{ branding.subfeat_3_desc|default:"প্রিন্টযোগ্য নোট ও শিট" }}</p>
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold overflow-hidden">{% if branding.subfeat_3_icon_url %}<img src="{{ branding.subfeat_3_icon_url }}" alt="{{ branding.subfeat_3_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% else %}<i class="fa-solid fa-file-pdf"></i>{% endif %}</div>
+        <h5 class="text-base font-bold text-slate-900 dark:text-white">{{ branding.subfeat_3_title|default:"পিডিএফ লেকচার শিট" }}</h5>
+        {% if branding.show_subfeat_subtitles != False %}<p class="text-[11px] text-slate-500">{{ branding.subfeat_3_desc|default:"প্রিন্টযোগ্য নোট ও শিট" }}</p>{% endif %}
       </div>
 
       <div class="p-4 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-center space-y-1.5 shadow-sm hover:border-emerald-500 transition-colors">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold overflow-hidden">{% if branding.subfeat_4_icon_url %}<img src="{{ branding.subfeat_4_icon_url }}" alt="{{ branding.subfeat_4_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% elif branding.subfeat_4_icon %}{{ branding.subfeat_4_icon }}{% else %}<i class="fa-solid fa-headset"></i>{% endif %}</div>
-        <h5 class="text-sm font-bold text-slate-900 dark:text-white">{{ branding.subfeat_4_title|default:"২৪/৭ ডাউট সলভিং" }}</h5>
-        <p class="text-[11px] text-slate-500">{{ branding.subfeat_4_desc|default:"বিশেষজ্ঞ মেন্টর সাপোর্ট" }}</p>
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold overflow-hidden">{% if branding.subfeat_4_icon_url %}<img src="{{ branding.subfeat_4_icon_url }}" alt="{{ branding.subfeat_4_title|default:'Icon' }}" class="w-[3.75rem] h-[3.75rem] object-contain">{% else %}<i class="fa-solid fa-headset"></i>{% endif %}</div>
+        <h5 class="text-base font-bold text-slate-900 dark:text-white">{{ branding.subfeat_4_title|default:"২৪/৭ ডাউট সলভিং" }}</h5>
+        {% if branding.show_subfeat_subtitles != False %}<p class="text-[11px] text-slate-500">{{ branding.subfeat_4_desc|default:"বিশেষজ্ঞ মেন্টর সাপোর্ট" }}</p>{% endif %}
       </div>
     </div>
   </section>
@@ -571,10 +571,13 @@
       {% endfor %}
     </div>
 
-    <div class="text-center mt-6">
-      <a href="{% url 'books' %}" class="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-emerald-600 border border-slate-300 dark:border-slate-700 px-5 py-2.5 rounded-xl">
-        <span>আরও বই দেখতে এখানে ক্লিক করুন</span>
-        <span>→</span>
+    <div class="text-center mt-8">
+      <a
+        href="{% url 'books' %}"
+        class="inline-flex items-center gap-2 px-8 py-3 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md transition-all"
+      >
+        <span>সকল বইসমূহ দেখুন</span>
+        <i class="fa-solid fa-arrow-right text-xs"></i>
       </a>
     </div>
   </section>
@@ -583,7 +586,6 @@
   {% if branding.show_gallery_section != False %}
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
     <div class="text-center mb-8">
-      <h2 class="text-xs font-bold tracking-widest text-emerald-600 dark:text-emerald-400 uppercase mb-1">{{ branding.gallery_section_badge|default:"ক্যাম্পাস ও কমিউনিটি" }}</h2>
       <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{{ branding.gallery_section_title|default:"তার শেখার গল্প পথেই গড়ে উঠছে" }}</h3>
     </div>
 
@@ -716,7 +718,7 @@
         <p class="text-xs sm:text-sm text-emerald-100 mt-2 max-w-lg">আজই যুক্ত হোন আমাদের প্ল্যাটফর্মে এবং অভিজ্ঞ শিক্ষকদের দিকনির্দেশনায় প্রস্তুতিকে নিয়ে যান অনন্য উচ্চতায়।</p>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <a href="#courses" class="px-6 py-3.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-xs shadow-lg transition-all">
+        <a href="/courses/" class="px-6 py-3.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-xs shadow-lg transition-all">
           কোর্সসমূহ দেখুন
         </a>
         <a href="tel:{{ branding.contact_phone|default:'+8801800123456' }}" class="px-6 py-3.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-900 text-white font-bold text-xs border border-emerald-400/30 transition-all">

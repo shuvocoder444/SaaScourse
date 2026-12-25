@@ -17,6 +17,8 @@ from apps.courses.models import (
     Module,
     Lesson,
     Exam,
+    ExamCategory,
+    ExamGroup,
     ExamQuestion,
     ClassRoutine,
     Book,
@@ -194,14 +196,46 @@ def export_tenant_backup_data(tenant: Tenant) -> dict:
             "transaction_date": fl.transaction_date.isoformat() if fl.transaction_date else None,
         })
 
+    # 10. Exam Categories & Exam Groups (Model Test Series)
+    exam_categories = []
+    for cat in ExamCategory.objects.filter(tenant=tenant).order_by("order", "id"):
+        exam_categories.append({
+            "name": cat.name,
+            "slug": cat.slug,
+            "category_type": cat.category_type,
+            "icon": cat.icon,
+            "order": cat.order,
+        })
+
+    exam_groups = []
+    for grp in ExamGroup.objects.filter(tenant=tenant).select_related("category").prefetch_related("exams"):
+        exam_groups.append({
+            "title": grp.title,
+            "slug": grp.slug,
+            "category_slug": grp.category.slug if grp.category else "",
+            "stream_target": grp.stream_target,
+            "gradient_color": grp.gradient_color,
+            "thumbnail_url": grp.thumbnail_url,
+            "description": grp.description,
+            "is_free": grp.is_free,
+            "price": str(grp.price),
+            "discount_price": str(grp.discount_price) if grp.discount_price is not None else None,
+            "is_published": grp.is_published,
+            "show_on_frontend": grp.show_on_frontend,
+            "show_on_student_dashboard": grp.show_on_student_dashboard,
+            "exam_slugs": [e.slug for e in grp.exams.filter(tenant=tenant)],
+        })
+
     # Compile Full Backup Package
     backup_data = {
-        "version": "1.0",
+        "version": "1.1",
         "exported_at": timezone.now().isoformat(),
         "tenant": tenant_info,
         "data": {
             "courses": courses,
             "exams": exams,
+            "exam_categories": exam_categories,
+            "exam_groups": exam_groups,
             "routines": routines,
             "books": books,
             "resources": resources,
@@ -212,6 +246,7 @@ def export_tenant_backup_data(tenant: Tenant) -> dict:
         "stats": {
             "total_courses": len(courses),
             "total_exams": len(exams),
+            "total_exam_groups": len(exam_groups),
             "total_books": len(books),
             "total_routines": len(routines),
             "total_resources": len(resources),
@@ -443,5 +478,44 @@ def restore_tenant_backup_data(tenant: Tenant, backup_payload: dict, restore_mod
                     "is_active": sc_data.get("is_active", True),
                 }
             )
+
+        # 9. Exam Categories & Exam Groups (Isolated to target tenant)
+        cat_map = {}
+        for c_data in data.get("exam_categories", []):
+            cat_slug = c_data.get("slug") or slugify(c_data.get("name", "category"))
+            cat_obj, _ = ExamCategory.objects.update_or_create(
+                tenant=tenant,
+                slug=cat_slug,
+                defaults={
+                    "name": c_data.get("name", "ক্যাটাগরি"),
+                    "category_type": c_data.get("category_type", ExamCategory.CategoryType.MODEL_TEST),
+                    "icon": c_data.get("icon", ""),
+                    "order": c_data.get("order", 1),
+                },
+            )
+            cat_map[cat_slug] = cat_obj
+
+        for g_data in data.get("exam_groups", []):
+            grp_slug = g_data.get("slug") or slugify(g_data.get("title", "exam-group"))
+            grp_obj, _ = ExamGroup.objects.update_or_create(
+                tenant=tenant,
+                slug=grp_slug,
+                defaults={
+                    "title": g_data.get("title", "মডেল টেস্ট"),
+                    "category": cat_map.get(g_data.get("category_slug", "")),
+                    "stream_target": g_data.get("stream_target", "varsity"),
+                    "gradient_color": g_data.get("gradient_color", "red"),
+                    "thumbnail_url": g_data.get("thumbnail_url", ""),
+                    "description": g_data.get("description", ""),
+                    "is_free": g_data.get("is_free", True),
+                    "price": Decimal(str(g_data.get("price", "0.00"))),
+                    "discount_price": Decimal(str(g_data["discount_price"])) if g_data.get("discount_price") else None,
+                    "is_published": g_data.get("is_published", True),
+                    "show_on_frontend": g_data.get("show_on_frontend", True),
+                    "show_on_student_dashboard": g_data.get("show_on_student_dashboard", True),
+                },
+            )
+            linked_exams = Exam.objects.filter(tenant=tenant, slug__in=g_data.get("exam_slugs", []))
+            grp_obj.exams.set(linked_exams)
 
     return summary

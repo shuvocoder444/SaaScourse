@@ -31,7 +31,7 @@
 
         <!-- App Info Header -->
         <div class="flex items-center gap-4 border-b border-slate-100 dark:border-slate-800 pb-6">
-          <div class="w-16 h-16 rounded-lg bg-brand-primary shadow-lg shadow-brand-primary/30 flex items-center justify-center text-white overflow-hidden p-1.5 shrink-0">
+          <div class="w-16 h-16 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-center text-slate-900 dark:text-white overflow-hidden p-1.5 shrink-0">
             {% if tenant.get_logo_url %}
               <img src="{{ tenant.get_logo_url }}" alt="{{ tenant.name }}" class="w-full h-full object-contain">
             {% else %}
@@ -187,21 +187,21 @@
 
           <!-- Mock Grid Menu -->
           <div class="grid grid-cols-2 gap-2 text-center">
-            <div class="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/60">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
-              <div class="text-[10px] font-bold text-slate-200 mt-1">আমার কোর্স</div>
+            <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900" style="background-color: #f8fafc; border-color: #e2e8f0; color: #0f172a;">
+              <i class="fa-solid fa-circle-play text-emerald-600 text-base"></i>
+              <div class="text-[11px] font-bold text-slate-900 mt-1" style="color: #0f172a;">আমার কোর্স</div>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/60">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
-              <div class="text-[10px] font-bold text-slate-200 mt-1">মডেল টেস্ট</div>
+            <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900" style="background-color: #f8fafc; border-color: #e2e8f0; color: #0f172a;">
+              <i class="fa-solid fa-file-pen text-indigo-600 text-base"></i>
+              <div class="text-[11px] font-bold text-slate-900 mt-1" style="color: #0f172a;">মডেল টেস্ট</div>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/60">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
-              <div class="text-[10px] font-bold text-slate-200 mt-1">লেকচার শিট</div>
+            <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900" style="background-color: #f8fafc; border-color: #e2e8f0; color: #0f172a;">
+              <i class="fa-solid fa-file-pdf text-rose-600 text-base"></i>
+              <div class="text-[11px] font-bold text-slate-900 mt-1" style="color: #0f172a;">লেকচার শিট</div>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/60">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M2 7h20v13H2zM2 10h20M6 16h4"/></svg>
-              <div class="text-[10px] font-bold text-slate-200 mt-1">ডাউট সলভ</div>
+            <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900" style="background-color: #f8fafc; border-color: #e2e8f0; color: #0f172a;">
+              <i class="fa-solid fa-comments text-amber-600 text-base"></i>
+              <div class="text-[11px] font-bold text-slate-900 mt-1" style="color: #0f172a;">ডাউট সলভ</div>
             </div>
           </div>
 

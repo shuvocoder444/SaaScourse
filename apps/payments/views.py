@@ -34,6 +34,22 @@ def start_payment(request, order_id):
         messages.success(request, "এই অর্ডারের পেমেন্ট ইতিমধ্যে সম্পন্ন হয়েছে।")
         return redirect(order.get_success_redirect_url())
 
+    tenant_branding = (order.tenant.branding or {}) if order.tenant else {}
+    qr_enabled = bool(tenant_branding.get("qr_payment_enabled") and tenant_branding.get("qr_payment_image_url"))
+    gateway_enabled = tenant_branding.get("gateway_enabled", True)
+
+    if qr_enabled and (not gateway_enabled or request.GET.get("method") == "qr" or not tenant_branding.get("gateway_api_key")):
+        return render(
+            request,
+            "payments/qr_checkout.html",
+            {
+                "order": order,
+                "tenant": order.tenant,
+                "branding": tenant_branding,
+                "gateway_also_enabled": bool(gateway_enabled and tenant_branding.get("gateway_api_key")),
+            },
+        )
+
     try:
         invoice = create_gateway_checkout(order)
         order.gateway_reference = invoice.get("reference_id", "")
@@ -42,9 +58,48 @@ def start_payment(request, order_id):
         order.save(update_fields=["gateway_reference", "gateway_checkout_url", "payment_status"])
         return redirect(invoice["checkout_url"])
     except GatewayError as exc:
+        if qr_enabled:
+            return render(
+                request,
+                "payments/qr_checkout.html",
+                {
+                    "order": order,
+                    "tenant": order.tenant,
+                    "branding": tenant_branding,
+                    "gateway_also_enabled": False,
+                },
+            )
         logger.error(f"Failed to start payment for order {order.pk}: {exc}")
         messages.error(request, f"পেমেন্ট শুরু করতে সমস্যা হয়েছে: {str(exc)}")
         return redirect(order.get_success_redirect_url())
+
+
+@login_required
+@require_POST
+def qr_checkout_submit(request, order_id):
+    """Receives student's QR scan TrxID and sender phone for admin approval."""
+    order = get_object_or_404(PaymentOrder, pk=order_id, user=request.user)
+    if order.payment_status == PaymentOrder.PaymentStatus.PAID:
+        messages.success(request, "এই অর্ডারের পেমেন্ট ইতিমধ্যে সম্পন্ন হয়েছে।")
+        return redirect(order.get_success_redirect_url())
+
+    sender_phone = request.POST.get("sender_phone", "").strip()
+    trx_id = request.POST.get("trx_id", "").strip()
+    if not sender_phone or not trx_id:
+        messages.error(request, "অনুগ্রহ করে সেন্ডার মোবাইল নম্বর এবং ট্রানজেকশন আইডি (TrxID) প্রদান করুন।")
+        return redirect(f"/payments/pay/{order.pk}/?method=qr")
+
+    order.customer_phone = sender_phone[:50]
+    order.gateway_trx_id = trx_id[:100]
+    order.gateway_reference = f"QR:{sender_phone[:40]}"
+    order.payment_status = PaymentOrder.PaymentStatus.PENDING
+    order.save(update_fields=["customer_phone", "gateway_trx_id", "gateway_reference", "payment_status"])
+
+    messages.success(
+        request,
+        f"আপনার QR পেমেন্ট তথ্য (TrxID: {trx_id}) সফলভাবে জমা হয়েছে! অ্যাডমিন যাচাই করে অ্যাক্সেস চালু করে দেবেন।",
+    )
+    return redirect(order.get_success_redirect_url())
 
 
 @csrf_exempt

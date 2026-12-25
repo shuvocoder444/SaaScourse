@@ -1,0 +1,105 @@
+{% extends "edmate_base.html" %}
+{% block title %}{% if course %}কোর্স এডিট: {{ course.title }}{% else %}নতুন কোর্স তৈরি{% endif %} — {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="w-full space-y-6">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+    <div class="d-flex align-items-center gap-12">
+      <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+        <i class="ph-fill ph-book-open"></i>
+      </span>
+      <div>
+        <div class="text-12 text-gray-500 mb-2">
+          <a href="/dashboard/?tab=courses" class="text-main-600 fw-semibold">← কোর্স ম্যানেজমেন্টে ফিরে যান</a>
+          <span class="mx-4">/</span>
+          <span>{% if course %}এডিট{% else %}নতুন কোর্স{% endif %}</span>
+        </div>
+        <h4 class="mb-0 text-gray-900">
+          {% if course %}কোর্স এডিট করুন (#{{ course.course_serial|default:course.id }}){% else %}নতুন কোর্স তৈরি করুন{% endif %}
+        </h4>
+      </div>
+    </div>
+    <a href="/dashboard/?tab=courses" class="btn btn-outline-main rounded-pill py-8 px-16 text-13 fw-semibold">← ফিরে যান</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-24">
+      <form method="POST" enctype="multipart/form-data" class="space-y-5 text-xs" x-data="{ isFree: {% if course %}{{ course.is_free|yesno:'true,false' }}{% else %}false{% endif %} }">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">কোর্সের শিরোনাম *</label>
+            <input type="text" name="title" value="{{ course.title|default:'' }}" required placeholder="যেমন: HSC '26 পদার্থবিজ্ঞান ১ম পত্র পূর্ণাঙ্গ কোর্স" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">ইন্সট্রাক্টরের নাম</label>
+            <input type="text" name="instructor_name" value="{{ course.instructor_name|default:'' }}" placeholder="যেমন: তানভীর আহমেদ / পলাশ স্যার" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">ব্যাচ ও সেশন (ঐচ্ছিক)</label>
+            <select name="batch_id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-semibold">
+              <option value="">— সব ব্যাচ / সাধারণ —</option>
+              {% for b in batches %}
+                <option value="{{ b.id }}" {% if course and course.batch_id == b.id %}selected{% endif %}>{{ b.name }}{% if b.session %} ({{ b.session }}){% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">মূল্য (টাকা)</label>
+            <input type="number" step="1" name="price" value="{{ course.price|default:'1500' }}" :disabled="isFree" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">স্ট্যাটাস</label>
+            <select name="status" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-semibold">
+              <option value="PUBLISHED" {% if not course or course.status == 'PUBLISHED' %}selected{% endif %}>Published (সক্রিয়)</option>
+              <option value="DRAFT" {% if course and course.status == 'DRAFT' %}selected{% endif %}>Draft (খসড়া)</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="flex items-center gap-2 p-2.5 w-full rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 cursor-pointer">
+              <input type="checkbox" name="is_free" x-model="isFree" class="rounded text-main-600 w-4 h-4">
+              <span class="font-bold text-slate-700 dark:text-slate-300 text-sm">সম্পূর্ণ ফ্রি কোর্স</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">কোর্সের বিবরণ</label>
+          <textarea name="description" rows="4" placeholder="কোর্স সম্পর্কে বিস্তারিত বিবরণ ও সিলেবাস..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm">{{ course.description|default:'' }}</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">ভিডিও লিঙ্ক (YouTube Unlisted / Live / Intro)</label>
+            <input type="text" name="intro_video_url" value="{{ course.intro_video_url|default:'' }}" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">কভার / থাম্বনেইল ইমেজ</label>
+            {% if course and course.thumbnail %}
+              <div class="mb-2 flex items-center gap-3">
+                <img src="{{ course.thumbnail.url }}" alt="" class="w-16 h-12 object-cover rounded border">
+                <span class="text-xs text-slate-500">নতুন ছবি দিলে পরিবর্তন হবে</span>
+              </div>
+            {% endif %}
+            <input type="file" name="thumbnail" accept="image/*" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-gray-100">
+          <a href="/dashboard/?tab=courses" class="btn btn-outline-main rounded-pill py-10 px-20 text-13 fw-semibold">বাতিল</a>
+          {% if course %}
+            <a href="{% url 'courses:course_curriculum' course.id %}" class="btn bg-indigo-600 text-white rounded-pill py-10 px-20 text-13 fw-semibold">কারিকুলাম বিল্ডার →</a>
+          {% endif %}
+          <button type="submit" class="btn btn-main rounded-pill py-10 px-24 text-13 fw-semibold">
+            {% if course %}আপডেট সংরক্ষণ করুন{% else %}কোর্স তৈরি ও কারিকুলামে যান →{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

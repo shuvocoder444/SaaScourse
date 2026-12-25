@@ -61,22 +61,29 @@
   {% endif %}
   {% block extra_schema %}{% endblock %}
 
-  <!-- Favicon: Dynamic Tenant Favicon or Platform Fallback -->
+  <!-- Favicon: Dynamic Tenant Favicon for Browser & Google Search -->
   {% if current_tenant and current_tenant.get_favicon_url %}
-    <link rel="icon" href="{{ current_tenant.get_favicon_url }}">
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ current_tenant.get_favicon_url }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ current_tenant.get_favicon_url }}">
+    <link rel="shortcut icon" href="{{ current_tenant.get_favicon_url }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ current_tenant.get_favicon_url }}">
+  {% elif current_tenant and current_tenant.get_logo_url %}
+    <link rel="icon" href="{{ current_tenant.get_logo_url }}">
+    <link rel="shortcut icon" href="{{ current_tenant.get_logo_url }}">
+    <link rel="apple-touch-icon" href="{{ current_tenant.get_logo_url }}">
   {% else %}
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230f172a'/%3E%3Cpath d='M25 30h50M25 50h50M25 70h34' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="/pwa-icon.svg">
+    <link rel="apple-touch-icon" href="/pwa-icon.svg">
   {% endif %}
 
   <!-- Dynamic PWA Manifest & Multi-Tenant Mobile Web App Support -->
   <link rel="manifest" href="/manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-touch-fullscreen" content="yes">
   <meta name="apple-mobile-web-app-title" content="{% if current_tenant %}{{ current_tenant.name }}{% else %}webkoders{% endif %}">
-  <link rel="apple-touch-icon" href="{% if current_tenant and current_tenant.get_logo_url %}{{ current_tenant.get_logo_url }}{% else %}/pwa-icon.svg{% endif %}">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#ffffff">
 
   <!-- Locally hosted icon font fallback for legacy icon classes -->
   <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
@@ -213,8 +220,11 @@
     <!-- Native Mobile App Bottom Navigation Dock (Fixed on Mobile & Tablet) -->
     {% include 'includes/mobile_bottom_nav.html' %}
 
-    <!-- Academy WhatsApp Live Support Floating Widget -->
+    <!-- Academy WhatsApp Live Support Floating Widget (Right) -->
     {% include 'includes/whatsapp_widget.html' %}
+
+    <!-- Academy Left-Side Live Chat Floating Widget (Left) -->
+    {% include 'includes/live_chat_widget.html' %}
 
     <!-- App Smart Install Floating Banner (Shown on mobile browsers) -->
     <div

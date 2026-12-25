@@ -8,6 +8,7 @@ from apps.payments import views as payments_views
 from apps.tenants.views import download_academy_app, tenant_registration_view
 from apps.users.views import universal_dashboard_view
 from saascourse.views import (
+    favicon_ico_view,
     manifest_json_view,
     offline_view,
     pwa_icon_svg_view,
@@ -18,6 +19,7 @@ from saascourse.views import (
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", root_home_view, name="home"),
+    path("favicon.ico", favicon_ico_view, name="favicon_ico"),
     path("manifest.json", manifest_json_view, name="manifest_json"),
     path("sw.js", service_worker_view, name="service_worker"),
     path("offline/", offline_view, name="pwa_offline"),

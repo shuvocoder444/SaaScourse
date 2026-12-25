@@ -4,7 +4,7 @@
 
 {% block content %}
 <div
-  class="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 transition-colors"
+  class="min-h-screen bg-slate-50 dark:bg-slate-950 pb-12 transition-colors"
   x-data="{
     mode: '{% if prompt_login %}login{% else %}signup{% endif %}',
     showPass: false,
@@ -12,27 +12,39 @@
     confirmPass: ''
   }"
 >
-  <div class="max-w-5xl mx-auto space-y-8">
-
-    <!-- Top Breadcrumb & Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
-      <div>
-        <div class="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
-          <a href="{% url 'courses:detail' course.slug %}" class="hover:text-brand-primary">← {{ course.title|truncatechars:35 }}</a>
-          <span>/</span>
-          <span class="text-slate-900 dark:text-white font-bold">চেকআউট ও ভর্তি</span>
+  <!-- Full-Width Advance Checkout Hero Banner -->
+  <section class="w-full text-white py-8 sm:py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);">
+    <div class="max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+          <a href="{% url 'courses:detail' course.slug %}" class="hover:text-white font-semibold transition-colors">← {{ course.title|truncatechars:45 }}</a>
+          <span class="text-slate-500">/</span>
+          <span class="text-emerald-400 font-bold">চেকআউট ও ভর্তি</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>কোর্স ভর্তি ও রেজিস্ট্রেশন</span>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+          কোর্স ভর্তি ও রেজিস্ট্রেশন
         </h1>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
+          {{ current_tenant.name|default:"একাডেমি" }} • <strong class="text-white">{{ course.title }}</strong> — ভর্তির সাথে সাথেই সকল লেকচার, নোট ও মডেল টেস্ট অ্যাক্সেস পাবেন।
+        </p>
       </div>
 
-      <div class="flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-1.5 rounded-full self-start">
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>SSL সিকিউর ও ইনস্ট্যান্ট অ্যাক্টিভেশন</span>
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <div class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/15">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">কোর্স ফি</div>
+          <div class="text-lg font-black text-emerald-400">
+            {% if course.is_free %}সম্পূর্ণ ফ্রি{% else %}৳{{ course.price }}{% endif %}
+          </div>
+        </div>
+        <div class="px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>SSL সিকিউর ও ইনস্ট্যান্ট অ্যাক্টিভেশন</span>
+        </div>
       </div>
     </div>
+  </section>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
 
     <!-- Alert Messages -->
     {% if messages %}
@@ -330,38 +342,81 @@
                 </p>
               </div>
             {% else %}
-              <!-- Payment Gateway Badges -->
-              <div class="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <label class="font-bold text-slate-900 dark:text-white block text-sm">
-                   অনলাইন পেমেন্ট মাধ্যম (Webkoders MFS Gateway)
+              <!-- Dynamic Payment Methods (Based on Academy Settings) -->
+              {% with gateway_active=current_tenant.branding.gateway_enabled|default_if_none:True qr_active=current_tenant.branding.qr_payment_enabled %}
+              <div
+                class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800"
+                x-data="{ payMethod: '{% if qr_active and current_tenant.branding.qr_payment_image_url and not gateway_active %}qr{% elif gateway_active and current_tenant.branding.gateway_api_key %}gateway{% elif qr_active and current_tenant.branding.qr_payment_image_url %}qr{% else %}none{% endif %}' }"
+              >
+                <input type="hidden" name="payment_method" :value="payMethod">
+                <label class="font-extrabold text-slate-900 dark:text-white block text-sm">
+                  পেমেন্ট মাধ্যম নির্বাচন করুন
                 </label>
 
-                <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-3">
-                  <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-                    <span class="px-3 py-1 rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-400 font-bold text-xs border border-pink-500/20"> বিকাশ (bKash)</span>
-                    <span class="px-3 py-1 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold text-xs border border-orange-500/20"> নগদ (Nagad)</span>
-                    <span class="px-3 py-1 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 font-bold text-xs border border-purple-500/20"> রকেট (Rocket)</span>
-                    <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold"> ইনস্ট্যান্ট অ্যাক্টিভেশন</span>
-                  </div>
-                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    নিচের বাটনে ক্লিক করলে আপনি সরাসরি সুরক্ষিত পেমেন্ট গেটওয়ে পেজে চলে যাবেন। সেখানে বিকাশ, নগদ বা রকেটের মাধ্যমে পেমেন্ট সম্পন্ন করলেই স্বয়ংক্রিয়ভাবে আপনার কোর্স সক্রিয় হয়ে যাবে।
-                  </p>
-                  {% if current_tenant.branding.gateway_help_text %}
-                    <p class="text-[11px] font-bold text-brand-primary dark:text-emerald-400 pt-1 border-t border-slate-200 dark:border-slate-700">
-                       {{ current_tenant.branding.gateway_help_text }}
+                {% if gateway_active and current_tenant.branding.gateway_api_key %}
+                  <label
+                    @click="payMethod = 'gateway'"
+                    class="block p-4 rounded-xl border-2 cursor-pointer transition-all"
+                    :class="payMethod === 'gateway' ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50'"
+                  >
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <div class="flex items-center gap-2">
+                        <input type="radio" name="pay_method_radio" value="gateway" :checked="payMethod === 'gateway'" class="w-4 h-4 text-indigo-600">
+                        <span class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">অনলাইন পেমেন্ট গেটওয়ে</span>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">ইনস্ট্যান্ট অ্যাক্টিভেশন</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap pl-6">
+                      <span class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 font-bold text-[11px] border border-pink-500/20">বিকাশ (bKash)</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 font-bold text-[11px] border border-orange-500/20">নগদ (Nagad)</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 font-bold text-[11px] border border-purple-500/20">রকেট (Rocket)</span>
+                    </div>
+                  </label>
+                {% endif %}
+
+                {% if qr_active and current_tenant.branding.qr_payment_image_url %}
+                  <label
+                    @click="payMethod = 'qr'"
+                    class="block p-4 rounded-xl border-2 cursor-pointer transition-all"
+                    :class="payMethod === 'qr' ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50'"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <input type="radio" name="pay_method_radio" value="qr" :checked="payMethod === 'qr'" class="w-4 h-4 text-indigo-600">
+                        <span class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">{{ current_tenant.branding.qr_payment_title|default:"QR কোড পেমেন্ট" }}</span>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">QR স্ক্যান পেমেন্ট</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 pl-6">
+                      পরবর্তী ধাপে QR কোড স্ক্যান করে পেমেন্ট সম্পন্ন করুন এবং ট্রানজেকশন আইডি (TrxID) জমা দিন।
                     </p>
+                  </label>
+                {% endif %}
+
+                {% if not gateway_active or not current_tenant.branding.gateway_api_key %}
+                  {% if not qr_active or not current_tenant.branding.qr_payment_image_url %}
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                      এই মুহূর্তে অনলাইন পেমেন্ট মাধ্যম বন্ধ রয়েছে। ভর্তির জন্য একাডেমির সাথে যোগাযোগ করুন{% if current_tenant.branding.contact_phone %}: {{ current_tenant.branding.contact_phone }}{% endif %}।
+                    </div>
                   {% endif %}
-                </div>
+                {% endif %}
+
+                {% if current_tenant.branding.gateway_help_text %}
+                  <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300 pt-1">
+                    {{ current_tenant.branding.gateway_help_text }}
+                  </p>
+                {% endif %}
               </div>
+              {% endwith %}
             {% endif %}
 
             <!-- Submit Button -->
             <div class="pt-3">
               <button
                 type="submit"
-                class="w-full py-4 px-6 rounded-lg {% if course.is_free %}bg-emerald-600 shadow-emerald-500/25{% else %}bg-brand-primary shadow-brand-primary/25{% endif %} text-white font-black text-sm shadow-sm hover:opacity-95 hover:shadow-sm transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                class="w-full py-4 px-6 rounded-xl text-white font-black text-sm shadow-md transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                style="background: {% if course.is_free %}#059669{% else %}linear-gradient(135deg, #0f172a, #1e293b){% endif %};"
               >
-                <span>{% if course.is_free %}{% else %}{% endif %}</span>
                 <span>{% if course.is_free %}সম্পূর্ণ ফ্রিতে ভর্তি সম্পন্ন করুন ও কোর্সে প্রবেশ করুন →{% else %}পেমেন্ট সম্পন্ন করুন ও কোর্সে প্রবেশ করুন →{% endif %}</span>
               </button>
 

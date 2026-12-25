@@ -32,36 +32,17 @@
     </div>
   </section>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-8">
-    <!-- Filter & Search Bar -->
-    <form method="GET" class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <!-- Category Pills -->
-        <div class="flex flex-wrap items-center gap-2">
-          <a
-            href="?type={{ item_type|default:'all' }}&price={{ price_filter|default:'all' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if not category_id %}bg-emerald-600 text-white shadow-sm{% else %}bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200{% endif %}"
-          >
-            সকল ক্যাটাগরি
-          </a>
-          {% for cat in categories %}
-            <a
-              href="?category={{ cat.id }}&type={{ item_type|default:'all' }}&price={{ price_filter|default:'all' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if category_id == cat.id|stringformat:'s' %}bg-emerald-600 text-white shadow-sm{% else %}bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200{% endif %}"
-            >
-              {{ cat.name }}
-            </a>
-          {% endfor %}
-        </div>
-
-        <!-- Search + Type + Price -->
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto">
-          <input type="hidden" name="category" value="{{ category_id }}">
-
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6">
+    <!-- Top Filter & Search Bar + Full-Width Category Slider Below -->
+    <div class="space-y-4">
+      <!-- 1. Search, Type & Price Filter Bar -->
+      <form method="GET" class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <input type="hidden" name="category" value="{{ category_id }}">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full">
           <select
             name="type"
             onchange="this.form.submit()"
-            class="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
           >
             <option value="all" {% if item_type == 'all' %}selected{% endif %}>সব ধরন</option>
             <option value="group" {% if item_type == 'group' %}selected{% endif %}>MCQ গ্রুপ</option>
@@ -71,14 +52,14 @@
           <select
             name="price"
             onchange="this.form.submit()"
-            class="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
           >
             <option value="all" {% if price_filter == 'all' %}selected{% endif %}>সকল মূল্য</option>
             <option value="free" {% if price_filter == 'free' %}selected{% endif %}>ফ্রি পরীক্ষা</option>
             <option value="paid" {% if price_filter == 'paid' %}selected{% endif %}>পেইড পরীক্ষা</option>
           </select>
 
-          <div class="relative flex-1 sm:w-56">
+          <div class="relative flex-1 min-w-[180px]">
             <input
               type="text"
               name="q"
@@ -98,8 +79,50 @@
             </a>
           {% endif %}
         </div>
+      </form>
+
+      <!-- 2. Full-Width Horizontal Category Slider -->
+      <style>
+        .cat-slider-scroll::-webkit-scrollbar { display: none; }
+        .cat-slider-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+      </style>
+      <div class="relative flex items-center gap-2">
+        <button
+          type="button"
+          onclick="document.getElementById('mcq-category-slider').scrollBy({ left: -240, behavior: 'smooth' })"
+          class="hidden sm:flex w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm items-center justify-center text-slate-600 dark:text-slate-300 hover:text-emerald-600 shrink-0 cursor-pointer"
+          aria-label="Scroll left"
+        >
+          <i class="fa-solid fa-chevron-left text-xs"></i>
+        </button>
+
+        <div id="mcq-category-slider" class="cat-slider-scroll flex-1 flex items-center gap-2.5 overflow-x-auto scroll-smooth py-1">
+          <a
+            href="?type={{ item_type|default:'all' }}&price={{ price_filter|default:'all' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-all border {% if not category_id %}bg-emerald-600 border-emerald-600 text-white shadow-sm{% else %}bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500{% endif %}"
+          >
+            সকল ক্যাটাগরি
+          </a>
+          {% for cat in categories %}
+            <a
+              href="?category={{ cat.id }}&type={{ item_type|default:'all' }}&price={{ price_filter|default:'all' }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+              class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-all border {% if category_id == cat.id|stringformat:'s' %}bg-emerald-600 border-emerald-600 text-white shadow-sm{% else %}bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500{% endif %}"
+            >
+              {{ cat.name }}
+            </a>
+          {% endfor %}
+        </div>
+
+        <button
+          type="button"
+          onclick="document.getElementById('mcq-category-slider').scrollBy({ left: 240, behavior: 'smooth' })"
+          class="hidden sm:flex w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm items-center justify-center text-slate-600 dark:text-slate-300 hover:text-emerald-600 shrink-0 cursor-pointer"
+          aria-label="Scroll right"
+        >
+          <i class="fa-solid fa-chevron-right text-xs"></i>
+        </button>
       </div>
-    </form>
+    </div>
 
     <!-- 5-Column MCQ Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">

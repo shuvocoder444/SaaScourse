@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
+from django.core.files.storage import default_storage
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
@@ -425,8 +426,14 @@ def tenant_branding_settings_view(request):
             branding["show_hero_category_pills"] = (
                 request.POST.get("show_hero_category_pills") == "on"
             )
+            branding["show_hero_pill_subtitles"] = (
+                request.POST.get("show_hero_pill_subtitles") == "on"
+            )
             branding["show_features_section"] = (
                 request.POST.get("show_features_section") == "on"
+            )
+            branding["show_subfeat_subtitles"] = (
+                request.POST.get("show_subfeat_subtitles") == "on"
             )
             branding["show_gallery_section"] = (
                 request.POST.get("show_gallery_section") == "on"
@@ -562,8 +569,21 @@ def tenant_branding_settings_view(request):
             sms_setting.save()
             messages.success(request, "SMS Gateway configuration saved successfully!")
 
-        # 7. Update Payment Gateway Settings
-        if target_tab == "payment" or "gateway_api_key" in request.POST:
+        # 7. Update Payment Gateway Settings & QR Payment
+        if request.POST.get("menu_action") == "approve_qr_payment":
+            from apps.payments.models import PaymentOrder
+
+            order_id = request.POST.get("order_id")
+            qr_order = PaymentOrder.objects.filter(tenant=tenant, id=order_id).first()
+            if qr_order and qr_order.payment_status != PaymentOrder.PaymentStatus.PAID:
+                qr_order.mark_as_paid(trx_id=qr_order.gateway_trx_id or qr_order.order_no)
+                messages.success(
+                    request,
+                    f"QR পেমেন্ট (#{qr_order.order_no}) অনুমোদিত হয়েছে এবং শিক্ষার্থীর অ্যাক্সেস চালু হয়েছে!",
+                )
+            return redirect("/tenants/settings/?tab=payment")
+
+        if target_tab == "payment" or "gateway_api_key" in request.POST or "qr_payment_title" in request.POST:
             branding["gateway_enabled"] = (request.POST.get("gateway_enabled") == "on") or (
                 request.POST.get("gateway_enabled") == "true"
             )
@@ -573,9 +593,28 @@ def tenant_branding_settings_view(request):
             branding["gateway_api_key"] = request.POST.get("gateway_api_key", "").strip()
             branding["gateway_api_secret"] = request.POST.get("gateway_api_secret", "").strip()
             branding["gateway_help_text"] = request.POST.get("gateway_help_text", "").strip()
+
+            branding["qr_payment_enabled"] = (request.POST.get("qr_payment_enabled") == "on") or (
+                request.POST.get("qr_payment_enabled") == "true"
+            )
+            branding["qr_payment_title"] = request.POST.get(
+                "qr_payment_title", "QR কোড পেমেন্ট (bKash / Nagad / Bank)"
+            ).strip()
+            branding["qr_payment_instructions"] = request.POST.get(
+                "qr_payment_instructions",
+                "নিচের QR কোডটি স্ক্যান করে নির্ধারিত টাকা পাঠান এবং আপনার ট্রানজেকশন আইডি (TrxID) ও সেন্ডার নম্বর জমা দিন।",
+            ).strip()
+
+            qr_file = request.FILES.get("qr_payment_image")
+            if qr_file:
+                saved_path = default_storage.save(
+                    f"tenants/{tenant.slug}/qr/{qr_file.name}", qr_file
+                )
+                branding["qr_payment_image_url"] = default_storage.url(saved_path)
+
             tenant.branding = branding
             tenant.save(update_fields=["branding"])
-            messages.success(request, "পেমেন্ট গেটওয়ে সেটিংস সফলভাবে সংরক্ষিত হয়েছে!")
+            messages.success(request, "পেমেন্ট গেটওয়ে ও QR সেটিংস সফলভাবে সংরক্ষিত হয়েছে!")
         elif not menu_action and target_tab != "sms":
             messages.success(request, "সেটিংস সফলভাবে সংরক্ষিত হয়েছে!")
 
@@ -601,6 +640,18 @@ def tenant_branding_settings_view(request):
     tenant.generate_domain_token()
     sms_setting, _ = TenantSMSSetting.objects.get_or_create(tenant=tenant)
 
+    from apps.payments.models import PaymentOrder
+
+    pending_qr_orders = (
+        PaymentOrder.objects.filter(
+            tenant=tenant,
+            payment_status=PaymentOrder.PaymentStatus.PENDING,
+            gateway_reference__startswith="QR:",
+        )
+        .select_related("user", "course", "exam_group")
+        .order_by("-created_at")[:50]
+    )
+
     return render(
         request,
         "tenants/settings.html",
@@ -610,6 +661,7 @@ def tenant_branding_settings_view(request):
             "subscription": subscription,
             "active_tab": active_tab,
             "sms_setting": sms_setting,
+            "pending_qr_orders": pending_qr_orders,
         },
     )
 

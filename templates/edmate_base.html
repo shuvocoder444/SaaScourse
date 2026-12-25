@@ -107,7 +107,9 @@
       color: #1e293b !important;
     }
     html:not(.dark) .sidebar-menu__item.activePage > .sidebar-menu__link,
-    html:not(.dark) .sidebar-menu__item.activePage > .sidebar-menu__link .icon {
+    html:not(.dark) .sidebar-menu__item.activePage > .sidebar-menu__link .icon,
+    html:not(.dark) .sidebar-menu__item.activePage > .sidebar-menu__link .text,
+    html:not(.dark) .sidebar-menu__item.activePage > .sidebar-menu__link * {
       color: #ffffff !important;
     }
     html:not(.dark) .sidebar-submenu__link {
@@ -237,6 +239,47 @@
     html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark h5, html.dark h6 { color: #f8fafc !important; }
     html.dark .bg-main-50 { background-color: #1e293b !important; }
     html.dark .modal-content { background-color: #111827 !important; color: #f8fafc !important; border-color: #1f2937 !important; }
+    .preloader { display: none !important; }
+    .sidebar-menu-wrapper { scroll-behavior: auto !important; }
+    @media (min-width: 1200px) {
+      .side-overlay, .side-overlay.show {
+        display: none !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      .sidebar, .dashboard-main-wrapper { transition: all 0.22s ease; }
+      html.edmate-sidebar-collapsed .sidebar {
+        transform: translateX(-100%) !important;
+        opacity: 0;
+        pointer-events: none;
+      }
+      html.edmate-sidebar-collapsed .dashboard-main-wrapper {
+        margin-inline-start: 0 !important;
+      }
+    }
+  </style>
+  <script>
+    if (localStorage.getItem('edmate_sidebar_collapsed') === 'true') {
+      document.documentElement.classList.add('edmate-sidebar-collapsed');
+    }
+  </script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <style>
+    #edmate-top-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #2563eb, #4f46e5, #06b6d4);
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    #edmate-top-loader.htmx-request {
+      opacity: 1;
+    }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
@@ -244,15 +287,21 @@
   x-data="{
     isDark: localStorage.theme === 'dark',
     sidebarOpen: false,
+    toggleSidebar() {
+      if (window.innerWidth < 1200) {
+        this.sidebarOpen = !this.sidebarOpen;
+      } else {
+        var collapsed = document.documentElement.classList.toggle('edmate-sidebar-collapsed');
+        localStorage.setItem('edmate_sidebar_collapsed', collapsed ? 'true' : 'false');
+      }
+    },
     {% block alpine_state %}{% endblock %}
   }"
   x-init="if(isDark){ document.documentElement.classList.add('dark'); document.documentElement.setAttribute('data-bs-theme', 'dark'); }"
 >
 
-  <!-- Preloader -->
-  <div class="preloader">
-    <div class="loader"></div>
-  </div>
+  <!-- Top Smooth Navigation Progress Bar -->
+  <div id="edmate-top-loader" class="htmx-indicator"></div>
 
   <!-- Sidebar Overlay (Mobile) -->
   <div class="side-overlay" :class="sidebarOpen ? 'show' : ''" @click="sidebarOpen = false"></div>
@@ -261,9 +310,22 @@
   {% block sidebar %}
     {% include "includes/edmate_sidebar.html" %}
   {% endblock %}
+  <script>
+    (function() {
+      var wrap = document.querySelector('.sidebar-menu-wrapper');
+      if (!wrap) return;
+      var saved = sessionStorage.getItem('edmate_sidebar_scroll');
+      if (saved !== null) {
+        wrap.scrollTop = parseInt(saved, 10) || 0;
+      } else {
+        var active = wrap.querySelector('.activePage');
+        if (active) active.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+    })();
+  </script>
 
   <!-- Main Wrapper -->
-  <div class="dashboard-main-wrapper">
+  <div id="edmate-dashboard-main" class="dashboard-main-wrapper">
     {% block navbar %}
       {% include "includes/edmate_navbar.html" %}
     {% endblock %}
@@ -316,9 +378,6 @@
       var saved = sessionStorage.getItem('edmate_sidebar_scroll');
       if (saved !== null) {
         wrap.scrollTop = parseInt(saved, 10) || 0;
-      } else {
-        var active = wrap.querySelector('.activePage');
-        if (active) active.scrollIntoView({ block: 'center', behavior: 'instant' });
       }
       wrap.addEventListener('click', function(e) {
         if (e.target.closest('a[href]') && !e.target.closest('a[href="javascript:void(0)"]')) {
@@ -328,6 +387,27 @@
       wrap.addEventListener('scroll', function() {
         sessionStorage.setItem('edmate_sidebar_scroll', wrap.scrollTop);
       }, { passive: true });
+
+      document.body.addEventListener('htmx:afterSwap', function(evt) {
+        if (!evt.detail || !evt.detail.target || evt.detail.target.id !== 'edmate-dashboard-main') return;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        var cur = window.location.pathname + window.location.search;
+        wrap.querySelectorAll('.sidebar-menu__item, .sidebar-submenu__item').forEach(function(li) {
+          li.classList.remove('activePage');
+        });
+        wrap.querySelectorAll('a[href]').forEach(function(a) {
+          var href = a.getAttribute('href');
+          if (!href || href === 'javascript:void(0)') return;
+          if (cur === href || (href === '/dashboard/?tab=overview' && window.location.pathname === '/dashboard/' && !window.location.search)) {
+            var li = a.closest('li');
+            if (li) {
+              li.classList.add('activePage');
+              var parentDropdown = li.closest('.has-dropdown');
+              if (parentDropdown) parentDropdown.classList.add('activePage', 'open');
+            }
+          }
+        });
+      });
     })();
   </script>
   {% block extra_js %}{% endblock %}

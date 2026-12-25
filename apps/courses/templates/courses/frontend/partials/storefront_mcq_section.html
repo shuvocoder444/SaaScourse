@@ -105,5 +105,15 @@
       </div>
     {% endfor %}
   </div>
+
+  <div class="text-center mt-8">
+    <a
+      href="{% url 'mcq_list' %}"
+      class="inline-flex items-center gap-2 px-8 py-3 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md transition-all"
+    >
+      <span>সকল মডেল টেস্টসমূহ দেখুন</span>
+      <i class="fa-solid fa-arrow-right text-xs"></i>
+    </a>
+  </div>
 </section>
 {% endif %}

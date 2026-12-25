@@ -1,0 +1,81 @@
+{% extends "edmate_base.html" %}
+
+{% block title %}Super Admin — মাস্টার প্রশ্নব্যাংক বাল্ক ইমপোর্ট{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="card border border-gray-100 p-20" style="border-radius: 16px;">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-12">
+      <div>
+        <h4 class="mb-0 fw-bold text-gray-900">সেন্ট্রাল মাস্টার প্রশ্নব্যাংক — বাল্ক ইমপোর্ট (JSON / CSV)</h4>
+        <p class="text-13 text-gray-600 mb-0 mt-4">মোট গ্লোবাল Master MCQ: <strong>{{ total_master }}</strong>টি (ডুপ্লিকেট প্রশ্ন স্বয়ংক্রিয়ভাবে বাদ দেয়া হয়)</p>
+      </div>
+      <a href="/admin/" class="btn btn-outline-main rounded-pill px-16 py-8 fw-semibold">Django Admin</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border border-gray-100 p-20" style="border-radius: 16px;">
+        <h6 class="fw-bold text-gray-900 mb-16">JSON বা CSV ফাইল আপলোড করুন (২০০–৩,০০০+ MCQ একসাথে)</h6>
+        <form method="POST" enctype="multipart/form-data" class="space-y-4">
+          {% csrf_token %}
+          <div>
+            <label class="form-label fw-semibold text-gray-900">ডিফল্ট ক্যাটাগরি (ফাইলে category না থাকলে)</label>
+            <select name="default_category_id" class="form-select rounded-12">
+              <option value="">ফাইলের category/category_slug ব্যবহার করুন</option>
+              {% for c in categories %}
+                <option value="{{ c.id }}">{{ c.name }} ({{ c.slug }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold text-gray-900">JSON / CSV ফাইল নির্বাচন করুন</label>
+            <input type="file" name="file" accept=".json,.csv" class="form-control rounded-12">
+            <div class="text-12 text-gray-500 mt-4">
+              কলাম/কী: <code>category, subject, topic, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, difficulty</code>
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold text-gray-900">অথবা সরাসরি JSON অ্যারে পেস্ট করুন</label>
+            <textarea name="raw_json" rows="6" class="form-control rounded-12 font-monospace text-12" placeholder='[{"category":"medical-admission","subject":"Biology","topic":"Cell","question_text":"...","option_a":"...","option_b":"...","option_c":"...","option_d":"...","correct_option":"A","explanation":"...","difficulty":"Medium"}]'></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-main rounded-pill px-24 py-10 fw-semibold">
+            বাল্ক ইমপোর্ট সম্পন্ন করুন
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border border-gray-100 p-20" style="border-radius: 16px;">
+        <h6 class="fw-bold text-gray-900 mb-12">ক্যাটাগরি অনুযায়ী প্রশ্ন সংখ্যা ({{ categories|length }}টি)</h6>
+        <div class="table-responsive" style="max-height: 440px; overflow-y: auto;">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th class="text-gray-900">ক্যাটাগরি</th>
+                <th class="text-gray-900 text-end">প্রশ্ন</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in categories %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold text-gray-900 text-13">{{ c.name }}</div>
+                    <div class="text-11 text-gray-500">{{ c.slug }}</div>
+                  </td>
+                  <td class="text-end fw-bold text-main-600">{{ c.mcq_count }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

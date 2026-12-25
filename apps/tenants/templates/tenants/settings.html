@@ -211,10 +211,16 @@
                 <span class="text-xs font-mono uppercase text-emerald-600 dark:text-emerald-400 font-bold block">১. হিরো কুইক ক্যাটাগরি পিলস বার (Hero Category Pills)</span>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">হিরো সেকশনের নিচে প্রদর্শিত ৪টি কুইক লিংক/ক্যাটাগরি বাটন কাস্টমাইজ করুন।</p>
               </div>
-              <label class="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" name="show_hero_category_pills" {% if branding.show_hero_category_pills != False %}checked{% endif %} class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-200">সেকশন প্রদর্শন করুন</span>
-              </label>
+              <div class="flex flex-wrap items-center gap-4">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" name="show_hero_category_pills" {% if branding.show_hero_category_pills != False %}checked{% endif %} class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-200">সেকশন প্রদর্শন করুন</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" name="show_hero_pill_subtitles" {% if branding.show_hero_pill_subtitles != False %}checked{% endif %} class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-200">সাবটাইটেল প্রদর্শন করুন</span>
+                </label>
+              </div>
             </div>
 
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -335,10 +341,16 @@
                 <span class="text-xs font-mono uppercase text-emerald-600 dark:text-emerald-400 font-bold block">২. স্মার্ট এডুকেশন ফিচার কার্ড ("শেখার নতুন দুনিয়ায় স্বাগতম")</span>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">লাইভ ব্যাচ, রেকর্ডেড কোর্স কার্ড ও ৪টি সাব-ফিচার বক্স কাস্টমাইজ করুন।</p>
               </div>
-              <label class="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" name="show_features_section" {% if branding.show_features_section != False %}checked{% endif %} class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-200">সেকশন প্রদর্শন করুন</span>
-              </label>
+              <div class="flex flex-wrap items-center gap-4">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" name="show_features_section" {% if branding.show_features_section != False %}checked{% endif %} class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-200">সেকশন প্রদর্শন করুন</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" name="show_subfeat_subtitles" {% if branding.show_subfeat_subtitles != False %}checked{% endif %} class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-200">সাবটাইটেল প্রদর্শন করুন</span>
+                </label>
+              </div>
             </div>
 
             <div class="grid sm:grid-cols-2 gap-4">
@@ -1696,9 +1708,9 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><h5 class="mb-0">মার্চেন্ট গেটওয়ে কনফিগারেশন</h5></div>
+        <div class="card-header"><h5 class="mb-0">মার্চেন্ট গেটওয়ে ও QR কোড কনফিগারেশন</h5></div>
         <div class="card-body p-24">
-          <form method="POST" class="row g-3">
+          <form method="POST" enctype="multipart/form-data" class="row g-3">
             {% csrf_token %}
             <input type="hidden" name="active_tab" value="payment">
 
@@ -1762,12 +1774,104 @@
               </div>
             </div>
 
+            <div class="col-12 pt-8">
+              <div class="p-20 rounded-12 border border-gray-200 bg-gray-50 row g-3">
+                <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-12">
+                  <div>
+                    <div class="fw-bold text-15 text-gray-900">QR কোড পেমেন্ট সিস্টেম (bKash / Nagad / Bank QR)</div>
+                    <div class="text-12 text-gray-500">আপনার প্রতিষ্ঠানের QR কোড ছবি আপলোড করে অ্যাক্টিভ করুন, শিক্ষার্থীরা স্ক্যান করে পেমেন্ট ও TrxID জমা দিতে পারবে।</div>
+                  </div>
+                  <div class="form-check form-switch mb-0">
+                    <input type="checkbox" id="qrPayEnabled" name="qr_payment_enabled" {% if branding.qr_payment_enabled %}checked{% endif %} class="form-check-input">
+                    <label class="form-check-label fw-semibold text-13 text-gray-900" for="qrPayEnabled">QR পেমেন্ট সক্রিয় করুন</label>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label text-13 fw-semibold">QR কোড ছবি আপলোড করুন (PNG/JPG)</label>
+                  <input type="file" name="qr_payment_image" accept="image/*" class="form-control bg-white">
+                  {% if branding.qr_payment_image_url %}
+                    <div class="mt-12 p-12 rounded-12 bg-white border border-gray-200 d-inline-block">
+                      <div class="text-11 fw-semibold text-gray-500 mb-6">বর্তমান আপলোডকৃত QR কোড:</div>
+                      <img src="{{ branding.qr_payment_image_url }}" alt="Payment QR Code" style="max-width: 180px; max-height: 180px; object-fit: contain; border-radius: 8px;">
+                    </div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6 space-y-3">
+                  <div>
+                    <label class="form-label text-13 fw-semibold">QR পেমেন্ট শিরোনাম</label>
+                    <input type="text" name="qr_payment_title" value="{{ branding.qr_payment_title|default:'QR কোড পেমেন্ট (bKash / Nagad / Bank)' }}" class="form-control bg-white">
+                  </div>
+                  <div>
+                    <label class="form-label text-13 fw-semibold">শিক্ষার্থীদের জন্য নির্দেশনা</label>
+                    <textarea name="qr_payment_instructions" rows="3" class="form-control bg-white" placeholder="QR কোড স্ক্যান করে নির্ধারিত টাকা পাঠান এবং TrxID ও সেন্ডার নম্বর দিন।">{{ branding.qr_payment_instructions|default:'' }}</textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div class="col-12 pt-4">
               <button type="submit" class="btn btn-main rounded-pill py-10 px-24 text-13 fw-semibold">
-                <i class="ph ph-floppy-disk me-4"></i> পেমেন্ট গেটওয়ে সেটিংস সংরক্ষণ করুন
+                <i class="ph ph-floppy-disk me-4"></i> পেমেন্ট গেটওয়ে ও QR সেটিংস সংরক্ষণ করুন
               </button>
             </div>
           </form>
+        </div>
+      </div>
+
+      <!-- Pending QR Payments Verification Table -->
+      <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <h5 class="mb-0">অপেক্ষমান QR পেমেন্ট ভেরিফিকেশন ({{ pending_qr_orders|length }}টি)</h5>
+        </div>
+        <div class="card-body p-20">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="text-gray-900 fw-bold">অর্ডার নং</th>
+                  <th class="text-gray-900 fw-bold">শিক্ষার্থী</th>
+                  <th class="text-gray-900 fw-bold">কোর্স / প্যাকেজ</th>
+                  <th class="text-gray-900 fw-bold">পরিমাণ</th>
+                  <th class="text-gray-900 fw-bold">TrxID ও নম্বর</th>
+                  <th class="text-gray-900 fw-bold text-end">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for qo in pending_qr_orders %}
+                  <tr>
+                    <td class="font-monospace fw-bold text-13">#{{ qo.order_no }}</td>
+                    <td>
+                      <div class="fw-semibold text-gray-900">{{ qo.user.get_full_name|default:qo.user.email }}</div>
+                      <div class="text-12 text-gray-500">{{ qo.customer_phone|default:qo.user.phone_number }}</div>
+                    </td>
+                    <td class="text-13 text-gray-700">
+                      {% if qo.course %}{{ qo.course.title }}{% elif qo.exam_group %}{{ qo.exam_group.title }}{% else %}{{ qo.get_order_type_display }}{% endif %}
+                    </td>
+                    <td class="fw-bold text-main-600">৳{{ qo.amount }}</td>
+                    <td>
+                      <span class="badge bg-warning-50 text-warning-700 font-monospace px-10 py-4">{{ qo.gateway_trx_id|default:"—" }}</span>
+                    </td>
+                    <td class="text-end">
+                      <form method="POST" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="menu_action" value="approve_qr_payment">
+                        <input type="hidden" name="order_id" value="{{ qo.id }}">
+                        <button type="submit" class="btn btn-sm btn-main rounded-pill px-16 py-6 fw-semibold">
+                          অনুমোদন ও অ্যাক্টিভ করুন
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="text-center text-gray-500 py-16">এই মুহূর্তে কোনো অপেক্ষমান QR পেমেন্ট নেই।</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

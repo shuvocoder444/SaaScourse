@@ -4,7 +4,7 @@ from django.db import models
 
 from django.utils.translation import gettext_lazy as _
 
-from core.tenancy.models import TenantAwareModel
+from core.tenancy.models import TenantAwareModel, assign_next_tenant_serial
 
 
 
@@ -176,6 +176,16 @@ class TenantMembership(TenantAwareModel):
 
     is_active = models.BooleanField(default=True)
 
+    student_serial = models.PositiveIntegerField(default=0, db_index=True)
+
+    batch = models.ForeignKey(
+        "courses.AcademyBatch",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="student_memberships",
+    )
+
     joined_at = models.DateTimeField(auto_now_add=True)
 
 
@@ -201,6 +211,11 @@ class TenantMembership(TenantAwareModel):
     def __str__(self):
 
         return f"{self.user.email} -> {self.tenant.name} ({self.get_role_display()})"
+
+    def save(self, *args, **kwargs):
+        if not self.student_serial and self.tenant_id:
+            assign_next_tenant_serial(self, "student_serial")
+        super().save(*args, **kwargs)
 
 
 

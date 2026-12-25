@@ -78,3 +78,15 @@ class TenantAwareModel(models.Model):
             )
 
         super().save(*args, **kwargs)
+
+
+def assign_next_tenant_serial(instance, field_name: str) -> None:
+    """Assigns a monotonically increasing per-tenant serial number if unset."""
+    if not getattr(instance, field_name, 0) and instance.tenant_id:
+        max_serial = (
+            instance.__class__.all_objects.filter(tenant_id=instance.tenant_id)
+            .aggregate(m=models.Max(field_name))
+            .get("m")
+            or 0
+        )
+        setattr(instance, field_name, max_serial + 1)

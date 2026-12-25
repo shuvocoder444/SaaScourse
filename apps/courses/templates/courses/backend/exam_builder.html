@@ -162,6 +162,13 @@
           <span> ফাইল / টেক্সট ইমপোর্ট</span>
         </button>
 
+        <a
+          href="{% url 'courses:exam_master_bank' exam.id %}"
+          class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-2"
+        >
+          <span>Import from Question Bank</span>
+        </a>
+
         <!--  EXPORT DROPDOWN MENU -->
         <div class="relative" @click.away="exportDropdownOpen = false">
           <button

@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
-from core.tenancy.models import TenantAwareModel
+from core.tenancy.models import TenantAwareModel, assign_next_tenant_serial
 
 
 def convert_to_embed_url(url: str) -> str:
@@ -61,6 +61,27 @@ def convert_to_embed_url(url: str) -> str:
     return url
 
 
+class AcademyBatch(TenantAwareModel):
+    """Coaching center Batch & Session (e.g., HSC 27 / 2026-2027), strictly per-tenant."""
+
+    batch_serial = models.PositiveIntegerField(default=0, db_index=True)
+    name = models.CharField(max_length=150)
+    session = models.CharField(max_length=100, blank=True, default="")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"[{self.tenant.slug}] {self.name}" + (f" ({self.session})" if self.session else "")
+
+    def save(self, *args, **kwargs):
+        if not self.batch_serial and self.tenant_id:
+            assign_next_tenant_serial(self, "batch_serial")
+        super().save(*args, **kwargs)
+
+
 class Course(TenantAwareModel):
     """A course offering published within a specific academy tenant."""
 
@@ -86,6 +107,7 @@ class Course(TenantAwareModel):
         on_delete=models.PROTECT,
         related_name="instructed_courses",
     )
+    instructor_name = models.CharField(max_length=150, blank=True, default="")
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
@@ -94,6 +116,14 @@ class Course(TenantAwareModel):
     )
     price = models.DecimalField(max_digits=8, decimal_places=2, default=0.00)
     is_free = models.BooleanField(default=False)
+    course_serial = models.PositiveIntegerField(default=0, db_index=True)
+    batch = models.ForeignKey(
+        "AcademyBatch",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="courses",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -113,6 +143,11 @@ class Course(TenantAwareModel):
 
     def __str__(self):
         return f"[{self.tenant.slug}] {self.title}"
+
+    def save(self, *args, **kwargs):
+        if not self.course_serial and self.tenant_id:
+            assign_next_tenant_serial(self, "course_serial")
+        super().save(*args, **kwargs)
 
     @property
     def first_lesson(self):
@@ -925,10 +960,18 @@ class Exam(TenantAwareModel):
         related_name="exams",
         help_text="ঐচ্ছিক: কোনো নির্দিষ্ট কোর্সের সাথে যুক্ত করতে পারেন",
     )
+    batch = models.ForeignKey(
+        "AcademyBatch",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="exams",
+    )
     title = models.CharField(
         max_length=255, help_text="পরীক্ষার শিরোনাম (যেমন: ভেক্টর সাপ্তাহিক মডেল টেস্ট)"
     )
     slug = models.SlugField(max_length=255)
+    exam_serial = models.PositiveIntegerField(default=0, db_index=True)
     description = models.TextField(blank=True, help_text="পরীক্ষার সিলেবাস ও নির্দেশিকা")
     exam_type = models.CharField(
         max_length=20,
@@ -1005,6 +1048,11 @@ class Exam(TenantAwareModel):
     def __str__(self):
         return f"[{self.tenant.slug}] Exam: {self.title} ({self.duration_minutes}m)"
 
+    def save(self, *args, **kwargs):
+        if not self.exam_serial and self.tenant_id:
+            assign_next_tenant_serial(self, "exam_serial")
+        super().save(*args, **kwargs)
+
     @property
     def get_thumbnail_url(self):
         if self.thumbnail:
@@ -1075,6 +1123,13 @@ class ExamGroup(TenantAwareModel):
         related_name="groups",
         help_text="প্রশ্নব্যাংক ক্যাটাগরি (মডেল টেস্ট, প্রতিষ্ঠান ভিত্তিক, বিষয় ভিত্তিক)",
     )
+    batch = models.ForeignKey(
+        "AcademyBatch",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="exam_groups",
+    )
     stream_target = models.CharField(
         max_length=50,
         blank=True,
@@ -1097,6 +1152,7 @@ class ExamGroup(TenantAwareModel):
         max_length=255, help_text="এক্সাম গ্রুপের শিরোনাম (যেমন: এইচএসসি ২০২৬ কম্বাইন্ড মডেল টেস্ট)"
     )
     slug = models.SlugField(max_length=255)
+    group_serial = models.PositiveIntegerField(default=0, db_index=True)
     thumbnail = models.ImageField(
         upload_to="exams/groups/thumbnails/", null=True, blank=True, help_text="গ্রুপের থাম্বনেইল ছবি"
     )
@@ -1131,6 +1187,11 @@ class ExamGroup(TenantAwareModel):
 
     def __str__(self):
         return f"[{self.tenant.slug}] Group: {self.title} ({self.exams.count()} exams)"
+
+    def save(self, *args, **kwargs):
+        if not self.group_serial and self.tenant_id:
+            assign_next_tenant_serial(self, "group_serial")
+        super().save(*args, **kwargs)
 
     @property
     def get_thumbnail_url(self):
@@ -1273,6 +1334,12 @@ class ExamQuestion(TenantAwareModel):
     explanation = models.TextField(blank=True, help_text="সঠিক উত্তরের ব্যাখ্যা ও সমাধান কৌশল")
     marks = models.DecimalField(max_digits=4, decimal_places=2, default=1.00)
     order = models.PositiveIntegerField(default=1)
+    source_master_id = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text="Reference ID from global MasterMCQ (copied for tenant isolation)",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -1621,3 +1688,196 @@ class Coupon(TenantAwareModel):
 
     def __str__(self):
         return f"[{self.tenant.slug}] Coupon: {self.code} ({self.discount_percent}%)"
+
+
+class ChatbotProfile(TenantAwareModel):
+    """Tenant-isolated AI Chatbot Knowledge Base profile for each coaching center."""
+
+    is_active = models.BooleanField(default=True)
+    established_info = models.TextField(
+        blank=True,
+        default="",
+        help_text="কোচিং কত বছর ধরে চলছে / অভিজ্ঞতা",
+    )
+    teaching_style = models.TextField(
+        blank=True,
+        default="",
+        help_text="ক্লাস পদ্ধতি, লাইভ/রেকর্ডেড, এক্সাম ও ডাউট সলভিং",
+    )
+    courses_and_fees = models.TextField(
+        blank=True,
+        default="",
+        help_text="কোর্স ও ভর্তি ফি সংক্রান্ত বিস্তারিত",
+    )
+    results_and_reviews = models.TextField(
+        blank=True,
+        default="",
+        help_text="সাফল্যের হার ও শিক্ষার্থীদের অর্জন",
+    )
+    support_phone = models.CharField(
+        max_length=40,
+        blank=True,
+        default="",
+        help_text="সাপোর্ট ফোন / WhatsApp নম্বর",
+    )
+    office_address = models.TextField(
+        blank=True,
+        default="",
+        help_text="অফিস বা ক্যাম্পাসের ঠিকানা",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant"],
+                name="unique_chatbot_profile_per_tenant",
+            )
+        ]
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        from django.core.cache import cache
+
+        cache.delete(f"chatbot_kb_tenant_{self.tenant_id}")
+
+    def __str__(self):
+        return f"[{self.tenant.slug}] ChatbotProfile"
+
+
+class ChatbotFAQ(TenantAwareModel):
+    """Custom Question & Answer knowledge base entries scoped strictly to a coaching center."""
+
+    question = models.CharField(max_length=500)
+    answer = models.TextField()
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        from django.core.cache import cache
+
+        cache.delete(f"chatbot_kb_tenant_{self.tenant_id}")
+
+    def delete(self, *args, **kwargs):
+        tid = self.tenant_id
+        super().delete(*args, **kwargs)
+        from django.core.cache import cache
+
+        cache.delete(f"chatbot_kb_tenant_{tid}")
+
+    def __str__(self):
+        return f"[{self.tenant.slug}] FAQ: {self.question[:50]}"
+
+
+class ChatbotLead(TenantAwareModel):
+    """Leads captured by the chatbot when a student asks an unanswered question."""
+
+    student_name = models.CharField(max_length=150, blank=True, default="")
+    student_phone = models.CharField(max_length=40)
+    unanswered_question = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"[{self.tenant.slug}] Lead: {self.student_phone}"
+
+
+# Aliases for multi-tenant exam & question models
+TenantExam = Exam
+TenantMCQ = ExamQuestion
+
+
+class MCQCategory(models.Model):
+    """Global competitive & academic exam categories across Bangladesh."""
+
+    name = models.CharField(max_length=150, unique=True)
+    slug = models.SlugField(max_length=160, unique=True)
+    description = models.TextField(blank=True, default="")
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["order", "name"]
+        verbose_name = "Master MCQ Category"
+        verbose_name_plural = "Master MCQ Categories"
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        from django.core.cache import cache
+
+        cache.delete("master_mcq_categories_summary")
+
+    def __str__(self):
+        return self.name
+
+
+class MasterMCQ(models.Model):
+    """Global Centralized Master Question Bank managed by Super Admin."""
+
+    class Difficulty(models.TextChoices):
+        EASY = "Easy", "Easy"
+        MEDIUM = "Medium", "Medium"
+        HARD = "Hard", "Hard"
+
+    class CorrectOption(models.TextChoices):
+        A = "A", "A"
+        B = "B", "B"
+        C = "C", "C"
+        D = "D", "D"
+
+    category = models.ForeignKey(
+        MCQCategory, on_delete=models.CASCADE, related_name="master_mcqs"
+    )
+    subject = models.CharField(max_length=120, db_index=True)
+    topic = models.CharField(max_length=160, blank=True, default="", db_index=True)
+    question_text = models.TextField()
+    option_a = models.CharField(max_length=500)
+    option_b = models.CharField(max_length=500)
+    option_c = models.CharField(max_length=500)
+    option_d = models.CharField(max_length=500)
+    correct_option = models.CharField(
+        max_length=2, choices=CorrectOption.choices, default=CorrectOption.A
+    )
+    explanation = models.TextField(blank=True, default="")
+    difficulty = models.CharField(
+        max_length=16,
+        choices=Difficulty.choices,
+        default=Difficulty.MEDIUM,
+        db_index=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [
+            models.Index(fields=["category", "subject", "difficulty"]),
+            models.Index(fields=["subject", "difficulty"]),
+        ]
+
+    @staticmethod
+    def bump_cache_version():
+        from django.core.cache import cache
+
+        try:
+            cache.incr("master_mcq_bank_version")
+        except Exception:
+            cache.set("master_mcq_bank_version", int(cache.get("master_mcq_bank_version", 1)) + 1, 86400)
+        cache.delete("master_mcq_categories_summary")
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        self.bump_cache_version()
+
+    def delete(self, *args, **kwargs):
+        super().delete(*args, **kwargs)
+        self.bump_cache_version()
+
+    def __str__(self):
+        return f"[{self.category.name} | {self.subject}] {self.question_text[:45]}"

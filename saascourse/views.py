@@ -1,5 +1,5 @@
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
 from apps.courses.models import (
     BlogPost,
@@ -89,6 +89,16 @@ def root_home_view(request):
     return platform_landing_view(request)
 
 
+def favicon_ico_view(request):
+    """Serves the active tenant's favicon (or logo/PWA icon) at /favicon.ico for Google & browsers."""
+    tenant = getattr(request, "tenant", None)
+    if tenant and tenant.get_favicon_url:
+        return redirect(tenant.get_favicon_url)
+    if tenant and tenant.get_logo_url:
+        return redirect(tenant.get_logo_url)
+    return redirect("/pwa-icon.svg")
+
+
 def manifest_json_view(request):
     """
     Generates a dynamic WebApp Manifest per tenant academy.
@@ -113,9 +123,15 @@ def manifest_json_view(request):
     primary_color = branding.get("primary_color", "#16a34a")
     tagline = branding.get("tagline", "স্মার্ট এডুকেশন একাডেমি")
 
-    # Icon resolution: Tenant logo or dynamic branded PWA icon
+    # Icon resolution: Tenant favicon or logo or dynamic branded PWA icon
     icon_src = (
-        tenant.get_logo_url if (tenant and tenant.get_logo_url) else "/pwa-icon.svg"
+        tenant.get_favicon_url
+        if (tenant and tenant.get_favicon_url)
+        else (
+            tenant.get_logo_url
+            if (tenant and tenant.get_logo_url)
+            else "/pwa-icon.svg"
+        )
     )
 
     manifest_data = {
@@ -130,7 +146,7 @@ def manifest_json_view(request):
         "display": "standalone",
         "display_override": ["standalone", "fullscreen"],
         "orientation": "portrait-primary",
-        "background_color": primary_color,
+        "background_color": "#ffffff",
         "theme_color": primary_color,
         "categories": ["education", "courses", "learning"],
         "icons": [

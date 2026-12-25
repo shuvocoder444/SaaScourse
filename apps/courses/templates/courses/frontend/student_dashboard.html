@@ -227,7 +227,7 @@
         <span>পরীক্ষা</span>
       </a>
 
-      <!-- 5. বিদ্যাঙ্গন AI -->
+      <!-- 5. লাইভ চ্যাট -->
       <a
         href="/dashboard/ai/"
         @click.prevent="switchTab('ai_tutor')"
@@ -235,9 +235,9 @@
         class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-lg text-[14px] transition-all text-left cursor-pointer group"
       >
         <span class="w-7 h-7 rounded-xl flex items-center justify-center text-indigo-500 bg-indigo-50 dark:bg-indigo-950/30 group-hover:scale-110 transition-transform">
-          <i class="fa-solid fa-robot text-sm"></i>
+          <i class="fa-solid fa-comments text-sm"></i>
         </span>
-        <span>{{ tenant.name|default:"বিদ্যাঙ্গন" }} AI</span>
+        <span>লাইভ চ্যাট</span>
       </a>
 
       <!-- 6. হিস্ট্রি -->
@@ -351,7 +351,7 @@
           <span x-show="activeTab === 'question_bank'" x-cloak>ভার্সিটি-খ-বিভাগ-পরিবর্তন</span>
           <span x-show="activeTab === 'admission'" x-cloak>অ্যাডমিশন</span>
           <span x-show="activeTab === 'exams'" x-cloak>পরীক্ষা</span>
-          <span x-show="activeTab === 'ai_tutor'" x-cloak>{{ tenant.name|default:"বিদ্যাঙ্গন" }} AI</span>
+          <span x-show="activeTab === 'ai_tutor'" x-cloak>{{ tenant.name|default:"একাডেমি" }} লাইভ চ্যাট</span>
           <span x-show="activeTab === 'history'" x-cloak>হিস্ট্রি ও ফলাফল</span>
           <span x-show="activeTab === 'leaderboard'" x-cloak>লিডারবোর্ড</span>
           <span x-show="activeTab === 'progress'" x-cloak>প্রগ্রেস</span>
@@ -360,36 +360,128 @@
         </h1>
       </div>
 
-      <!-- Right: Streak, Points, Bell, Theme Mode -->
-      <div class="flex items-center gap-2 sm:gap-4 text-xs font-bold text-slate-600 dark:text-slate-300">
-        <!-- Streak -->
-        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span class="font-extrabold">{{ streak_count|default:0 }}</span>
+      <!-- Right: Notifications, Points, Theme Mode, Profile Dropdown -->
+      <div class="flex items-center gap-2 sm:gap-3 text-xs font-bold text-slate-600 dark:text-slate-300">
+        <!-- Notification Bell Dropdown (Course, MCQ, Notice) -->
+        <div class="relative" x-data="{ notifOpen: false }" @click.outside="notifOpen = false">
+          <button
+            type="button"
+            @click="notifOpen = !notifOpen"
+            class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-200 cursor-pointer"
+            title="নোটিফিকেশন"
+          >
+            <i class="fa-regular fa-bell text-sm"></i>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          </button>
+
+          <div
+            x-show="notifOpen"
+            x-cloak
+            x-transition
+            class="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl z-50 overflow-hidden"
+          >
+            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="font-extrabold text-sm text-slate-900 dark:text-white">নোটিফিকেশন</span>
+              <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">{{ current_tenant.name|default:"একাডেমি" }}</span>
+            </div>
+            <div class="p-3 space-y-2 max-h-80 overflow-y-auto text-xs">
+              {% if current_tenant and current_tenant.branding.notice_text %}
+                <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 text-slate-800 dark:text-amber-100">
+                  <div class="font-extrabold text-amber-700 dark:text-amber-400 mb-0.5"><i class="fa-solid fa-bullhorn mr-1"></i> জরুরি নোটিশ</div>
+                  <p class="leading-relaxed">{{ current_tenant.branding.notice_text }}</p>
+                </div>
+              {% endif %}
+
+              <a href="/courses/" class="block p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors">
+                <div class="font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-graduation-cap text-emerald-600 mr-1.5"></i>কোর্সসমূহ ও নতুন ব্যাচ</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">আপনার চলমান ও নতুন কোর্সগুলো দেখুন →</div>
+              </a>
+
+              <a href="/mcq-tests/" @click.prevent="switchTab('exams'); notifOpen = false" class="block p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-colors">
+                <div class="font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-file-pen text-indigo-600 mr-1.5"></i>MCQ ও মডেল টেস্ট</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">আজকের লাইভ পরীক্ষা ও প্র্যাকটিস টেস্টে অংশ নিন →</div>
+              </a>
+
+              <a href="/dashboard/history/" @click.prevent="switchTab('history'); notifOpen = false" class="block p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <div class="font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-award text-amber-500 mr-1.5"></i>ফলাফল ও মেধা তালিকা</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">সর্বশেষ পরীক্ষার রেজাল্ট ও বিশ্লেষণ দেখুন →</div>
+              </a>
+            </div>
+          </div>
         </div>
 
         <!-- Points / Coins -->
-        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
-          <span class="text-amber-500"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>
-          <span class="font-extrabold">{{ points_count|default:0 }} পয়েন্ট</span>
-        </div>
-
-        <!-- Notification Bell -->
-        <button type="button" class="flex items-center gap-1 px-2 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400">
-          <i class="fa-regular fa-bell text-sm"></i>
-          <span class="text-[11px] font-mono">০</span>
+        <button
+          type="button"
+          @click="switchTab('leaderboard')"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 hover:bg-amber-50 transition-colors cursor-pointer"
+          title="লিডারবোর্ড ও পয়েন্ট"
+        >
+          <span class="text-amber-500"><i class="fa-solid fa-star"></i></span>
+          <span class="font-extrabold text-slate-800 dark:text-slate-100">{{ points_count|default:0 }} পয়েন্ট</span>
         </button>
 
-        <!-- Dark / Light Theme Toggle -->
+        <!-- Dark / Light Theme Toggle (Mood) -->
         <button
           type="button"
           @click="isDark = !isDark; if(isDark){ document.documentElement.classList.add('dark'); localStorage.theme='dark'; } else { document.documentElement.classList.remove('dark'); localStorage.theme='light'; }"
-          class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-          title="থিম পরিবর্তন"
+          class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors flex items-center justify-center cursor-pointer"
+          title="মুড পরিবর্তন"
         >
           <i x-show="!isDark" class="fa-solid fa-moon text-sm"></i>
           <i x-show="isDark" x-cloak class="fa-solid fa-sun text-sm text-amber-400"></i>
         </button>
+
+        <!-- Student Profile Dropdown -->
+        <div class="relative" x-data="{ profileOpen: false }" @click.outside="profileOpen = false">
+          <button
+            type="button"
+            @click="profileOpen = !profileOpen"
+            class="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 hover:border-emerald-500 transition-colors cursor-pointer"
+            title="প্রোফাইল মেনু"
+          >
+            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center">
+              {{ user.first_name|default:user.email|slice:":1"|upper }}
+            </span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
+          </button>
+
+          <div
+            x-show="profileOpen"
+            x-cloak
+            x-transition
+            class="absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl z-50 overflow-hidden"
+          >
+            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+              <div class="font-extrabold text-sm text-slate-900 dark:text-white truncate">{{ user.get_full_name|default:user.email }}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">{{ user.email }}</div>
+            </div>
+            <div class="py-1.5 text-xs font-bold">
+              <button type="button" @click="switchTab('profile'); profileOpen = false" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-gear w-4 text-center text-emerald-600"></i>
+                <span>সেটিংস ও প্রোফাইল</span>
+              </button>
+              <button type="button" @click="switchTab('progress'); profileOpen = false" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-chart-line w-4 text-center text-indigo-600"></i>
+                <span>আমার প্রগ্রেস</span>
+              </button>
+              <a href="/#about" target="_blank" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-circle-info w-4 text-center text-sky-600"></i>
+                <span>অ্যাবাউট (একাডেমি)</span>
+              </a>
+              <a href="/" target="_blank" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-globe w-4 text-center text-emerald-600"></i>
+                <span>ওয়েবসাইট ভিজিট</span>
+              </a>
+              <div class="border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">
+                <a href="{% url 'users:logout' %}" class="flex items-center gap-2.5 px-4 py-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30">
+                  <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                  <span>লগআউট</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -575,7 +667,7 @@
                   </svg>
                 </div>
                 <span class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-100">
-                  {{ tenant.name|default:"বিদ্যাঙ্গন" }} AI
+                  লাইভ চ্যাট
                 </span>
               </a>
 
@@ -904,37 +996,62 @@
               মডেল টেস্ট
             </h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
               {% for grp in model_test_exam_groups %}
-                  <div
-                    @click="qbBatchSelected = { title: '{{ grp.title }}', slug: '{{ grp.slug }}', desc: '{{ grp.description }}' };"
-                    class="group relative h-48 rounded-lg p-5 text-white shadow-md hover:shadow-sm hover:-translate-y-1 transition-all cursor-pointer overflow-hidden flex flex-col justify-between {% if not grp.get_thumbnail_url %}{% if grp.gradient_color == 'red' %}   {% elif grp.gradient_color == 'teal' %}   {% elif grp.gradient_color == 'blue' %}   {% elif grp.gradient_color == 'orange' %}   {% elif grp.gradient_color == 'purple' %}   {% elif grp.gradient_color == 'green' %}   {% else %}   {% endif %}{% else %}bg-slate-900 border border-slate-700/50{% endif %}"
-                  >
+                <div
+                  @click="qbBatchSelected = { title: '{{ grp.title|escapejs }}', slug: '{{ grp.slug|escapejs }}', desc: '{{ grp.description|escapejs }}' };"
+                  class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-500/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col"
+                >
+                  <!-- Top Thumbnail -->
+                  <div class="aspect-[16/10] w-full relative overflow-hidden flex items-center justify-center" style="background: linear-gradient(135deg, #0f172a 0%, #065f46 100%);">
                     {% if grp.get_thumbnail_url %}
-                      <!-- Uploaded Thumbnail Image Banner -->
-                      <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-0">
-                      <!-- Dark Gradient Overlay for Maximum Readability -->
-                      <div class="absolute inset-0 bg-slate-950/55 z-0"></div>
+                      <img src="{{ grp.get_thumbnail_url }}" alt="{{ grp.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    {% else %}
+                      <div class="text-center p-4">
+                        <i class="fa-solid fa-layer-group text-3xl text-emerald-300 mb-1.5 block"></i>
+                        <span class="text-xs font-bold text-white/90">{{ grp.title|truncatechars:26 }}</span>
+                      </div>
                     {% endif %}
 
-                    <div class="flex items-center justify-between z-10 relative">
-                      <span class="text-xs font-bold opacity-90 drop-shadow-sm">{{ grp.stream_target|title }}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20  text-white flex items-center gap-1 shadow-sm">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>@ Live</span>
+                    <div class="absolute top-2.5 left-2.5">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-slate-950 shadow-sm">
+                        {{ grp.stream_target|title }}
                       </span>
                     </div>
 
-                    <div class="space-y-1 z-10 relative">
-                      <h3 class="text-2xl font-black tracking-tight drop-shadow-sm">{{ grp.title }}</h3>
-                      <p class="text-xs opacity-90 font-bold drop-shadow-sm">{{ grp.description|default:"অ্যাডমিশন টেস্ট" }}</p>
-                    </div>
-
-                    <div class="flex items-center gap-1.5 text-[11px] font-bold opacity-90 z-10 relative drop-shadow-sm">
-                      <i class="fa-regular fa-calendar text-[10px]"></i>
-                      <span>ডেইলি ও উইকলি</span>
+                    <div class="absolute top-2.5 right-2.5">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900/85 text-white flex items-center gap-1.5 shadow-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Live</span>
+                      </span>
                     </div>
                   </div>
+
+                  <!-- Card Body -->
+                  <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span><i class="fa-solid fa-list-check mr-1"></i>{{ grp.exams.count }}টি পরীক্ষা</span>
+                        <span>{% if grp.is_free %}ফ্রি{% else %}৳{{ grp.effective_price|floatformat:0 }}{% endif %}</span>
+                      </div>
+                      <h3 class="text-base sm:text-[17px] font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug">
+                        {{ grp.title }}
+                      </h3>
+                      <p class="text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                        {{ grp.description|default:"অ্যাডমিশন ও বিষয়ভিত্তিক পূর্ণাঙ্গ মডেল টেস্ট" }}
+                      </p>
+                    </div>
+
+                    <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                      <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        <i class="fa-regular fa-calendar mr-1"></i>ডেইলি ও উইকলি
+                      </span>
+                      <span class="px-3 py-1.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                        প্রবেশ করুন →
+                      </span>
+                    </div>
+                  </div>
+                </div>
               {% empty %}
                 <div class="col-span-full p-12 text-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
                   <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 align-middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -2045,41 +2162,160 @@
       </div>
 
       <!-- ============================================================= -->
-      <!-- TAB 4: বিদ্যাঙ্গন AI (AI STUDY TUTOR) -->
+      <!-- TAB 4: লাইভ চ্যাট (LIVE SUPPORT CHAT) -->
       <!-- ============================================================= -->
       <div x-show="activeTab === 'ai_tutor'" x-cloak class="space-y-6">
-        <div class="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center text-2xl">
-
+        <div
+          x-data="{
+            inputMsg: '',
+            sending: false,
+            messages: [
+              {% if selected_thread %}
+                {% for m in selected_thread.messages.all %}
+                  { id: {{ m.id }}, text: '{{ m.message|escapejs }}', isStaff: {{ m.is_staff_reply|yesno:'true,false' }}, time: '{{ m.created_at|date:"d M, h:i A"|escapejs }}' },
+                {% endfor %}
+              {% elif support_threads.0 %}
+                {% for m in support_threads.0.messages.all %}
+                  { id: {{ m.id }}, text: '{{ m.message|escapejs }}', isStaff: {{ m.is_staff_reply|yesno:'true,false' }}, time: '{{ m.created_at|date:"d M, h:i A"|escapejs }}' },
+                {% endfor %}
+              {% endif %}
+            ],
+            init() {
+              this.$nextTick(() => this.scrollToBottom());
+              setInterval(() => {
+                if (this.activeTab === 'ai_tutor') {
+                  this.pollMessages();
+                }
+              }, 4000);
+            },
+            scrollToBottom() {
+              this.$nextTick(() => {
+                const box = document.getElementById('ai-chat-scroll-box');
+                if (box) box.scrollTop = box.scrollHeight;
+              });
+            },
+            async pollMessages() {
+              const lastId = this.messages.length ? this.messages[this.messages.length - 1].id : 0;
+              try {
+                const res = await fetch(`/courses/api/live-chat/poll/?after_id=${lastId}`);
+                const data = await res.json();
+                if (data.ok && data.messages && data.messages.length) {
+                  data.messages.forEach(m => {
+                    if (!this.messages.some(x => x.id === m.id)) {
+                      this.messages.push({ id: m.id, text: m.message, isStaff: m.is_staff_reply, time: m.created_at });
+                    }
+                  });
+                  this.scrollToBottom();
+                }
+              } catch (e) {}
+            },
+            async sendMessage(prefill) {
+              const msg = (prefill || this.inputMsg || '').trim();
+              if (!msg || this.sending) return;
+              this.sending = true;
+              if (!prefill) this.inputMsg = '';
+              try {
+                const res = await fetch('/courses/api/ai-support-chat/', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                  },
+                  body: JSON.stringify({ message: msg })
+                });
+                const data = await res.json();
+                if (data.ok && data.student_message) {
+                  if (!this.messages.some(x => x.id === data.student_message.id)) {
+                    this.messages.push({ id: data.student_message.id, text: data.student_message.message, isStaff: false, time: data.student_message.created_at });
+                  }
+                  if (data.ai_reply && !this.messages.some(x => x.id === data.ai_reply.id)) {
+                    this.messages.push({ id: data.ai_reply.id, text: data.ai_reply.message, isStaff: true, time: data.ai_reply.created_at });
+                  }
+                  this.scrollToBottom();
+                }
+              } catch (e) {
+                console.error(e);
+              } finally {
+                this.sending = false;
+              }
+            }
+          }"
+          class="p-5 sm:p-7 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-sm space-y-5"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl text-white flex items-center justify-center text-xl shadow-sm" style="background: linear-gradient(135deg, #2563eb, #4f46e5);">
+                <i class="fa-solid fa-comments"></i>
+              </div>
+              <div>
+                <h2 class="font-black text-lg text-slate-900 dark:text-white">
+                  {{ tenant.name|default:"একাডেমি" }} লাইভ চ্যাট
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">শুধুমাত্র {{ tenant.name|default:"এই একাডেমি" }}-এর কোর্স, ভর্তি, পরীক্ষা ও যেকোনো প্রশ্নের সরাসরি উত্তর পান।</p>
+              </div>
             </div>
-            <div>
-              <h2 class="font-black text-lg text-slate-900 dark:text-white">
-                {{ tenant.name|default:"বিদ্যাঙ্গন" }} AI টিউটর
-              </h2>
-              <p class="text-xs text-slate-500">যেকোনো প্রশ্ন, গণিত সমাধান বা পড়াশোনার সংশয় নিয়ে জিজ্ঞেস করুন।</p>
-            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 border border-emerald-200/70">
+              ● লাইভ সাপোর্ট সক্রিয়
+            </span>
           </div>
 
-          <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 space-y-2">
-            <p class="font-bold"> যেসব বিষয়ে সাহায্য পাবেন:</p>
-            <ul class="list-disc pl-5 space-y-1">
-              <li>এমসিকিউ প্রশ্নের বিস্তারিত শর্টকাট ট্রিকস ও ব্যাখ্যা</li>
-              <li>ভর্তি পরীক্ষার বিষয়ভিত্তিক সাজেস্টিভ গাইডলাইন</li>
-              <li>পড়ার রুটিন তৈরি ও রিভিশন প্ল্যানিং</li>
-            </ul>
-          </div>
-
-          <div class="flex gap-2">
-            <input
-              type="text"
-              placeholder="আপনার প্রশ্নটি এখানে লিখুন..."
-              class="flex-1 px-4 py-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white"
-            >
-            <button type="button" class="px-6 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md transition-all">
-              পাঠান
+          <!-- Quick Topic Chips -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" @click="sendMessage('চলমান কোর্স ও ভর্তি ফি কত?')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
+              কোর্স ও ভর্তি ফি
+            </button>
+            <button type="button" @click="sendMessage('MCQ ও মডেল টেস্ট সম্পর্কে জানতে চাই')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
+              MCQ ও মডেল টেস্ট
+            </button>
+            <button type="button" @click="sendMessage('প্রকাশিত বই ও নোট সম্পর্কে জানতে চাই')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
+              বই ও লেকচার শিট
+            </button>
+            <button type="button" @click="sendMessage('একাডেমির যোগাযোগের নম্বর ও ঠিকানা দিন')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
+              যোগাযোগ ও ঠিকানা
             </button>
           </div>
+
+          <!-- Persistent Conversation Thread Box -->
+          <div id="ai-chat-scroll-box" class="overflow-y-auto p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3" style="height: 360px;">
+            <template x-if="messages.length === 0">
+              <div class="text-center py-12 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+                <i class="fa-regular fa-comments text-2xl text-indigo-500 block mb-2"></i>
+                <p class="font-bold text-slate-700 dark:text-slate-200">{{ tenant.name|default:"একাডেমি" }}-এর সাথে সরাসরি লাইভ চ্যাট শুরু করুন!</p>
+                <p>আপনার বার্তা সরাসরি একাডেমি এডমিনের কাছে পৌঁছাবে এবং সাথে সাথে উত্তর পাবেন।</p>
+              </div>
+            </template>
+
+            <template x-for="m in messages" :key="m.id">
+              <div class="flex" :class="m.isStaff ? 'justify-start' : 'justify-end'">
+                <div
+                  class="px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-sm"
+                  :style="m.isStaff ? 'max-width: 82%; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 16px 16px 16px 4px; white-space: pre-line;' : 'max-width: 82%; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff; border-radius: 16px 16px 4px 16px; white-space: pre-line;'"
+                >
+                  <div x-text="m.text"></div>
+                  <div class="text-[10px] mt-1" :style="m.isStaff ? 'color: #64748b;' : 'color: rgba(255,255,255,0.78);'" x-text="m.time"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Input Form -->
+          <form @submit.prevent="sendMessage()" class="flex gap-2">
+            <input
+              type="text"
+              x-model="inputMsg"
+              placeholder="{{ tenant.name|default:'একাডেমি' }} সম্পর্কে আপনার প্রশ্নটি এখানে লিখুন..."
+              class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            >
+            <button
+              type="submit"
+              :disabled="sending"
+              class="px-6 py-3 rounded-xl text-white font-extrabold text-xs sm:text-sm shadow-md transition-all disabled:opacity-50"
+              style="background: linear-gradient(135deg, #2563eb, #4f46e5);"
+            >
+              <span x-show="!sending">পাঠান</span>
+              <span x-show="sending" x-cloak>...</span>
+            </button>
+          </form>
         </div>
       </div>
 
@@ -2545,49 +2781,99 @@
       <!-- ============================================================= -->
       <!-- TAB 8: প্রিমিয়াম ও কোর্সসমূহ (PREMIUM & ENROLLED COURSES) -->
       <!-- ============================================================= -->
-      <div x-show="activeTab === 'premium'" x-cloak class="space-y-6">
-        <h2 class="font-black text-lg text-slate-900 dark:text-white">
-          আমার প্রিমিয়াম ব্যাচ ও কোর্সসমূহ
-        </h2>
+      <div x-show="activeTab === 'premium'" x-cloak class="space-y-8">
+        {% if enrolled_courses_data %}
+          <div class="space-y-4">
+            <h2 class="font-black text-lg text-slate-900 dark:text-white">
+              আমার ভর্তি হওয়া কোর্সসমূহ
+            </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {% for item in enrolled_courses_data %}
-            <div class="p-5 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-              <h3 class="font-black text-base text-slate-900 dark:text-white">
-                {{ item.course.title }}
-              </h3>
-              <p class="text-xs text-slate-500">{{ item.progress.percent }}% সম্পন্ন • {{ item.progress.completed_count }}/{{ item.progress.total_lessons }} টি লেকচার</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {% for item in enrolled_courses_data %}
+                <div class="p-5 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+                  <h3 class="font-black text-base text-slate-900 dark:text-white">
+                    {{ item.course.title }}
+                  </h3>
+                  <p class="text-xs text-slate-500">{{ item.progress.percent }}% সম্পন্ন • {{ item.progress.completed_count }}/{{ item.progress.total_lessons }} টি লেকচার</p>
 
-              <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full bg-emerald-500 rounded-full" style="width: {{ item.progress.percent }}%;"></div>
-              </div>
+                  <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full" style="width: {{ item.progress.percent }}%;"></div>
+                  </div>
 
-              <div class="pt-2 flex items-center justify-between">
-                {% if item.resume_lesson %}
-                <a
-                  href="{% url 'courses:player' course_slug=item.course.slug lesson_slug=item.resume_lesson.slug %}"
-                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
-                >
-                  ক্লাস শুরু করুন →
-                </a>
-                {% else %}
-                <a
-                  href="{% url 'courses:detail' slug=item.course.slug %}"
-                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
-                >
-                  কোর্স বিস্তারিত →
-                </a>
-                {% endif %}
-              </div>
+                  <div class="pt-2 flex items-center justify-between">
+                    {% if item.resume_lesson %}
+                    <a
+                      href="{% url 'courses:player' course_slug=item.course.slug lesson_slug=item.resume_lesson.slug %}"
+                      class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
+                    >
+                      ক্লাস শুরু করুন →
+                    </a>
+                    {% else %}
+                    <a
+                      href="{% url 'courses:detail' slug=item.course.slug %}"
+                      class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
+                    >
+                      কোর্স বিস্তারিত →
+                    </a>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
             </div>
-          {% empty %}
-            <div class="p-8 rounded-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 col-span-2 text-center space-y-2">
-              <p class="text-slate-500 text-xs">আপনার কোনো প্রিমিয়াম কোর্স অ্যাক্টিভ নেই।</p>
-              <a href="/courses/" class="inline-block px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">
-                কোর্স ব্রাউজ করুন
-              </a>
-            </div>
-          {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- All Available Academy Courses -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-black text-lg text-slate-900 dark:text-white">
+              {{ tenant.name|default:"একাডেমি" }}-এর সকল কোর্সসমূহ
+            </h2>
+            <a href="/courses/" class="text-xs font-bold text-emerald-600 hover:underline">সব কোর্স দেখুন →</a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {% for course in available_courses %}
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] overflow-hidden shadow-xs hover:border-emerald-500/50 hover:shadow-md transition-all flex flex-col group">
+                <div class="aspect-square w-full bg-slate-900 relative overflow-hidden flex items-center justify-center">
+                  {% if course.thumbnail %}
+                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
+                  {% else %}
+                    <i class="fa-solid fa-book-open text-3xl text-emerald-400"></i>
+                  {% endif %}
+                  <div class="absolute top-2.5 right-2.5">
+                    {% if course.is_free %}
+                      <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500 text-white shadow">ফ্রি</span>
+                    {% else %}
+                      <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-white/95 text-slate-900 shadow">৳{{ course.price }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                  <div>
+                    <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
+                      <i class="fa-solid fa-users mr-1"></i>{{ course.enrollments.count }} শিক্ষার্থী অনলাইন
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug">
+                      <a href="{% url 'courses:detail' course.slug %}">{{ course.title }}</a>
+                    </h3>
+                  </div>
+                  <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <span class="text-sm font-extrabold text-slate-900 dark:text-white">
+                      {% if course.is_free %}ফ্রি{% else %}৳{{ course.price }}{% endif %}
+                    </span>
+                    <a href="{% url 'courses:detail' course.slug %}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                      বিস্তারিত ও ভর্তি →
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {% empty %}
+              <div class="col-span-full p-8 rounded-2xl bg-white dark:bg-[#0f172a] border border-dashed border-slate-300 text-center text-xs text-slate-500">
+                এখনো কোনো কোর্স যুক্ত করা হয়নি।
+              </div>
+            {% endfor %}
+          </div>
         </div>
 
         {% if mistake_notebook %}

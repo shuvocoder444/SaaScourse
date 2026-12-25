@@ -28,7 +28,7 @@
     enrollStudentModalOpen: false,
     selectedStudent: null,
     selectedEnrollStudent: null,
-    activeCourse: { id: null, title: '', description: '', intro_video_url: '', price: '0', is_free: false, status: 'PUBLISHED' }
+    activeCourse: { id: null, title: '', instructor_name: '', description: '', intro_video_url: '', price: '0', is_free: false, status: 'PUBLISHED' }
   }"
   @switch-tab.window="activeTab = $event.detail; window.scrollTo({top: 0, behavior: 'smooth'});"
   class="w-full"
@@ -244,14 +244,13 @@
                       <td class="text-end">
                         <div class="d-inline-flex align-items-center gap-8">
                           <a href="{% url 'courses:course_curriculum' course.id %}" class="btn btn-main rounded-pill py-6 px-12 text-12">কারিকুলাম</a>
-                          <button
-                            type="button"
-                            @click="activeCourse = { id: {{ course.id }}, title: '{{ course.title|escapejs }}', description: '{{ course.description|escapejs }}', intro_video_url: '{{ course.intro_video_url|default:''|escapejs }}', price: '{{ course.price|default:0 }}', is_free: {{ course.is_free|yesno:'true,false' }}, status: '{{ course.status }}' }; editCourseModalOpen = true"
+                          <a
+                            href="{% url 'courses:course_edit' course.id %}"
                             class="btn btn-outline-gray rounded-pill py-6 px-10 text-12"
                             title="এডিট"
                           >
                             <i class="ph ph-pencil-simple"></i>
-                          </button>
+                          </a>
                         </div>
                       </td>
                     </tr>
@@ -259,7 +258,7 @@
                     <tr>
                       <td colspan="5" class="text-center py-24 text-gray-500">
                         এখনো কোনো কোর্স তৈরি করা হয়নি।
-                        <button type="button" @click="createCourseModalOpen = true" class="btn btn-main rounded-pill py-6 px-14 text-12 ms-8">+ প্রথম কোর্স তৈরি করুন</button>
+                        <a href="{% url 'courses:course_create' %}" class="btn btn-main rounded-pill py-6 px-14 text-12 ms-8">+ প্রথম কোর্স তৈরি করুন</a>
                       </td>
                     </tr>
                   {% endfor %}
@@ -401,7 +400,7 @@
     <!-- ========================================== -->
     <!-- TAB: STUDENTS & ENROLLMENTS               -->
     <!-- ========================================== -->
-    <div x-show="activeTab === 'students'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ studentView: 'registered', studentSearch: '', studentStatusFilter: 'all', studentPage: 1, enrollPage: 1, studentPerPage: 15 }">
+    <div x-show="activeTab === 'students'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ studentView: 'registered', studentSearch: '', studentStatusFilter: 'all', studentBatchFilter: '{{ selected_batch_id|default:"all" }}', studentPage: 1, enrollPage: 1, studentPerPage: 15 }">
       <!-- Header -->
       <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
         <div>
@@ -409,6 +408,9 @@
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-12">
+          <a href="{% url 'courses:student_admit' %}" class="btn btn-main rounded-pill py-8 px-16 text-13 fw-semibold">
+            <i class="ph ph-user-plus me-4"></i> নতুন শিক্ষার্থী ভর্তি
+          </a>
           <!-- View Switcher -->
           <div class="d-inline-flex p-4 rounded-pill bg-main-50 border border-gray-100">
             <button
@@ -448,6 +450,12 @@
             <option value="all">সব স্ট্যাটাস</option>
             <option value="active">সক্রিয়</option>
             <option value="inactive">নিষ্ক্রিয়</option>
+          </select>
+          <select x-model="studentBatchFilter" @change="studentPage = 1; enrollPage = 1;" class="form-select h-40 rounded-pill text-13 w-auto">
+            <option value="all">সব ব্যাচ ও সেশন</option>
+            {% for b in batches %}
+              <option value="{{ b.id }}">{{ b.name }}{% if b.session %} ({{ b.session }}){% endif %}</option>
+            {% endfor %}
           </select>
         </div>
       </div>
@@ -511,9 +519,9 @@
             <tbody>
               {% for s in registered_students %}
                 <tr
-                  x-show="(!studentSearch || '{{ s.name|lower|escapejs }}'.includes(studentSearch.trim().toLowerCase()) || '{{ s.email|lower|escapejs }}'.includes(studentSearch.trim().toLowerCase()) || '{{ s.phone|escapejs }}'.includes(studentSearch.trim())) && (studentStatusFilter === 'all' || (studentStatusFilter === 'active' && {{ s.is_active|yesno:'true,false' }}) || (studentStatusFilter === 'inactive' && !{{ s.is_active|yesno:'true,false' }})) && ({{ forloop.counter }} > (studentPage - 1) * studentPerPage && {{ forloop.counter }} <= studentPage * studentPerPage || studentSearch || studentStatusFilter !== 'all')"
+                  x-show="(!studentSearch || '{{ s.name|lower|escapejs }}'.includes(studentSearch.trim().toLowerCase()) || '{{ s.email|lower|escapejs }}'.includes(studentSearch.trim().toLowerCase()) || '{{ s.phone|escapejs }}'.includes(studentSearch.trim())) && (studentStatusFilter === 'all' || (studentStatusFilter === 'active' && {{ s.is_active|yesno:'true,false' }}) || (studentStatusFilter === 'inactive' && !{{ s.is_active|yesno:'true,false' }})) && (studentBatchFilter === 'all' || '{{ s.batch_id|default:"" }}' === studentBatchFilter) && ({{ forloop.counter }} > (studentPage - 1) * studentPerPage && {{ forloop.counter }} <= studentPage * studentPerPage || studentSearch || studentStatusFilter !== 'all' || studentBatchFilter !== 'all')"
                 >
-                  <td class="fw-semibold text-gray-500">#{{ s.user_id }}</td>
+                  <td class="fw-semibold text-gray-500">#{{ s.student_serial }}</td>
                   <td>
                     <div class="d-flex align-items-center gap-10">
                       <span class="w-36 h-36 rounded-circle bg-main-600 text-white flex-center fw-bold text-13 flex-shrink-0">
@@ -1001,7 +1009,7 @@
     <!-- ========================================== -->
     <!-- TAB 2: COURSES & CURRICULUM (Edmate)       -->
     <!-- ========================================== -->
-    <div x-show="activeTab === 'courses'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ courseSearch: '', courseStatusFilter: 'all', coursePage: 1, coursePerPage: 10 }">
+    <div x-show="activeTab === 'courses'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ courseSearch: '', courseStatusFilter: 'all', courseBatchFilter: '{{ selected_batch_id|default:"all" }}', coursePage: 1, coursePerPage: 10 }">
       <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-12 pb-16 border-bottom border-gray-100">
         <h4 class="mb-0 text-gray-900">কোর্স ম্যানেজমেন্ট ও কারিকুলাম বিল্ডার</h4>
         <div class="d-flex flex-wrap align-items-center gap-8">
@@ -1023,13 +1031,18 @@
             <option value="PUBLISHED">প্রকাশিত</option>
             <option value="DRAFT">খসড়া</option>
           </select>
-          <button
-            type="button"
-            @click="createCourseModalOpen = true"
+          <select x-model="courseBatchFilter" @change="coursePage = 1;" class="form-select h-38 rounded-pill text-13 w-auto">
+            <option value="all">সব ব্যাচ ও সেশন</option>
+            {% for b in batches %}
+              <option value="{{ b.id }}">{{ b.name }}{% if b.session %} ({{ b.session }}){% endif %}</option>
+            {% endfor %}
+          </select>
+          <a
+            href="{% url 'courses:course_create' %}"
             class="btn btn-main rounded-pill py-8 px-18 text-13 fw-semibold"
           >
             <i class="ph ph-plus me-4"></i> নতুন কোর্স তৈরি করুন
-          </button>
+          </a>
         </div>
       </div>
 
@@ -1050,9 +1063,12 @@
             <tbody>
               {% for course in courses %}
                 <tr
-                  x-show="(!courseSearch || '{{ course.title|escapejs }}'.toLowerCase().includes(courseSearch.trim().toLowerCase())) && (courseStatusFilter === 'all' || '{{ course.status }}' === courseStatusFilter) && ({{ forloop.counter }} > (coursePage - 1) * coursePerPage && {{ forloop.counter }} <= coursePage * coursePerPage || courseSearch || courseStatusFilter !== 'all')"
+                  x-show="(!courseSearch || '{{ course.title|escapejs }}'.toLowerCase().includes(courseSearch.trim().toLowerCase())) && (courseStatusFilter === 'all' || '{{ course.status }}' === courseStatusFilter) && (courseBatchFilter === 'all' || '{{ course.batch_id|default:"" }}' === courseBatchFilter) && ({{ forloop.counter }} > (coursePage - 1) * coursePerPage && {{ forloop.counter }} <= coursePage * coursePerPage || courseSearch || courseStatusFilter !== 'all' || courseBatchFilter !== 'all')"
                 >
-                  <td class="fw-semibold text-gray-900">{{ course.title }}</td>
+                  <td class="fw-semibold text-gray-900">
+                    <span class="badge bg-main-50 text-main-600 rounded-pill me-6">#{{ course.course_serial|default:course.id }}</span>
+                    {{ course.title }}
+                  </td>
                   <td>
                     {% if course.status == 'PUBLISHED' %}
                       <span class="text-12 py-4 px-10 bg-success-50 text-success-600 rounded-pill fw-semibold">প্রকাশিত</span>
@@ -1078,14 +1094,13 @@
                       <a href="{% url 'courses:detail' course.slug %}" target="_blank" class="btn btn-outline-gray rounded-pill py-6 px-10 text-13" title="প্রিভিউ">
                         <i class="ph ph-eye"></i>
                       </a>
-                      <button
-                        type="button"
-                        @click="activeCourse = { id: {{ course.id }}, title: '{{ course.title|escapejs }}', description: '{{ course.description|escapejs }}', intro_video_url: '{{ course.intro_video_url|default:''|escapejs }}', price: '{{ course.price|default:0 }}', is_free: {{ course.is_free|yesno:'true,false' }}, status: '{{ course.status }}' }; editCourseModalOpen = true"
+                      <a
+                        href="{% url 'courses:course_edit' course.id %}"
                         class="btn btn-outline-main rounded-pill py-6 px-12 text-12 fw-semibold"
                         title="এডিট"
                       >
                         এডিট
-                      </button>
+                      </a>
                       <form method="POST" class="d-inline" onsubmit="return confirm('আপনি কি নিশ্চিত এই কোর্সটি এবং এর সকল লেসন মুছে ফেলতে চান?');">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="delete_course">
@@ -1264,6 +1279,594 @@
               <div id="verification-result"></div>
             </div>
           {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB: BATCHES & SESSIONS (CRUD + FILTER)    -->
+    <!-- ========================================== -->
+    <div x-show="activeTab === 'batches'" x-cloak class="space-y-6 animate-fade-in-up" x-data="{ editBatchModalOpen: false, activeBatch: { id: null, name: '', session: '', is_active: true } }">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+        <div class="d-flex align-items-center gap-12">
+          <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+            <i class="ph-fill ph-stack"></i>
+          </span>
+          <div>
+            <h4 class="mb-0 text-gray-900">ব্যাচ ও সেশন ম্যানেজমেন্ট ({{ batches|length }}টি)</h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create Batch Form -->
+      <div class="card border border-gray-100">
+        <div class="card-body p-20">
+          <form method="POST" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_batch">
+            <div class="col-md-4">
+              <label class="form-label fw-bold text-13">ব্যাচের নাম *</label>
+              <input type="text" name="name" required placeholder="যেমন: HSC 27 ব্যাচ / DU খ ইউনিট" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold text-13">সেশন (Session)</label>
+              <input type="text" name="session" placeholder="যেমন: 2026-2027" class="form-control">
+            </div>
+            <div class="col-md-2">
+              <div class="form-check mb-8">
+                <input class="form-check-input" type="checkbox" name="is_active" id="newBatchActive" checked>
+                <label class="form-check-label text-13 fw-semibold" for="newBatchActive">সক্রিয়</label>
+              </div>
+            </div>
+            <div class="col-md-2 text-end">
+              <button type="submit" class="btn btn-main w-100 rounded-pill py-10 fw-semibold">+ ব্যাচ যোগ করুন</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Batches Table -->
+      <div class="card overflow-hidden">
+        <div class="card-body p-0 overflow-x-auto scroll-sm">
+          <table class="table style-two mb-0 w-100">
+            <thead>
+              <tr>
+                <th>সিরিয়াল</th>
+                <th>ব্যাচের নাম</th>
+                <th>সেশন</th>
+                <th>স্ট্যাটাস</th>
+                <th>ফিল্টার</th>
+                <th class="text-end">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in batches %}
+                <tr>
+                  <td class="fw-semibold text-gray-500">#{{ b.batch_serial|default:b.id }}</td>
+                  <td class="fw-bold text-gray-900">{{ b.name }}</td>
+                  <td class="text-gray-600 fw-medium">{{ b.session|default:"—" }}</td>
+                  <td>
+                    {% if b.is_active %}
+                      <span class="badge bg-success-50 text-success-600 rounded-pill px-10 py-4">সক্রিয়</span>
+                    {% else %}
+                      <span class="badge bg-gray-100 text-gray-600 rounded-pill px-10 py-4">বন্ধ</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="d-inline-flex gap-6">
+                      <a href="/dashboard/?tab=courses&batch={{ b.id }}" class="btn btn-outline-main rounded-pill py-4 px-10 text-12">কোর্স দেখুন</a>
+                      <a href="/dashboard/?tab=students&batch={{ b.id }}" class="btn btn-outline-gray rounded-pill py-4 px-10 text-12">শিক্ষার্থী দেখুন</a>
+                    </div>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex align-items-center gap-8">
+                      <button
+                        type="button"
+                        @click="activeBatch = { id: {{ b.id }}, name: '{{ b.name|escapejs }}', session: '{{ b.session|default:''|escapejs }}', is_active: {{ b.is_active|yesno:'true,false' }} }; editBatchModalOpen = true"
+                        class="btn btn-outline-main rounded-pill py-6 px-12 text-12 fw-semibold"
+                      >
+                        এডিট
+                      </button>
+                      <form method="POST" class="d-inline" onsubmit="return confirm('আপনি কি এই ব্যাচটি মুছে ফেলতে চান?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_batch">
+                        <input type="hidden" name="batch_id" value="{{ b.id }}">
+                        <button type="submit" class="btn btn-outline-danger rounded-pill py-6 px-10 text-13" title="ডিলিট">
+                          <i class="ph ph-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center py-24 text-gray-500">এখনো কোনো ব্যাচ বা সেশন তৈরি করা হয়নি।</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Edit Batch Modal -->
+      <div x-show="editBatchModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+        <div @click.away="editBatchModalOpen = false" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xl">
+          <div class="d-flex align-items-center justify-content-between pb-12 border-bottom border-gray-100">
+            <h5 class="mb-0 fw-bold">ব্যাচ ও সেশন আপডেট করুন</h5>
+            <button type="button" @click="editBatchModalOpen = false" class="btn btn-sm btn-light rounded-circle">✕</button>
+          </div>
+          <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_batch">
+            <input type="hidden" name="batch_id" :value="activeBatch.id">
+            <div>
+              <label class="form-label fw-bold text-13">ব্যাচের নাম *</label>
+              <input type="text" name="name" required x-model="activeBatch.name" class="form-control">
+            </div>
+            <div>
+              <label class="form-label fw-bold text-13">সেশন</label>
+              <input type="text" name="session" x-model="activeBatch.session" class="form-control">
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="is_active" id="editBatchActive" x-model="activeBatch.is_active">
+              <label class="form-check-label text-13 fw-semibold" for="editBatchActive">সক্রিয়</label>
+            </div>
+            <div class="d-flex justify-content-end gap-8 pt-12">
+              <button type="button" @click="editBatchModalOpen = false" class="btn btn-outline-gray rounded-pill px-16">বাতিল</button>
+              <button type="submit" class="btn btn-main rounded-pill px-20 fw-semibold">আপডেট করুন</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB: STUDENT SUPPORT & AI CONVERSATIONS    -->
+    <!-- ========================================== -->
+    <div
+      x-show="activeTab === 'support_chat'"
+      x-cloak
+      class="space-y-6 animate-fade-in-up"
+      x-data="{
+        activeThreadId: {% if support_threads_admin %}{{ support_threads_admin.0.id }}{% else %}null{% endif %},
+        threadSearch: '',
+        sendingReply: false,
+        replyInputs: {},
+        threads: {
+          {% for th in support_threads_admin %}
+            {{ th.id }}: {
+              id: {{ th.id }},
+              name: '{{ th.student.get_full_name|default:th.student.email|escapejs }}',
+              initial: '{{ th.student.get_full_name|default:th.student.email|slice:':1'|upper|escapejs }}',
+              contact: '{{ th.student.phone_number|default:th.student.email|escapejs }}',
+              status: '{{ th.get_status_display|escapejs }}',
+              lastMsg: '{{ th.messages.last.message|default:th.subject|truncatechars:45|escapejs }}',
+              messages: [
+                {% for m in th.messages.all %}
+                  { id: {{ m.id }}, text: '{{ m.message|escapejs }}', isStaff: {{ m.is_staff_reply|yesno:'true,false' }}, time: '{{ m.created_at|date:'d M, h:i A'|escapejs }}' },
+                {% endfor %}
+              ]
+            },
+          {% endfor %}
+        },
+        init() {
+          this.$watch('activeThreadId', () => this.scrollToBottom());
+          this.$nextTick(() => this.scrollToBottom());
+          setInterval(() => {
+            if (this.activeTab === 'support_chat' && this.activeThreadId) {
+              this.pollActiveThread();
+            }
+          }, 4000);
+        },
+        scrollToBottom() {
+          this.$nextTick(() => {
+            const box = document.getElementById('admin-live-chat-scroll');
+            if (box) box.scrollTop = box.scrollHeight;
+          });
+        },
+        async pollActiveThread() {
+          const th = this.threads[this.activeThreadId];
+          if (!th) return;
+          const lastId = th.messages.length ? th.messages[th.messages.length - 1].id : 0;
+          try {
+            const res = await fetch(`/courses/api/live-chat/poll/?thread_id=${th.id}&after_id=${lastId}`);
+            const data = await res.json();
+            if (data.ok && data.messages && data.messages.length) {
+              data.messages.forEach(m => {
+                if (!th.messages.some(x => x.id === m.id)) {
+                  th.messages.push({ id: m.id, text: m.message, isStaff: m.is_staff_reply, time: m.created_at });
+                  th.lastMsg = m.message.slice(0, 45);
+                }
+              });
+              this.scrollToBottom();
+            }
+          } catch (e) {}
+        },
+        async sendReply(threadId) {
+          const text = (this.replyInputs[threadId] || '').trim();
+          if (!text || this.sendingReply) return;
+          this.sendingReply = true;
+          this.replyInputs[threadId] = '';
+          try {
+            const fd = new FormData();
+            fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            fd.append('action', 'admin_reply_support');
+            fd.append('thread_id', threadId);
+            fd.append('reply_message', text);
+            fd.append('ajax', '1');
+            const res = await fetch(window.location.pathname, {
+              method: 'POST',
+              headers: { 'X-Requested-With': 'XMLHttpRequest' },
+              body: fd
+            });
+            const data = await res.json();
+            if (data.ok && data.message) {
+              const th = this.threads[threadId];
+              if (th && !th.messages.some(x => x.id === data.message.id)) {
+                th.messages.push({
+                  id: data.message.id,
+                  text: data.message.message,
+                  isStaff: true,
+                  time: data.message.created_at
+                });
+                th.lastMsg = data.message.message.slice(0, 45);
+                if (data.status) th.status = data.status;
+              }
+              this.scrollToBottom();
+            }
+          } catch (e) {
+            console.error(e);
+          } finally {
+            this.sendingReply = false;
+          }
+        }
+      }"
+    >
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+        <div class="d-flex align-items-center gap-12">
+          <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+            <i class="ph-fill ph-chats-circle"></i>
+          </span>
+          <div>
+            <h4 class="mb-0 text-gray-900">শিক্ষার্থী লাইভ চ্যাট ({{ support_threads_admin|length }}টি কনভার্সেশন)</h4>
+          </div>
+        </div>
+        <span class="badge bg-success-50 text-success-600 rounded-pill px-14 py-8 fw-semibold">
+          ● রিয়েল-টাইম লাইভ চ্যাট সক্রিয়
+        </span>
+      </div>
+
+      {% if support_threads_admin %}
+        <div class="row g-4">
+          <!-- Thread List -->
+          <div class="col-lg-4">
+            <div class="card border border-gray-100 overflow-hidden" style="border-radius: 16px;">
+              <div class="p-12 border-bottom border-gray-100 bg-white">
+                <input
+                  type="text"
+                  x-model="threadSearch"
+                  placeholder="শিক্ষার্থীর নাম বা নম্বর খুঁজুন..."
+                  class="form-control form-control-sm rounded-pill px-16 py-8 bg-gray-50 border-gray-200"
+                >
+              </div>
+              <div class="card-body p-12 space-y-2" style="max-height: 520px; overflow-y: auto;">
+                {% for th in support_threads_admin %}
+                  <button
+                    type="button"
+                    x-show="!threadSearch || threads[{{ th.id }}].name.toLowerCase().includes(threadSearch.toLowerCase()) || threads[{{ th.id }}].contact.toLowerCase().includes(threadSearch.toLowerCase())"
+                    @click="activeThreadId = {{ th.id }}"
+                    :class="activeThreadId === {{ th.id }} ? 'bg-main-50 border-main-600 shadow-sm' : 'bg-white border-gray-100 hover:bg-gray-50'"
+                    class="w-100 text-start p-12 rounded-12 border transition-2 d-flex align-items-center justify-content-between gap-10 mb-8"
+                  >
+                    <div class="d-flex align-items-center gap-10 min-w-0">
+                      <span class="w-40 h-40 rounded-circle bg-main-600 text-white flex-center fw-bold flex-shrink-0" style="font-size: 14px;" x-text="threads[{{ th.id }}].initial"></span>
+                      <div class="min-w-0">
+                        <div class="fw-bold text-14 text-gray-900 text-truncate" x-text="threads[{{ th.id }}].name"></div>
+                        <div class="text-12 text-gray-500 text-truncate" x-text="threads[{{ th.id }}].lastMsg"></div>
+                      </div>
+                    </div>
+                    <span class="badge bg-main-600 text-white rounded-pill flex-shrink-0" x-text="threads[{{ th.id }}].messages.length"></span>
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Conversation Messages & AJAX Reply Form -->
+          <div class="col-lg-8">
+            <template x-if="activeThreadId && threads[activeThreadId]">
+              <div class="card border border-gray-100 overflow-hidden" style="border-radius: 16px;">
+                <div class="card-header bg-white border-bottom border-gray-100 p-16 d-flex align-items-center justify-content-between">
+                  <div class="d-flex align-items-center gap-12">
+                    <span class="w-40 h-40 rounded-circle bg-main-600 text-white flex-center fw-bold" x-text="threads[activeThreadId].initial"></span>
+                    <div>
+                      <h6 class="mb-0 fw-bold text-gray-900" x-text="threads[activeThreadId].name"></h6>
+                      <span class="text-12 text-gray-500" x-text="threads[activeThreadId].contact"></span>
+                    </div>
+                  </div>
+                  <span class="badge bg-success-50 text-success-600 rounded-pill px-12 py-6" x-text="threads[activeThreadId].status"></span>
+                </div>
+
+                <div id="admin-live-chat-scroll" class="card-body p-20" style="height: 410px; overflow-y: auto; background: #f8fafc;">
+                  <template x-for="m in threads[activeThreadId].messages" :key="m.id">
+                    <div class="d-flex mb-12" :class="m.isStaff ? 'justify-content-end' : 'justify-content-start'">
+                      <div
+                        class="px-16 py-12 shadow-sm"
+                        :style="m.isStaff ? 'max-width: 78%; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border-radius: 16px 16px 4px 16px;' : 'max-width: 78%; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 16px 16px 16px 4px;'"
+                      >
+                        <div class="text-13 fw-medium" style="white-space: pre-line; line-height: 1.55;" x-text="m.text"></div>
+                        <div class="text-10 mt-6" :style="m.isStaff ? 'color: rgba(255,255,255,0.78);' : 'color: #64748b;'" x-text="m.time"></div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+
+                <div class="card-footer bg-white border-top border-gray-100 p-16">
+                  <form @submit.prevent="sendReply(activeThreadId)" class="d-flex gap-10 align-items-center">
+                    <input
+                      type="text"
+                      x-model="replyInputs[activeThreadId]"
+                      required
+                      placeholder="শিক্ষার্থীর প্রশ্নের উত্তর লিখুন (পেইজ রিলোড হবে না)..."
+                      class="form-control rounded-pill px-20 py-12 bg-gray-50 border-gray-200"
+                    >
+                    <button type="submit" :disabled="sendingReply" class="btn btn-main rounded-pill px-24 py-12 fw-semibold flex-shrink-0">
+                      <span x-show="!sendingReply">উত্তর পাঠান</span>
+                      <span x-show="sendingReply" x-cloak>পাঠানো হচ্ছে...</span>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      {% else %}
+        <div class="card p-24 text-center text-gray-500">
+          এখনো কোনো শিক্ষার্থীর লাইভ চ্যাট পাওয়া যায়নি।
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB: CHATBOT SETUP (Knowledge Base & Leads)-->
+    <!-- ========================================== -->
+    <div
+      x-show="activeTab === 'chatbot_setup'"
+      x-cloak
+      class="space-y-6 animate-fade-in-up"
+      x-data="{
+        editFaqModal: false,
+        editFaqId: '',
+        editFaqQ: '',
+        editFaqA: '',
+        editFaqActive: true
+      }"
+    >
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+        <div class="d-flex align-items-center gap-12">
+          <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+            <i class="ph-fill ph-robot"></i>
+          </span>
+          <div>
+            <h4 class="mb-0 text-gray-900">চ্যাটবট সেটআপ (Knowledge Base & Leads)</h4>
+          </div>
+        </div>
+        <span class="badge {% if chatbot_profile.is_active %}bg-success-50 text-success-600{% else %}bg-gray-100 text-gray-600{% endif %} rounded-pill px-14 py-8 fw-semibold">
+          {% if chatbot_profile.is_active %}চ্যাটবট সক্রিয়{% else %}চ্যাটবট বন্ধ{% endif %}
+        </span>
+      </div>
+
+      <!-- Section A: Pre-made Basic Info Form -->
+      <div class="card border border-gray-100" style="border-radius: 16px;">
+        <div class="card-header bg-white border-bottom border-gray-100 p-20 d-flex align-items-center justify-content-between">
+          <div>
+            <h6 class="mb-0 fw-bold text-gray-900">সেকশন A: একাডেমির মূল তথ্য (Basic Info)</h6>
+          </div>
+        </div>
+        <div class="card-body p-20">
+          <form method="POST" class="row g-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_chatbot_profile">
+
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="cbIsActive" name="is_active" {% if chatbot_profile.is_active %}checked{% endif %}>
+                <label class="form-check-label fw-semibold text-gray-900" for="cbIsActive">
+                  অটো চ্যাটবট উত্তর সক্রিয় রাখুন (অ্যাডমিন অফলাইনে থাকলে চ্যাটবট উত্তর দেবে)
+                </label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-gray-900">প্রতিষ্ঠা ও অভিজ্ঞতা (Established Info)</label>
+              <textarea name="established_info" rows="3" class="form-control rounded-12" placeholder="যেমন: আমরা ২০১৮ সাল থেকে অফলাইন ও অনলাইনে HSC ও বিশ্ববিদ্যালয় ভর্তি কোচিং পরিচালনা করছি।">{{ chatbot_profile.established_info }}</textarea>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-gray-900">পাঠদান পদ্ধতি (Teaching Style)</label>
+              <textarea name="teaching_style" rows="3" class="form-control rounded-12" placeholder="যেমন: নিয়মিত লাইভ ক্লাস, রেকর্ডেড ভিডিও ব্যাকআপ, সাপ্তাহিক MCQ ও লিখিত পরীক্ষা এবং ২৪/৭ ডাউট সলভিং সাপোর্ট।">{{ chatbot_profile.teaching_style }}</textarea>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-gray-900">কোর্স ও ভর্তি ফি সারসংক্ষেপ (Courses & Fees)</label>
+              <textarea name="courses_and_fees" rows="3" class="form-control rounded-12" placeholder="যেমন: HSC একাডেমিক ব্যাচ ৪,০০০ টাকা, ভার্সিটি এডমিশন পূর্ণাঙ্গ ব্যাচ ৫,৫০০ টাকা (এককালীন/কিস্তিতে পরিশোধযোগ্য)।">{{ chatbot_profile.courses_and_fees }}</textarea>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-gray-900">সাফল্য ও রিভিউ (Results & Reviews)</label>
+              <textarea name="results_and_reviews" rows="3" class="form-control rounded-12" placeholder="যেমন: গত বছর আমাদের ৮৫% শিক্ষার্থী ঢাকা বিশ্ববিদ্যালয়, মেডিকেল ও বুয়েটসহ পাবলিক বিশ্ববিদ্যালয়ে চান্স পেয়েছে।">{{ chatbot_profile.results_and_reviews }}</textarea>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-gray-900">সাপোর্ট ফোন / WhatsApp নম্বর (Fallback Phone)</label>
+              <input type="text" name="support_phone" value="{{ chatbot_profile.support_phone }}" class="form-control rounded-12" placeholder="যেমন: 017XXXXXXXX">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-gray-900">অফিস / ক্যাম্পাসের ঠিকানা (Office Address)</label>
+              <input type="text" name="office_address" value="{{ chatbot_profile.office_address }}" class="form-control rounded-12" placeholder="যেমন: ফার্মগেট, ঢাকা / সাহেব বাজার, রাজশাহী">
+            </div>
+
+            <div class="col-12 d-flex justify-content-end">
+              <button type="submit" class="btn btn-main rounded-pill px-24 py-10 fw-semibold">
+                <i class="ph ph-floppy-disk me-6"></i> তথ্য সংরক্ষণ করুন
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Section B: Custom Q&A Manager -->
+      <div class="card border border-gray-100" style="border-radius: 16px;">
+        <div class="card-header bg-white border-bottom border-gray-100 p-20">
+          <h6 class="mb-0 fw-bold text-gray-900">সেকশন B: কাস্টম প্রশ্ন ও উত্তর (Custom Q&amp;A Manager — {{ chatbot_faqs|length }}টি)</h6>
+        </div>
+        <div class="card-body p-20 space-y-5">
+          <!-- Add New FAQ Form -->
+          <form method="POST" class="row g-3 p-16 rounded-12 bg-gray-50 border border-gray-200 mb-20">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_chatbot_faq">
+            <div class="col-md-5">
+              <label class="form-label fw-semibold text-gray-900 text-13">প্রশ্ন (Question)</label>
+              <input type="text" name="question" required class="form-control rounded-12 bg-white" placeholder="যেমন: কিস্তিতে ফি পরিশোধ করা যাবে?">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-semibold text-gray-900 text-13">উত্তর (Answer)</label>
+              <input type="text" name="answer" required class="form-control rounded-12 bg-white" placeholder="যেমন: হ্যাঁ, ২টি কিস্তিতে কোর্স ফি পরিশোধের সুযোগ রয়েছে।">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+              <button type="submit" class="btn btn-main w-100 rounded-12 py-10 fw-semibold">
+                + যুক্ত করুন
+              </button>
+            </div>
+          </form>
+
+          <!-- FAQ Table -->
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="text-gray-900 fw-bold">প্রশ্ন</th>
+                  <th class="text-gray-900 fw-bold">উত্তর</th>
+                  <th class="text-gray-900 fw-bold text-center">স্ট্যাটাস</th>
+                  <th class="text-gray-900 fw-bold text-end">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for f in chatbot_faqs %}
+                  <tr>
+                    <td class="fw-semibold text-gray-900" style="min-width: 220px;">{{ f.question }}</td>
+                    <td class="text-gray-700" style="white-space: pre-line;">{{ f.answer }}</td>
+                    <td class="text-center">
+                      {% if f.is_active %}
+                        <span class="badge bg-success-50 text-success-600 rounded-pill px-12 py-4">সক্রিয়</span>
+                      {% else %}
+                        <span class="badge bg-gray-100 text-gray-600 rounded-pill px-12 py-4">নিষ্ক্রিয়</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-6">
+                        <button
+                          type="button"
+                          @click="editFaqId='{{ f.id }}'; editFaqQ='{{ f.question|escapejs }}'; editFaqA='{{ f.answer|escapejs }}'; editFaqActive={{ f.is_active|yesno:'true,false' }}; editFaqModal=true;"
+                          class="btn btn-sm btn-outline-main rounded-pill px-12"
+                        >
+                          এডিট
+                        </button>
+                        <form method="POST" onsubmit="return confirm('এই প্রশ্ন ও উত্তরটি মুছে ফেলবেন?');" class="d-inline">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="delete_chatbot_faq">
+                          <input type="hidden" name="faq_id" value="{{ f.id }}">
+                          <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-12">মুছুন</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="4" class="text-center text-gray-500 py-20">এখনো কোনো কাস্টম প্রশ্ন ও উত্তর যুক্ত করা হয়নি।</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section C: Unanswered Questions / Leads -->
+      <div class="card border border-gray-100" style="border-radius: 16px;">
+        <div class="card-header bg-white border-bottom border-gray-100 p-20 d-flex align-items-center justify-content-between">
+          <h6 class="mb-0 fw-bold text-gray-900">সেকশন C: উত্তর না পাওয়া প্রশ্ন ও লিডস ({{ chatbot_leads|length }}টি)</h6>
+        </div>
+        <div class="card-body p-20">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="text-gray-900 fw-bold">শিক্ষার্থীর নাম</th>
+                  <th class="text-gray-900 fw-bold">মোবাইল নম্বর</th>
+                  <th class="text-gray-900 fw-bold">প্রশ্ন (Unanswered Question)</th>
+                  <th class="text-gray-900 fw-bold">সময়</th>
+                  <th class="text-gray-900 fw-bold text-end">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for lead in chatbot_leads %}
+                  <tr>
+                    <td class="fw-semibold text-gray-900">{{ lead.student_name|default:"অতিথি শিক্ষার্থী" }}</td>
+                    <td>
+                      <a href="tel:{{ lead.student_phone }}" class="fw-bold text-main-600 text-decoration-none">{{ lead.student_phone }}</a>
+                    </td>
+                    <td class="text-gray-700" style="max-width: 340px;">{{ lead.unanswered_question|default:"—" }}</td>
+                    <td class="text-gray-500 text-12">{{ lead.created_at|date:"d M Y, h:i A" }}</td>
+                    <td class="text-end">
+                      <form method="POST" onsubmit="return confirm('এই লিডটি মুছে ফেলবেন?');" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_chatbot_lead">
+                        <input type="hidden" name="lead_id" value="{{ lead.id }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-12">মুছুন</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="5" class="text-center text-gray-500 py-20">এখনো কোনো চ্যাটবট লিড জমা হয়নি।</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit FAQ Modal -->
+      <div x-show="editFaqModal" x-cloak class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="background: rgba(15,23,42,0.55); z-index: 1055;">
+        <div @click.away="editFaqModal = false" class="card border-0 shadow-lg w-100 mx-16" style="max-width: 540px; border-radius: 16px;">
+          <div class="card-header bg-white border-bottom border-gray-100 p-20 d-flex align-items-center justify-content-between">
+            <h6 class="mb-0 fw-bold text-gray-900">প্রশ্ন ও উত্তর এডিট করুন</h6>
+            <button type="button" @click="editFaqModal = false" class="btn-close"></button>
+          </div>
+          <form method="POST" class="card-body p-20 space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_chatbot_faq">
+            <input type="hidden" name="faq_id" x-model="editFaqId">
+            <div>
+              <label class="form-label fw-semibold text-gray-900">প্রশ্ন</label>
+              <input type="text" name="question" x-model="editFaqQ" required class="form-control rounded-12">
+            </div>
+            <div>
+              <label class="form-label fw-semibold text-gray-900">উত্তর</label>
+              <textarea name="answer" x-model="editFaqA" rows="4" required class="form-control rounded-12"></textarea>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="editFaqActiveChk" name="is_active" x-model="editFaqActive">
+              <label class="form-check-label fw-semibold text-gray-900" for="editFaqActiveChk">সক্রিয় রাখুন</label>
+            </div>
+            <div class="d-flex justify-content-end gap-8 pt-8">
+              <button type="button" @click="editFaqModal = false" class="btn btn-light rounded-pill px-20">বাতিল</button>
+              <button type="submit" class="btn btn-main rounded-pill px-24 fw-semibold">আপডেট করুন</button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
@@ -2058,6 +2661,11 @@
           <input type="text" name="title" required placeholder="যেমন: HSC '26 পদার্থবিজ্ঞান ১ম পত্র পূর্ণাঙ্গ কোর্স" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-primary/30">
         </div>
 
+        <div>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">ইন্সট্রাক্টরের নাম</label>
+          <input type="text" name="instructor_name" placeholder="যেমন: তানভীর আহমেদ / পলাশ স্যার" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-primary/30">
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">মূল্য (টাকা)</label>
@@ -2129,6 +2737,11 @@
         <div>
           <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">কোর্সের শিরোনাম *</label>
           <input type="text" name="title" required x-model="activeCourse.title" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-primary/30">
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">ইন্সট্রাক্টরের নাম</label>
+          <input type="text" name="instructor_name" x-model="activeCourse.instructor_name" placeholder="যেমন: তানভীর আহমেদ / পলাশ স্যার" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-primary/30">
         </div>
 
         <div class="grid grid-cols-2 gap-3">

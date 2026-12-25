@@ -1,0 +1,154 @@
+<div class="d-flex flex-column gap-16">
+  <!-- Top Toolbar -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-12 p-12 rounded-12 bg-gray-50 border border-gray-200">
+    <div class="text-13 text-gray-700">
+      মোট পাওয়া গেছে: <strong class="text-gray-900">{{ bank.total }}</strong> টি প্রশ্ন
+      <span class="text-gray-500 ms-6">(পৃষ্ঠা {{ bank.page }} / {{ bank.num_pages }})</span>
+    </div>
+
+    {% if exam %}
+      <div class="d-flex flex-wrap align-items-center gap-8">
+        <button
+          type="button"
+          onclick="document.querySelectorAll('.master-mcq-chk').forEach(c => c.checked = true);"
+          class="btn btn-sm rounded-pill px-16 py-8 fw-semibold"
+          style="background: #0f172a; color: #ffffff; border: 1px solid #0f172a;"
+        >
+          সব সিলেক্ট করুন
+        </button>
+        <button
+          type="button"
+          onclick="document.querySelectorAll('.master-mcq-chk').forEach(c => c.checked = false);"
+          class="btn btn-sm rounded-pill px-16 py-8 fw-semibold"
+          style="background: #0f172a; color: #ffffff; border: 1px solid #0f172a;"
+        >
+          সিলেক্ট বাতিল
+        </button>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if exam %}
+  <form
+    hx-post="{% url 'courses:exam_master_bank_import_selected' exam.id %}"
+    hx-target="#htmx-import-feedback"
+    hx-swap="innerHTML"
+    class="d-flex flex-column gap-16"
+  >
+    {% csrf_token %}
+    <div class="d-flex justify-content-end">
+      <button
+        type="submit"
+        class="btn btn-main rounded-pill px-24 py-10 fw-semibold shadow-sm"
+      >
+        + সিলেক্ট করা প্রশ্ন পরীক্ষায় যুক্ত করুন
+      </button>
+    </div>
+  {% else %}
+  <div class="d-flex flex-column gap-16">
+  {% endif %}
+
+    <div class="d-flex flex-column gap-12">
+      {% for m in bank.items %}
+        <label class="d-block p-20 rounded-12 border border-gray-200 bg-white shadow-sm mb-0" style="cursor: pointer; transition: border-color 0.2s;">
+          <div class="d-flex align-items-start gap-12">
+            {% if exam %}
+              <input
+                type="checkbox"
+                name="master_ids"
+                value="{{ m.id }}"
+                class="master-mcq-chk form-check-input mt-4 flex-shrink-0"
+                style="width: 18px; height: 18px;"
+              >
+            {% endif %}
+            <div class="flex-grow-1 min-w-0 d-flex flex-column gap-10">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-8">
+                <div class="d-flex flex-wrap align-items-center gap-6">
+                  <span class="badge bg-gray-100 text-gray-800 rounded-pill px-10 py-4 fw-semibold">{{ m.category.name }}</span>
+                  <span class="badge bg-main-50 text-main-600 rounded-pill px-10 py-4 fw-semibold">{{ m.subject }}</span>
+                  {% if m.topic %}
+                    <span class="badge bg-gray-50 text-gray-600 border border-gray-200 rounded-pill px-10 py-4 fw-medium">{{ m.topic }}</span>
+                  {% endif %}
+                  <span class="badge rounded-pill px-10 py-4 fw-semibold {% if m.difficulty == 'Easy' %}bg-success-50 text-success-600{% elif m.difficulty == 'Hard' %}bg-danger-50 text-danger-600{% else %}bg-warning-50 text-warning-700{% endif %}">
+                    {{ m.difficulty }}
+                  </span>
+                  {% if m.id in used_master_ids %}
+                    <span class="badge bg-dark text-white rounded-pill px-10 py-4 fw-semibold">ইতিপূর্বে ব্যবহৃত</span>
+                  {% endif %}
+                </div>
+                <span class="text-12 text-gray-400 fw-medium">#{{ m.id }}</span>
+              </div>
+
+              <div class="text-15 fw-bold text-gray-900" style="line-height: 1.5;">{{ m.question_text }}</div>
+
+              <div class="row g-2 text-13">
+                <div class="col-sm-6">
+                  <div class="px-14 py-8 rounded-8 border {% if m.correct_option == 'A' %}bg-success-50 border-success text-success-700 fw-bold{% else %}bg-gray-50 border-gray-200 text-gray-700{% endif %}">
+                    A. {{ m.option_a }}
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="px-14 py-8 rounded-8 border {% if m.correct_option == 'B' %}bg-success-50 border-success text-success-700 fw-bold{% else %}bg-gray-50 border-gray-200 text-gray-700{% endif %}">
+                    B. {{ m.option_b }}
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="px-14 py-8 rounded-8 border {% if m.correct_option == 'C' %}bg-success-50 border-success text-success-700 fw-bold{% else %}bg-gray-50 border-gray-200 text-gray-700{% endif %}">
+                    C. {{ m.option_c }}
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="px-14 py-8 rounded-8 border {% if m.correct_option == 'D' %}bg-success-50 border-success text-success-700 fw-bold{% else %}bg-gray-50 border-gray-200 text-gray-700{% endif %}">
+                    D. {{ m.option_d }}
+                  </div>
+                </div>
+              </div>
+
+              {% if m.explanation %}
+                <div class="text-12 text-gray-600 bg-gray-50 border border-gray-200 rounded-8 px-14 py-8">
+                  <strong class="text-gray-800">ব্যাখ্যা:</strong> {{ m.explanation }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </label>
+      {% empty %}
+        <div class="p-24 text-center rounded-12 border border-gray-200 bg-white text-14 text-gray-500">
+          নির্বাচিত ফিল্টারে কোনো প্রশ্ন পাওয়া যায়নি।
+        </div>
+      {% endfor %}
+    </div>
+  {% if exam %}</form>{% else %}</div>{% endif %}
+
+  {% if bank.num_pages > 1 %}
+    <div class="d-flex align-items-center justify-content-between pt-12">
+      <div>
+        {% if bank.has_prev %}
+          <button
+            type="button"
+            hx-get="{% if exam %}{% url 'courses:exam_master_bank_filter' exam.id %}{% else %}{% url 'courses:master_bank_filter_hub' %}{% endif %}?category={{ filters.category|urlencode }}&subject={{ filters.subject|urlencode }}&topic={{ filters.topic|urlencode }}&difficulty={{ filters.difficulty|urlencode }}&q={{ filters.q|urlencode }}&page={{ bank.prev_page }}"
+            hx-target="#master-bank-results"
+            class="btn btn-sm rounded-pill px-16 py-8 fw-semibold"
+            style="background: #0f172a; color: #ffffff; border: 1px solid #0f172a;"
+          >
+            ← পূর্ববর্তী
+          </button>
+        {% endif %}
+      </div>
+      <span class="text-13 fw-semibold text-gray-600">পৃষ্ঠা {{ bank.page }} / {{ bank.num_pages }}</span>
+      <div>
+        {% if bank.has_next %}
+          <button
+            type="button"
+            hx-get="{% if exam %}{% url 'courses:exam_master_bank_filter' exam.id %}{% else %}{% url 'courses:master_bank_filter_hub' %}{% endif %}?category={{ filters.category|urlencode }}&subject={{ filters.subject|urlencode }}&topic={{ filters.topic|urlencode }}&difficulty={{ filters.difficulty|urlencode }}&q={{ filters.q|urlencode }}&page={{ bank.next_page }}"
+            hx-target="#master-bank-results"
+            class="btn btn-sm rounded-pill px-16 py-8 fw-semibold"
+            style="background: #0f172a; color: #ffffff; border: 1px solid #0f172a;"
+          >
+            পরবর্তী →
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>

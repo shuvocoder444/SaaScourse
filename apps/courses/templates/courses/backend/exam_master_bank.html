@@ -1,0 +1,183 @@
+{% extends "edmate_base.html" %}
+
+{% block title %}সেন্ট্রাল মাস্টার প্রশ্নব্যাংক{% if exam %} — {{ exam.title }}{% endif %}{% endblock %}
+
+{% block content %}
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+
+<div class="space-y-6">
+  <!-- Header Card -->
+  <div class="card border border-gray-100" style="border-radius: 16px;">
+    <div class="card-body p-24 d-flex flex-wrap align-items-center justify-content-between gap-16">
+      <div>
+        <div class="text-12 fw-semibold text-gray-500 mb-4">
+          {% if exam %}পরীক্ষা: {{ exam.title }}{% else %}{{ tenant.name }} • কেন্দ্রীয় প্রশ্নব্যাংক{% endif %}
+        </div>
+        <h4 class="mb-0 fw-bold text-gray-900">মাস্টার প্রশ্নব্যাংক</h4>
+        <p class="text-13 text-gray-600 mb-0 mt-6">
+          মোট কেন্দ্রীয় প্রশ্ন: <strong class="text-gray-900">{{ total_master_count }}</strong>টি
+          {% if exam %} • আপনার এই পরীক্ষায় বর্তমান প্রশ্ন: <strong id="exam-q-count-badge" class="text-main-600">{{ exam_question_count }}</strong>টি{% endif %}
+        </p>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-12">
+        {% if user.is_superuser %}
+          <a href="{% url 'courses:superadmin_master_mcq_import' %}" class="btn btn-outline-main rounded-pill px-20 py-10 fw-semibold">
+            Bulk Import (JSON/CSV)
+          </a>
+        {% endif %}
+        {% if exam %}
+          <a href="{% url 'courses:exam_builder' exam.id %}" class="btn btn-main rounded-pill px-24 py-10 fw-semibold">
+            এক্সাম বিল্ডারে ফিরে যান (কাস্টমাইজ ও পাবলিশ) →
+          </a>
+        {% elif tenant_exams %}
+          <select
+            onchange="if(this.value) window.location.href='/courses/manage/exams/' + this.value + '/master-bank/';"
+            class="form-select rounded-pill px-20 py-10 fw-semibold border-primary"
+            style="min-width: 260px;"
+          >
+            <option value="">ইমপোর্ট করার জন্য পরীক্ষা সিলেক্ট করুন...</option>
+            {% for te in tenant_exams %}
+              <option value="{{ te.id }}">{{ te.title }}</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <a href="{% url 'courses:exam_create' %}" class="btn btn-main rounded-pill px-24 py-10 fw-semibold">
+            + নতুন পরীক্ষা তৈরি করুন
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- HTMX Feedback Area -->
+  <div id="htmx-import-feedback"></div>
+
+  <div class="row g-4">
+    {% if exam %}
+    <!-- Left Column: Auto-Generate Form -->
+    <div class="col-lg-4">
+      <div class="card border border-gray-100" style="border-radius: 16px;">
+        <div class="card-body p-24">
+          <h6 class="fw-bold text-gray-900 mb-6">অটো-জেনারেট (Auto-Generate MCQs)</h6>
+          <p class="text-12 text-gray-500 mb-20">ক্যাটাগরি ও কাঠিন্য অনুযায়ী স্বয়ংক্রিয়ভাবে র‍্যান্ডম প্রশ্ন আপনার পরীক্ষায় কপি করুন।</p>
+
+          <form
+            hx-post="{% url 'courses:exam_master_bank_auto_generate' exam.id %}"
+            hx-target="#htmx-import-feedback"
+            hx-swap="innerHTML"
+            class="d-flex flex-column gap-16"
+          >
+            {% csrf_token %}
+            <div>
+              <label class="form-label text-13 fw-semibold text-gray-900 mb-6">ক্যাটাগরি</label>
+              <select name="category" class="form-select rounded-12 px-14 py-10">
+                <option value="">সকল ক্যাটাগরি</option>
+                {% for cat in categories %}
+                  <option value="{{ cat.id }}">{{ cat.name }} ({{ cat.mcq_count }})</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label text-13 fw-semibold text-gray-900 mb-6">বিষয় (ঐচ্ছিক)</label>
+              <select name="subject" class="form-select rounded-12 px-14 py-10">
+                <option value="">সকল বিষয়</option>
+                {% for s in subjects %}
+                  <option value="{{ s }}">{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-4">
+                <label class="form-label text-12 fw-semibold text-gray-900 mb-4">Easy</label>
+                <input type="number" name="easy_count" min="0" max="200" value="5" class="form-control rounded-12 px-12 py-10">
+              </div>
+              <div class="col-4">
+                <label class="form-label text-12 fw-semibold text-gray-900 mb-4">Medium</label>
+                <input type="number" name="medium_count" min="0" max="200" value="5" class="form-control rounded-12 px-12 py-10">
+              </div>
+              <div class="col-4">
+                <label class="form-label text-12 fw-semibold text-gray-900 mb-4">Hard</label>
+                <input type="number" name="hard_count" min="0" max="200" value="0" class="form-control rounded-12 px-12 py-10">
+              </div>
+            </div>
+
+            <div class="form-check pt-4">
+              <input class="form-check-input" type="checkbox" id="avoidDupChk" name="avoid_duplicates" checked>
+              <label class="form-check-label text-13 fw-semibold text-gray-800" for="avoidDupChk">
+                Avoid Duplicates (ইতিপূর্বে নেয়া প্রশ্ন বাদ দিন)
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100 rounded-pill py-12 px-20 fw-semibold mt-4">
+              অটো-জেনারেট ও ইমপোর্ট করুন
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Right Column: HTMX Filter + Manual Pick -->
+    <div class="{% if exam %}col-lg-8{% else %}col-12{% endif %}">
+      <div class="card border border-gray-100" style="border-radius: 16px;">
+        <div class="card-body p-24 d-flex flex-column gap-20">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-12">
+            <h6 class="fw-bold text-gray-900 mb-0">
+              {% if exam %}ম্যানুয়াল ফিল্টার ও প্রশ্ন নির্বাচন (Manual Pick){% else %}সেন্ট্রাল মাস্টার প্রশ্নব্যাংক ব্রাউজ ও ফিল্টার করুন{% endif %}
+            </h6>
+          </div>
+
+          <form
+            hx-get="{% if exam %}{% url 'courses:exam_master_bank_filter' exam.id %}{% else %}{% url 'courses:master_bank_filter_hub' %}{% endif %}"
+            hx-target="#master-bank-results"
+            hx-trigger="change, submit, keyup delay:350ms from:#mb-search-input"
+            class="p-16 rounded-12 bg-gray-50 border border-gray-200"
+          >
+            <div class="row g-3 align-items-center">
+              <div class="col-md-4">
+                <select name="category" class="form-select rounded-10 bg-white px-14 py-10 text-13">
+                  <option value="">সকল ক্যাটাগরি ({{ total_master_count }})</option>
+                  {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }} ({{ cat.mcq_count }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <select name="subject" class="form-select rounded-10 bg-white px-14 py-10 text-13">
+                  <option value="">সকল বিষয়</option>
+                  {% for s in subjects %}
+                    <option value="{{ s }}">{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-2">
+                <select name="difficulty" class="form-select rounded-10 bg-white px-12 py-10 text-13">
+                  <option value="">লেভেল</option>
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <input
+                  id="mb-search-input"
+                  type="text"
+                  name="q"
+                  placeholder="টপিক বা প্রশ্ন খুঁজুন..."
+                  class="form-control rounded-10 bg-white px-14 py-10 text-13"
+                >
+              </div>
+            </div>
+          </form>
+
+          <div id="master-bank-results">
+            {% include "courses/backend/partials/master_bank_table.html" %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

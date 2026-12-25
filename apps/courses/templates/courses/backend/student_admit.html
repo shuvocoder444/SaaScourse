@@ -1,0 +1,94 @@
+{% extends "edmate_base.html" %}
+{% block title %}নতুন শিক্ষার্থী ভর্তি ও এনরোলমেন্ট — {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="w-full space-y-6">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-16 pb-16 border-bottom border-gray-100">
+    <div class="d-flex align-items-center gap-12">
+      <span class="w-44 h-44 rounded-circle bg-main-600 text-white flex-center text-xl flex-shrink-0">
+        <i class="ph-fill ph-user-plus"></i>
+      </span>
+      <div>
+        <div class="text-12 text-gray-500 mb-2">
+          <a href="/dashboard/?tab=students" class="text-main-600 fw-semibold">← শিক্ষার্থী তালিকায় ফিরে যান</a>
+          <span class="mx-4">/</span>
+          <span>নতুন শিক্ষার্থী ভর্তি</span>
+        </div>
+        <h4 class="mb-0 text-gray-900">কোচিং এডমিন থেকে সরাসরি শিক্ষার্থী ভর্তি করান</h4>
+      </div>
+    </div>
+    <a href="/dashboard/?tab=students" class="btn btn-outline-main rounded-pill py-8 px-16 text-13 fw-semibold">← ফিরে যান</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-24">
+      <form method="POST" class="space-y-5 text-xs">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">শিক্ষার্থীর পূর্ণ নাম *</label>
+            <input type="text" name="full_name" required placeholder="যেমন: মোঃ আরিফুল ইসলাম" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">মোবাইল নম্বর অথবা ইমেইল *</label>
+            <input type="text" name="phone_or_email" required placeholder="017XXXXXXXX বা student@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">লগইন পাসওয়ার্ড (খালি রাখলে মোবাইল/ডিফল্ট)</label>
+            <input type="text" name="password" placeholder="কমপক্ষে ৬ অক্ষর" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">কলেজ / প্রতিষ্ঠানের নাম</label>
+            <input type="text" name="institution_name" placeholder="যেমন: ঢাকা কলেজ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">অভিভাবকের মোবাইল নম্বর</label>
+            <input type="text" name="guardian_phone" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">ব্যাচ ও সেশন (ঐচ্ছিক)</label>
+            <select name="batch_id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-semibold">
+              <option value="">— সব ব্যাচ / সাধারণ —</option>
+              {% for b in batches %}
+                <option value="{{ b.id }}">{{ b.name }}{% if b.session %} ({{ b.session }}){% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">কোর্সে ভর্তি (ঐচ্ছিক)</label>
+            <select name="course_id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-semibold">
+              <option value="">— কোনো কোর্স সিলেক্ট করা হয়নি —</option>
+              {% for c in courses %}
+                <option value="{{ c.id }}">#{{ c.course_serial|default:c.id }} — {{ c.title }} ({% if c.is_free %}ফ্রি{% else %}৳{{ c.price }}{% endif %})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">MCQ / মডেল টেস্ট সিরিজে ভর্তি (ঐচ্ছিক)</label>
+            <select name="exam_group_id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-semibold">
+              <option value="">— কোনো MCQ গ্রুপ সিলেক্ট করা হয়নি —</option>
+              {% for g in exam_groups %}
+                <option value="{{ g.id }}">#{{ g.group_serial|default:g.id }} — {{ g.title }} ({% if g.is_free %}ফ্রি{% else %}৳{{ g.effective_price }}{% endif %})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+          <a href="/dashboard/?tab=students" class="btn btn-outline-main rounded-pill py-10 px-20 text-13 fw-semibold">বাতিল</a>
+          <button type="submit" class="btn btn-main rounded-pill py-10 px-24 text-13 fw-semibold">
+            ✓ শিক্ষার্থী ভর্তি ও এনরোল সম্পন্ন করুন
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

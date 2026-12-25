@@ -23,7 +23,15 @@
 
   <div class="sidebar-menu-wrapper overflow-y-auto scroll-sm">
     <div class="p-20 pt-10">
-      <ul class="sidebar-menu">
+      <ul
+        class="sidebar-menu"
+        hx-boost="true"
+        hx-target="#edmate-dashboard-main"
+        hx-select="#edmate-dashboard-main"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+        hx-indicator="#edmate-top-loader"
+      >
         <!-- Dashboard -->
         <li class="sidebar-menu__item {% if '/dashboard/' in request.path and request.GET.tab != 'courses' and request.GET.tab != 'students' and request.GET.tab != 'leads' and request.GET.tab != 'finance' and request.GET.tab != 'coupons' and request.GET.tab != 'live' and request.GET.tab != 'staff' and request.GET.tab != 'domain' %}activePage{% endif %}">
           <a href="/dashboard/?tab=overview" class="sidebar-menu__link">
@@ -54,7 +62,7 @@
         </li>
 
         <!-- Exams & Assessments -->
-        <li class="sidebar-menu__item has-dropdown {% if '/exams/' in request.path or '/written-exams/' in request.path %}activePage open{% endif %}">
+        <li class="sidebar-menu__item has-dropdown {% if '/exams/' in request.path or '/written-exams/' in request.path or '/master-bank/' in request.path %}activePage open{% endif %}">
           <a href="javascript:void(0)" class="sidebar-menu__link">
             <span class="icon"><i class="ph ph-exam"></i></span>
             <span class="text">পরীক্ষা ও মূল্যায়ন</span>
@@ -65,6 +73,9 @@
             </li>
             <li class="sidebar-submenu__item {% if '/written-exams/' in request.path %}activePage{% endif %}">
               <a href="{% url 'courses:manage_written_exams' %}" class="sidebar-submenu__link">Writing Exam</a>
+            </li>
+            <li class="sidebar-submenu__item {% if '/master-bank/' in request.path %}activePage{% endif %}">
+              <a href="{% url 'courses:master_bank_hub' %}" class="sidebar-submenu__link">মাস্টার প্রশ্নব্যাংক</a>
             </li>
           </ul>
         </li>
@@ -81,10 +92,31 @@
           </a>
         </li>
 
+        <li class="sidebar-menu__item {% if request.GET.tab == 'batches' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=batches" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-stack"></i></span>
+            <span class="text">ব্যাচ ও সেশন</span>
+          </a>
+        </li>
+
         <li class="sidebar-menu__item {% if request.GET.tab == 'leads' %}activePage{% endif %}">
           <a href="/dashboard/?tab=leads" class="sidebar-menu__link">
             <span class="icon"><i class="ph ph-user-focus"></i></span>
             <span class="text">লিড ও ফলো-আপ CRM</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'support_chat' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=support_chat" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-chats-circle"></i></span>
+            <span class="text">লাইভ চ্যাট</span>
+          </a>
+        </li>
+
+        <li class="sidebar-menu__item {% if request.GET.tab == 'chatbot_setup' %}activePage{% endif %}">
+          <a href="/dashboard/?tab=chatbot_setup" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-robot"></i></span>
+            <span class="text">চ্যাটবট সেটআপ</span>
           </a>
         </li>
 
@@ -156,51 +188,47 @@
           </ul>
         </li>
 
-        <!-- Section: Settings & Billing -->
+        <!-- Section: Settings & Billing (2 Clean Dropdowns) -->
         <li class="sidebar-menu__item">
           <span class="text-gray-300 text-12 px-20 pt-16 pb-4 fw-semibold border-top border-gray-100 d-block text-uppercase">সেটিংস ও বিলিং</span>
         </li>
 
-        <li class="sidebar-menu__item {% if request.GET.tab == 'staff' %}activePage{% endif %}">
-          <a href="/dashboard/?tab=staff" class="sidebar-menu__link">
-            <span class="icon"><i class="ph ph-shield-check"></i></span>
-            <span class="text">টিম ও রোল পারমিশন</span>
+        <!-- Dropdown 1: Admin & System Settings -->
+        <li class="sidebar-menu__item has-dropdown {% if request.GET.tab == 'staff' or request.GET.tab == 'domain' or request.GET.tab == 'backup' %}activePage open{% endif %}">
+          <a href="javascript:void(0)" class="sidebar-menu__link">
+            <span class="icon"><i class="ph ph-gear-six"></i></span>
+            <span class="text">অ্যাডমিন ও সিস্টেম সেটিংস</span>
           </a>
+          <ul class="sidebar-submenu">
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'staff' %}activePage{% endif %}">
+              <a href="/dashboard/?tab=staff" class="sidebar-submenu__link">টিম ও রোল পারমিশন</a>
+            </li>
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'domain' %}activePage{% endif %}">
+              <a href="/dashboard/?tab=domain" class="sidebar-submenu__link">কাস্টম ডোমেন ও SSL</a>
+            </li>
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'backup' %}activePage{% endif %}">
+              <a href="{% url 'tenants:settings' %}?tab=backup" class="sidebar-submenu__link">ডাটা ব্যাকআপ ও রিস্টোর</a>
+            </li>
+          </ul>
         </li>
 
-        <li class="sidebar-menu__item {% if request.GET.tab == 'domain' %}activePage{% endif %}">
-          <a href="/dashboard/?tab=domain" class="sidebar-menu__link">
-            <span class="icon"><i class="ph ph-globe"></i></span>
-            <span class="text">কাস্টম ডোমেন ও SSL</span>
-          </a>
-        </li>
-
-        <li class="sidebar-menu__item {% if request.GET.tab == 'sms' %}activePage{% endif %}">
-          <a href="{% url 'tenants:settings' %}?tab=sms" class="sidebar-menu__link">
-            <span class="icon"><i class="ph ph-chat-dots"></i></span>
-            <span class="text">SMS গেটওয়ে সেটিংস</span>
-          </a>
-        </li>
-
-        <li class="sidebar-menu__item {% if request.GET.tab == 'payment' %}activePage{% endif %}">
-          <a href="{% url 'tenants:settings' %}?tab=payment" class="sidebar-menu__link">
+        <!-- Dropdown 2: Gateway & Billing -->
+        <li class="sidebar-menu__item has-dropdown {% if request.GET.tab == 'sms' or request.GET.tab == 'payment' or request.GET.tab == 'subscription' %}activePage open{% endif %}">
+          <a href="javascript:void(0)" class="sidebar-menu__link">
             <span class="icon"><i class="ph ph-credit-card"></i></span>
-            <span class="text">পেমেন্ট গেটওয়ে সেটিংস</span>
+            <span class="text">গেটওয়ে ও বিলিং</span>
           </a>
-        </li>
-
-        <li class="sidebar-menu__item {% if request.GET.tab == 'subscription' %}activePage{% endif %}">
-          <a href="{% url 'tenants:settings' %}?tab=subscription" class="sidebar-menu__link">
-            <span class="icon"><i class="ph ph-crown"></i></span>
-            <span class="text">প্ল্যান ও সাবস্ক্রিপশন</span>
-          </a>
-        </li>
-
-        <li class="sidebar-menu__item {% if request.GET.tab == 'backup' %}activePage{% endif %}">
-          <a href="{% url 'tenants:settings' %}?tab=backup" class="sidebar-menu__link">
-            <span class="icon"><i class="ph ph-database"></i></span>
-            <span class="text">ডাটা ব্যাকআপ ও রিস্টোর</span>
-          </a>
+          <ul class="sidebar-submenu">
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'sms' %}activePage{% endif %}">
+              <a href="{% url 'tenants:settings' %}?tab=sms" class="sidebar-submenu__link">SMS গেটওয়ে সেটিংস</a>
+            </li>
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'payment' %}activePage{% endif %}">
+              <a href="{% url 'tenants:settings' %}?tab=payment" class="sidebar-submenu__link">পেমেন্ট গেটওয়ে সেটিংস</a>
+            </li>
+            <li class="sidebar-submenu__item {% if request.GET.tab == 'subscription' %}activePage{% endif %}">
+              <a href="{% url 'tenants:settings' %}?tab=subscription" class="sidebar-submenu__link">প্ল্যান ও সাবস্ক্রিপশন</a>
+            </li>
+          </ul>
         </li>
       </ul>
     </div>
